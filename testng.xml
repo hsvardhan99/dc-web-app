@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+
+<suite name="CMS Automation Suite">
+
+    <listeners>
+        <listener class-name="com.Listeners.TestListener"/>
+    </listeners>
+
+    <test name="Automation Tests">
+        <classes>
+            <class name="com.Test.Test_001_Login"/>
+            <class name="com.Test.Test_002_EditProfile"/>
+            <class name="com.Test.Test_003_Speakers"/>
+            <class name="com.Test.Test_004_LoginRequired"/>
+            <class name="com.Test.Test_005_ViewModules"/>
+            <class name="com.Test.Test_006_Favourites"/>
+            <class name="com.Test.Test_007_GuestModules"/>
+            <class name="com.Test.Test_008_ExhibitorSearch"/>
+            <class name="com.Test.Test_009_LoginValidation"/>
+            <class name="com.Test.Test_010_Logout"/>
+            <class name="com.Test.Test_011_Search"/>
+            <class name="com.Test.Test_012_Feedback"/>
+            <class name="com.Test.Test_013_ProfileSettings"/>
+            <class name="com.Test.Test_014_EventFeed"/>
+            <class name="com.Test.Test_015_Agenda"/>
+        </classes>
+    </test>
+
+</suite>

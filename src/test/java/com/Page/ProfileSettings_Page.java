@@ -1,0 +1,84 @@
+package com.Page;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+
+import com.Utils.ConfigReader;
+import com.Utils.WaitUtils;
+
+// My Profile -> gear icon -> Profile Settings
+public class ProfileSettings_Page {
+
+    private WebDriver driver;
+    private WaitUtils wait;
+
+    // ============================================================
+    // LOCATORS
+    // ============================================================
+
+    private final By MUTE_SWITCH =
+            By.id("is_notification_mute");
+
+    private final By PRIVACY_PREFERENCE =
+            By.xpath("//section[contains(@class,'wrapper')]//a[normalize-space()='Privacy Preference']");
+
+    private final By TIME_ZONE =
+            By.xpath("//section[contains(@class,'wrapper')]//a[normalize-space()='Time Zone']");
+
+    // ============================================================
+    // CONSTRUCTOR
+    // ============================================================
+
+    public ProfileSettings_Page(WebDriver driver) {
+
+        this.driver = driver;
+        this.wait = new WaitUtils(driver);
+    }
+
+    // ============================================================
+    // ACTIONS
+    // ============================================================
+
+    public void openSettings() {
+
+        driver.get(ConfigReader.getProperty("url").replace("/home", "/profile/settings"));
+
+        wait.waitForPresence(MUTE_SWITCH);
+    }
+
+    public boolean isMuted() {
+
+        return wait.waitForPresence(MUTE_SWITCH).isSelected();
+    }
+
+    // Clicks the switch and waits until it shows the new state
+    public void toggleMute() {
+
+        boolean before = isMuted();
+
+        wait.safeClick(MUTE_SWITCH);
+
+        wait.until(d -> isMuted() != before);
+    }
+
+    public void setMuted(boolean muted) {
+
+        if (isMuted() != muted) {
+            toggleMute();
+        }
+    }
+
+    public void openPrivacyPreference() {
+
+        wait.safeClick(PRIVACY_PREFERENCE);
+
+        wait.until(d -> d.getCurrentUrl().contains("/profile/privactyPreferences"));
+    }
+
+    public void openTimeZone() {
+
+        wait.safeClick(TIME_ZONE);
+
+        wait.until(d -> d.getCurrentUrl().contains("/profile/timezone"));
+    }
+}

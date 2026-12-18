@@ -1,0 +1,88 @@
+package com.Page;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.Keys;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+
+import com.Utils.WaitUtils;
+
+public class Exhibitors_Page {
+
+    private WebDriver driver;
+    private WaitUtils wait;
+
+    // ============================================================
+    // LOCATORS
+    // ============================================================
+
+    private final By SEARCH_BOX =
+            By.xpath("//main//input[@name='text']");
+
+    // Names below the "Exhibitors (44)" heading (Featured are not included)
+    private final By EXHIBITOR_NAMES =
+            By.xpath("//main//h3[starts-with(normalize-space(),'Exhibitors (')]"
+                    + "/following::h5[contains(@class,'text-capitalize')]");
+
+    private final By NO_DATA =
+            By.xpath("//section[contains(@class,'wrapper')]//h3[normalize-space()='No Data Found!']");
+
+    // ============================================================
+    // CONSTRUCTOR
+    // ============================================================
+
+    public Exhibitors_Page(WebDriver driver) {
+
+        this.driver = driver;
+        this.wait = new WaitUtils(driver);
+    }
+
+    // ============================================================
+    // ACTIONS
+    // ============================================================
+
+    public List<String> getExhibitorNames() {
+
+        List<String> names = new ArrayList<>();
+
+        for (WebElement name : wait.waitForAllVisible(EXHIBITOR_NAMES)) {
+            names.add(name.getText().trim());
+        }
+
+        return names;
+    }
+
+    public void searchExhibitor(String name) {
+
+        wait.clearAndType(SEARCH_BOX, name);
+
+        // The app searches only after Enter is pressed
+        driver.findElement(SEARCH_BOX).sendKeys(Keys.ENTER);
+
+        // Wait until the searched exhibitor is first in the list
+        wait.waitForText(EXHIBITOR_NAMES, name);
+    }
+
+    // Searches for text that should match nothing,
+    // then waits for the "No Data Found!" message.
+    public boolean searchShowsNoData(String text) {
+
+        wait.clearAndType(SEARCH_BOX, text);
+
+        driver.findElement(SEARCH_BOX).sendKeys(Keys.ENTER);
+
+        return wait.isVisible(NO_DATA);
+    }
+
+    // Number of names in the list right now (0 when nothing is found)
+    public int getVisibleCount() {
+
+        return (int) driver.findElements(EXHIBITOR_NAMES)
+                .stream()
+                .filter(WebElement::isDisplayed)
+                .count();
+    }
+}

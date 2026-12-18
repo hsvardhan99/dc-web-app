@@ -1,0 +1,420 @@
+package com.Page;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.Cookie;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+
+import com.Utils.ConfigReader;
+import com.Utils.WaitUtils;
+
+public class Login_Page {
+
+    private WebDriver driver;
+    private WaitUtils wait;
+
+    // ============================================================
+    // SAVED LOGIN
+    // ============================================================
+
+    /*
+     * The server sends only one OTP about every 30 seconds per email.
+     * When tests log in back to back, the next OTP request is refused
+     * and the app silently stays on the email screen.
+     *
+     * So after the first real login we keep the session here, and
+     * later tests in the same run reuse it instead of asking for a
+     * new OTP. The app keeps its login in localStorage (and cookies).
+     */
+    private static String savedEmail;
+    private static Map<String, String> savedStorage;
+    private static Set<Cookie> savedCookies;
+
+    // How long to keep asking for an OTP while the server says "wait"
+    private static final int OTP_REQUEST_TIMEOUT_SECONDS = 90;
+
+    // ============================================================
+    // LOCATORS
+    // ============================================================
+
+    private final By MY_PROFILE =
+            By.xpath("//a[contains(normalize-space(.),'My Profile')]");
+
+    private final By LOGIN_BUTTON =
+            By.xpath("//button[normalize-space()='Login']");
+
+    private final By EMAIL =
+            By.xpath("//input[@id='loginbyotp-email']");
+
+    private final By NEXT_BUTTON =
+            By.xpath("//button[normalize-space()='Next']");
+
+    // The 6 single-digit OTP boxes
+    private final By OTP_FIELDS =
+            By.xpath("//input[@maxlength='1' and @inputmode='numeric']");
+
+    private final By SIGN_IN =
+            By.xpath("//button[normalize-space()='Sign In']");
+
+    // Red message under the email box, e.g. "The email address field is required."
+    private final By EMAIL_ERROR =
+            By.xpath("//form//*[contains(@class,'text-danger')]");
+
+    // Dark pop-up message, e.g. "Invalid or expired OTP. ..."
+    private final By TOAST =
+            By.xpath("//div[contains(@class,'toast') and contains(@class,'show')]");
+
+    // Only shown to a logged-in user (the gear icon on My Profile)
+    private final By PROFILE_SETTINGS_LINK =
+            By.xpath("//a[@href='/eapp/profile/settings']");
+
+    private final By LOGOUT =
+            By.xpath("//section[contains(@class,'wrapper')]//*[contains(@class,'text-danger')][normalize-space()='Logout']");
+
+    // "Logout? Are you sure you want to Logout." dialog
+    private final By CONFIRM_LOGOUT =
+            By.xpath("//div[contains(@class,'modal') and contains(@class,'show')]//button[normalize-space()='Yes, Logout']");
+
+    private final By CANCEL_LOGOUT =
+            By.xpath("//div[contains(@class,'modal') and contains(@class,'show')]//button[normalize-space()='Cancel']");
+
+    private final By LOGIN_REQUIRED_POPUP =
+            By.xpath("//h3[normalize-space()='Login Required']");
+
+    // ============================================================
+    // CONSTRUCTOR
+    // ============================================================
+
+    public Login_Page(WebDriver driver) {
+
+        this.driver = driver;
+
+        this.wait = new WaitUtils(driver);
+    }
+
+    // ============================================================
+    // OPEN THE LOGIN SCREEN
+    // ============================================================
+
+    public void clickMyProfile() {
+
+        wait.waitForPageLoad();
+
+        wait.safeClick(MY_PROFILE);
+    }
+
+    public void clickLogin() {
+
+        wait.safeClick(LOGIN_BUTTON);
+    }
+
+    // My Profile -> Login: shows the email box
+    public void openLoginScreen() {
+
+        clickMyProfile();
+
+        clickLogin();
+
+        wait.waitForVisible(EMAIL);
+    }
+
+    // ============================================================
+    // EMAIL
+    // ============================================================
+
+    public void enterEmail(String email) {
+
+        wait.clearAndType(EMAIL, email);
+    }
+
+    public void clickNext() {
+
+        wait.safeClick(NEXT_BUTTON);
+    }
+
+    public String getEmailError() {
+
+        return wait.isVisible(EMAIL_ERROR)
+                ? driver.findElement(EMAIL_ERROR).getText().trim()
+                : "";
+    }
+
+    /*
+     * Enters the email and clicks Next until the OTP boxes appear.
+     * If the server asks us to wait (rate limit), it shows nothing,
+     * so we simply try again every few seconds.
+     */
+    public void requestOtp(String email) {
+
+        enterEmail(email);
+
+        long deadline = System.currentTimeMillis()
+                + OTP_REQUEST_TIMEOUT_SECONDS * 1000L;
+
+        while (true) {
+
+            clickNext();
+
+            if (isOtpScreenShown()) {
+                return;
+            }
+
+            if (System.currentTimeMillis() > deadline) {
+
+                throw new IllegalStateException(
+                        "The OTP screen did not appear after "
+                        + OTP_REQUEST_TIMEOUT_SECONDS
+                        + " seconds. The server may be limiting OTP requests."
+                );
+            }
+
+            System.out.println("OTP not sent yet (server asked to wait). Trying again...");
+
+            pause(5);
+        }
+    }
+
+    public boolean isOtpScreenShown() {
+
+        return wait.isVisibleCount(OTP_FIELDS, 6, 8);
+    }
+
+    // ============================================================
+    // OTP
+    // ============================================================
+
+    public void enterOTP(String otp) {
+
+        if (otp == null || otp.trim().isEmpty()) {
+
+            throw new IllegalArgumentException(
+                    "OTP cannot be null or empty."
+            );
+        }
+
+        String otpValue = otp.trim();
+
+        List<WebElement> fields =
+                wait.waitForVisibleCount(OTP_FIELDS, otpValue.length());
+
+        for (int i = 0; i < otpValue.length(); i++) {
+
+            WebElement field = fields.get(i);
+
+            wait.scrollIntoView(field);
+
+            wait.waitForClickable(field);
+
+            field.clear();
+
+            field.sendKeys(String.valueOf(otpValue.charAt(i)));
+        }
+    }
+
+    public void clickSignIn() {
+
+        wait.safeClick(SIGN_IN);
+    }
+
+    public String getToastMessage() {
+
+        return wait.isVisible(TOAST)
+                ? driver.findElement(TOAST).getText().trim()
+                : "";
+    }
+
+    // ============================================================
+    // LOGIN STATE
+    // ============================================================
+
+    // True when the app has stored a login token
+    public boolean hasLoginToken() {
+
+        Object found = ((JavascriptExecutor) driver).executeScript(
+                "return Object.keys(localStorage)"
+                + ".some(k => k.endsWith(':webapp:token') && localStorage.getItem(k));"
+        );
+
+        return Boolean.TRUE.equals(found);
+    }
+
+    public void waitForLoginCompletion() {
+
+        wait.until(d -> hasLoginToken()
+                && !d.getCurrentUrl().contains("/onboarding/"));
+    }
+
+    // Opens My Profile and checks that it is not asking us to log in
+    public boolean isLoggedIn() {
+
+        openPage("profile/mine");
+
+        return wait.isVisible(PROFILE_SETTINGS_LINK);
+    }
+
+    public boolean isLoginRequiredShown() {
+
+        return wait.isVisible(LOGIN_REQUIRED_POPUP);
+    }
+
+    // ============================================================
+    // LOGOUT (Profile Settings -> Logout)
+    // ============================================================
+
+    public void logout() {
+
+        clickLogout();
+
+        wait.safeClick(CONFIRM_LOGOUT);
+
+        wait.until(d -> !hasLoginToken());
+    }
+
+    // Opens Profile Settings and clicks Logout, which asks "Are you sure?"
+    public void clickLogout() {
+
+        openPage("profile/settings");
+
+        wait.safeClick(LOGOUT);
+
+        wait.waitForVisible(CONFIRM_LOGOUT);
+    }
+
+    public void cancelLogout() {
+
+        wait.safeClick(CANCEL_LOGOUT);
+
+        wait.waitForInvisible(CANCEL_LOGOUT);
+    }
+
+    // ============================================================
+    // COMPLETE LOGIN
+    // ============================================================
+
+    /*
+     * Logs in with the OTP screen every time.
+     * Use this when the test is about the login itself.
+     */
+    public void loginWithOtp(String email, String otp) {
+
+        openLoginScreen();
+
+        requestOtp(email);
+
+        enterOTP(otp);
+
+        clickSignIn();
+
+        waitForLoginCompletion();
+
+        System.out.println("Logged in with OTP as: " + email);
+    }
+
+    /*
+     * Logs in, reusing the session from an earlier test in this run
+     * when there is one. Use this when the test only needs a
+     * logged-in user. The browser ends on the My Profile page.
+     */
+    public void login(String email, String otp) {
+
+        if (email.equals(savedEmail) && restoreSession()) {
+
+            System.out.println("Reused saved login for: " + email);
+            return;
+        }
+
+        loginWithOtp(email, otp);
+
+        saveSession(email);
+
+        openPage("profile/mine");
+    }
+
+    // ============================================================
+    // SESSION HELPERS
+    // ============================================================
+
+    @SuppressWarnings("unchecked")
+    private void saveSession(String email) {
+
+        savedStorage = new HashMap<>((Map<String, String>)
+                ((JavascriptExecutor) driver).executeScript(
+                        "const s = {};"
+                        + "for (const k of Object.keys(localStorage)) s[k] = localStorage.getItem(k);"
+                        + "return s;"
+                ));
+
+        savedCookies = driver.manage().getCookies();
+
+        savedEmail = email;
+    }
+
+    private boolean restoreSession() {
+
+        /*
+         * The login itself is kept in httpOnly cookies named "__Host-...".
+         * Browsers refuse such a cookie when a domain is given, so each
+         * one is re-created without a domain (it then belongs to this site).
+         */
+        for (Cookie cookie : savedCookies) {
+
+            Cookie hostOnly = new Cookie.Builder(cookie.getName(), cookie.getValue())
+                    .path("/")
+                    .isSecure(true)
+                    .isHttpOnly(cookie.isHttpOnly())
+                    .expiresOn(cookie.getExpiry())
+                    .sameSite(cookie.getSameSite())
+                    .build();
+
+            try {
+                driver.manage().addCookie(hostOnly);
+            } catch (Exception e) {
+                System.out.println("Could not restore cookie: " + cookie.getName());
+            }
+        }
+
+        for (Map.Entry<String, String> item : savedStorage.entrySet()) {
+
+            ((JavascriptExecutor) driver).executeScript(
+                    "localStorage.setItem(arguments[0], arguments[1]);",
+                    item.getKey(),
+                    item.getValue()
+            );
+        }
+
+        if (isLoggedIn()) {
+            return true;
+        }
+
+        // The saved login stopped working (for example after a logout).
+        System.out.println("Saved login no longer works. Logging in with OTP again.");
+
+        ((JavascriptExecutor) driver).executeScript("localStorage.clear();");
+        driver.manage().deleteAllCookies();
+        savedEmail = null;
+
+        driver.get(ConfigReader.getProperty("url"));
+
+        return false;
+    }
+
+    private void openPage(String page) {
+
+        driver.get(ConfigReader.getProperty("url").replace("/home", "/" + page));
+    }
+
+    private void pause(int seconds) {
+
+        try {
+            Thread.sleep(seconds * 1000L);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+}

@@ -1,0 +1,148 @@
+package com.Page;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.openqa.selenium.By;
+import org.openqa.selenium.WebDriver;
+import org.openqa.selenium.WebElement;
+
+import com.Utils.ConfigReader;
+import com.Utils.WaitUtils;
+
+// Simple checks that work on any module page (My Badge, Leaderboard, ...)
+public class Module_Page {
+
+    private WebDriver driver;
+    private WaitUtils wait;
+
+    // ============================================================
+    // LOCATORS
+    // ============================================================
+
+    private final By LOGIN_REQUIRED_POPUP =
+            By.xpath("//h3[normalize-space()='Login Required']");
+
+    private final By BADGE_IMAGE =
+            By.xpath("//section[contains(@class,'wrapper')]//img[contains(@class,'img-fluid')]");
+
+    // Points from rank 4 downwards (the top 3 and the "You" row are not included)
+    // Empty-state message used by every list in the app
+    private final By NO_DATA =
+            By.xpath("//section[contains(@class,'wrapper')]//h3[normalize-space()='No Data Found!']");
+
+    private final By PAGE_CONTENT =
+            By.xpath("//section[contains(@class,'wrapper')]");
+
+    private final By LEADERBOARD_POINTS =
+            By.xpath("//div[@id='ranking']//li[contains(@class,'border-bottom')]/strong[2]");
+
+    // ============================================================
+    // CONSTRUCTOR
+    // ============================================================
+
+    public Module_Page(WebDriver driver) {
+
+        this.driver = driver;
+        this.wait = new WaitUtils(driver);
+    }
+
+    // ============================================================
+    // ACTIONS
+    // ============================================================
+
+    // Example: "quiz" opens https://.../eapp/quiz
+    public void openModule(String module) {
+
+        String homeUrl = ConfigReader.getProperty("url");
+
+        driver.get(homeUrl.replace("/home", "/" + module));
+    }
+
+    // ============================================================
+    // CHECKS
+    // ============================================================
+
+    public boolean isLoginRequiredShown() {
+
+        return wait.isVisible(LOGIN_REQUIRED_POPUP);
+    }
+
+    public boolean isTitleShown(String title) {
+
+        return wait.isVisible(
+                By.xpath("//main//h1[normalize-space()=" + text(title) + "]")
+        );
+    }
+
+    public boolean isTabShown(String tab) {
+
+        return wait.isVisible(
+                By.xpath("//section[contains(@class,'wrapper')]//a[normalize-space()=" + text(tab) + "]")
+        );
+    }
+
+    // Types into the page's own search box and presses Enter
+    public void searchOnPage(String text) {
+
+        By searchBox = By.xpath("//section[contains(@class,'wrapper')]"
+                + "//input[@name='search_text' or @name='text' or @name='search']");
+
+        wait.clearAndType(searchBox, text);
+
+        driver.findElement(searchBox).sendKeys(org.openqa.selenium.Keys.ENTER);
+    }
+
+    public boolean isNoDataShown() {
+
+        return wait.isVisible(NO_DATA);
+    }
+
+    // True when the page shows the given text anywhere in its content
+    public boolean isTextShown(String text) {
+
+        return wait.isVisible(
+                By.xpath("//section[contains(@class,'wrapper')]//*[contains(normalize-space(),"
+                        + text(text) + ")]")
+        );
+    }
+
+    public String getPageText() {
+
+        return wait.waitForVisible(PAGE_CONTENT).getText();
+    }
+
+    public String getCurrentUrl() {
+
+        return driver.getCurrentUrl();
+    }
+
+    /*
+     * Puts text inside an XPath expression safely, even when it
+     * contains an apostrophe (for example "Do's & Don'ts").
+     */
+    public static String text(String value) {
+
+        if (!value.contains("'")) {
+            return "'" + value + "'";
+        }
+
+        return "concat('" + value.replace("'", "', \"'\", '") + "')";
+    }
+
+    public boolean isBadgeImageShown() {
+
+        return wait.isVisible(BADGE_IMAGE);
+    }
+
+    public List<Integer> getLeaderboardPoints() {
+
+        List<Integer> points = new ArrayList<>();
+
+        for (WebElement point : wait.waitForAllVisible(LEADERBOARD_POINTS)) {
+            points.add(Integer.parseInt(point.getText().trim()));
+        }
+
+        return points;
+    }
+}
