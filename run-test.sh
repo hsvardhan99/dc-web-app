@@ -24,7 +24,7 @@ JARS=$(find "$LIBS" -name '*.jar' ! -name '*-sources.jar' ! -name '*-javadoc.jar
 JARS="$JARS$(find "$LIBS/org/seleniumhq/selenium" -name '*-4.35.0.jar' | tr '\n' ':')"
 JARS="$JARS$LIBS/org/testng/testng/7.11.0/testng-7.11.0.jar"
 
-javac --release 17 -cp "$JARS" -d "$OUT" $(find src/test/java -name '*.java') || exit 1
+javac --release 25 -cp "$JARS" -d "$OUT" $(find src/test/java -name '*.java') || exit 1
 
 if [ -z "$TEST" ]; then
     # Whole suite (the listener is already set in testng.xml)
