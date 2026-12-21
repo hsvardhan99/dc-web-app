@@ -24,6 +24,26 @@
             <class name="com.Test.Test_013_ProfileSettings"/>
             <class name="com.Test.Test_014_EventFeed"/>
             <class name="com.Test.Test_015_Agenda"/>
+            <class name="com.Test.Test_016_TwoUserChat"/>
+            <class name="com.Test.Test_017_TwoUserMeeting"/>
+            <class name="com.Test.Test_018_TwoUserNetworking"/>
+            <class name="com.Test.Test_019_ModuleTabs"/>
+            <class name="com.Test.Test_020_EmptyStates"/>
+            <class name="com.Test.Test_021_Scroll"/>
+            <class name="com.Test.Test_022_Helpdesk"/>
+            <class name="com.Test.Test_023_PrivacyAndTimezone"/>
+            <class name="com.Test.Test_024_Networking"/>
+            <class name="com.Test.Test_025_EventWallTwoUsers"/>
+            <class name="com.Test.Test_026_EventWallPosts"/>
+            <class name="com.Test.Test_027_ChatLists"/>
+            <class name="com.Test.Test_028_MeetingsTwoUsers"/>
+            <class name="com.Test.Test_029_Downloads"/>
+            <class name="com.Test.Test_030_BriefcaseAndExhibitor"/>
+            <class name="com.Test.Test_031_Uploads"/>
+            <class name="com.Test.Test_032_MoreModules"/>
+            <class name="com.Test.Test_033_Notifications"/>
+            <class name="com.Test.Test_034_PartnersSessionsAndPages"/>
+            <class name="com.Test.Test_035_TwoUserPrivacy"/>
         </classes>
     </test>
 

@@ -32,9 +32,10 @@ public class Login_Page {
      * later tests in the same run reuse it instead of asking for a
      * new OTP. The app keeps its login in localStorage (and cookies).
      */
-    private static String savedEmail;
-    private static Map<String, String> savedStorage;
-    private static Set<Cookie> savedCookies;
+    // One saved login per email, so two users can each reuse their own
+    private record SavedLogin(Map<String, String> storage, Set<Cookie> cookies) {}
+
+    private static final Map<String, SavedLogin> savedLogins = new HashMap<>();
 
     // How long to keep asking for an OTP while the server says "wait"
     private static final int OTP_REQUEST_TIMEOUT_SECONDS = 90;
@@ -323,7 +324,7 @@ public class Login_Page {
      */
     public void login(String email, String otp) {
 
-        if (email.equals(savedEmail) && restoreSession()) {
+        if (savedLogins.containsKey(email) && restoreSession(email)) {
 
             System.out.println("Reused saved login for: " + email);
             return;
@@ -343,26 +344,26 @@ public class Login_Page {
     @SuppressWarnings("unchecked")
     private void saveSession(String email) {
 
-        savedStorage = new HashMap<>((Map<String, String>)
+        Map<String, String> storage = new HashMap<>((Map<String, String>)
                 ((JavascriptExecutor) driver).executeScript(
                         "const s = {};"
                         + "for (const k of Object.keys(localStorage)) s[k] = localStorage.getItem(k);"
                         + "return s;"
                 ));
 
-        savedCookies = driver.manage().getCookies();
-
-        savedEmail = email;
+        savedLogins.put(email, new SavedLogin(storage, driver.manage().getCookies()));
     }
 
-    private boolean restoreSession() {
+    private boolean restoreSession(String email) {
+
+        SavedLogin saved = savedLogins.get(email);
 
         /*
          * The login itself is kept in httpOnly cookies named "__Host-...".
          * Browsers refuse such a cookie when a domain is given, so each
          * one is re-created without a domain (it then belongs to this site).
          */
-        for (Cookie cookie : savedCookies) {
+        for (Cookie cookie : saved.cookies()) {
 
             Cookie hostOnly = new Cookie.Builder(cookie.getName(), cookie.getValue())
                     .path("/")
@@ -379,7 +380,7 @@ public class Login_Page {
             }
         }
 
-        for (Map.Entry<String, String> item : savedStorage.entrySet()) {
+        for (Map.Entry<String, String> item : saved.storage().entrySet()) {
 
             ((JavascriptExecutor) driver).executeScript(
                     "localStorage.setItem(arguments[0], arguments[1]);",
@@ -397,7 +398,7 @@ public class Login_Page {
 
         ((JavascriptExecutor) driver).executeScript("localStorage.clear();");
         driver.manage().deleteAllCookies();
-        savedEmail = null;
+        savedLogins.remove(email);
 
         driver.get(ConfigReader.getProperty("url"));
 

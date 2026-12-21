@@ -1,4 +1,30 @@
 {
     "java.configuration.updateBuildConfiguration": "interactive",
-    "java.compile.nullAnalysis.mode": "automatic"
+    "java.compile.nullAnalysis.mode": "automatic",
+    "java.configuration.runtimes": [
+        {
+            "name": "JavaSE-25",
+            "path": "/Users/HarshvardhanSingh/.jdk/jdk-25.0.2/jdk-25.0.2+10/Contents/Home",
+            "default": true
+        }
+    ],
+
+    // Test configurations. In the Testing panel, right-click a test >
+    // "Run Test with Configuration..." and pick one.
+    // A plain Run uses the default below (follows headless= in config.properties).
+    "java.test.config": [
+        {
+            "name": "Use config.properties",
+            "vmArgs": []
+        },
+        {
+            "name": "Headless (no browser window)",
+            "vmArgs": ["-Dheadless=true"]
+        },
+        {
+            "name": "With browser window",
+            "vmArgs": ["-Dheadless=false"]
+        }
+    ],
+    "java.test.defaultConfig": "Use config.properties"
 }

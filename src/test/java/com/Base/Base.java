@@ -1,7 +1,15 @@
 package com.Base;
 
+import java.nio.file.Path;
 import java.time.Duration;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
+import org.openqa.selenium.Dimension;
+import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Point;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
@@ -12,6 +20,7 @@ import org.testng.annotations.BeforeMethod;
 
 import com.Listeners.TestListener;
 import com.Utils.ConfigReader;
+import com.Utils.DownloadUtils;
 import com.Utils.ExtentReportManager;
 import com.Utils.FailureRecorder;
 import com.aventstack.extentreports.ExtentReports;
@@ -23,74 +32,173 @@ public class Base {
     protected WebDriver driver;
     protected ExtentReports extent;
 
-    // Takes the screenshot and recording when a test fails
-    private FailureRecorder recorder;
+    // Every browser this test opened, with the recorder that watches it
+    private final List<WebDriver> browsers = new ArrayList<>();
+    private final List<FailureRecorder> recorders = new ArrayList<>();
+    private final Map<WebDriver, Path> downloadFolders = new HashMap<>();
+
+    // ============================================================
+    // HEADLESS
+    // ============================================================
+
+    /*
+     * Headless = Chrome runs without opening a window.
+     *
+     * Set it in src/test/config.properties:   headless=true
+     * or for one run only, in the terminal:   HEADLESS=true bash run-test.sh
+     * or as a JVM option (VS Code, Eclipse):  -Dheadless=true
+     *
+     * The JVM option wins over the terminal setting, which wins over the file.
+     */
+    public static boolean isHeadless() {
+
+        String value = System.getProperty("headless");
+
+        if (value == null || value.isBlank()) {
+            value = System.getenv("HEADLESS");
+        }
+
+        if (value == null || value.isBlank()) {
+            value = ConfigReader.getProperty("headless", "false");
+        }
+
+        return Boolean.parseBoolean(value.trim());
+    }
+
+    // ============================================================
+    // OPEN AND CLOSE BROWSERS
+    // ============================================================
 
     @BeforeMethod
     public void setUp() {
 
         extent = ExtentReportManager.getReportInstance();
 
+        driver = openBrowser();
+
+        openApplication(driver);
+    }
+
+    /*
+     * Opens a new Chrome. Tests between two users call this a second time.
+     * Each browser is recorded, and closed after the test.
+     */
+    protected WebDriver openBrowser() {
+
         ChromeOptions options = new ChromeOptions();
 
         options.addArguments("--disable-notifications");
         options.addArguments("--disable-popup-blocking");
-        options.addArguments("--start-maximized");
+
+        // Each browser saves its downloads in its own folder, so a test
+        // can check the files it downloaded (see downloadFolder()).
+        Path downloads = DownloadUtils.newFolder();
+
+        Map<String, Object> prefs = new HashMap<>();
+        prefs.put("download.default_directory", downloads.toString());
+        prefs.put("download.prompt_for_download", false);
+        prefs.put("plugins.always_open_pdf_externally", true);
+        options.setExperimentalOption("prefs", prefs);
+
+        if (isHeadless()) {
+            options.addArguments("--headless=new");
+            options.addArguments("--window-size=1920,1080");
+        } else {
+            options.addArguments("--start-maximized");
+        }
 
         WebDriver chrome = new ChromeDriver(options);
-
-        /*
-         * The recorder watches every page opened, click and text typed,
-         * so a failed test can be replayed step by step.
-         */
-        recorder = new FailureRecorder(chrome);
-
-        driver = new EventFiringDecorator<WebDriver>(recorder).decorate(chrome);
 
         /*
          * No implicit wait.
          * We will use explicit waits through WaitUtils.
          */
-        driver.manage().timeouts()
-                .implicitlyWait(Duration.ZERO);
+        chrome.manage().timeouts().implicitlyWait(Duration.ZERO);
+        chrome.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(60));
+        chrome.manage().timeouts().scriptTimeout(Duration.ofSeconds(30));
 
-        driver.manage().timeouts()
-                .pageLoadTimeout(Duration.ofSeconds(60));
+        /*
+         * The recorder watches every page opened, click and text typed,
+         * so a failed test can be replayed step by step.
+         */
+        FailureRecorder recorder = new FailureRecorder(chrome);
 
-        driver.manage().timeouts()
-                .scriptTimeout(Duration.ofSeconds(30));
+        WebDriver watched = new EventFiringDecorator<WebDriver>(recorder).decorate(chrome);
 
-        // =========================================================
-        // OPEN APPLICATION
-        // =========================================================
+        browsers.add(watched);
+        recorders.add(recorder);
+        downloadFolders.put(watched, downloads);
+
+        return watched;
+    }
+
+    // Where this browser saves the files it downloads
+    protected Path downloadFolder(WebDriver browser) {
+
+        return downloadFolders.get(browser);
+    }
+
+    protected void openApplication(WebDriver browser) {
 
         String url = ConfigReader.getProperty("url");
 
         System.out.println("========================================");
         System.out.println("Opening URL: " + url);
 
-        driver.get(url);
+        browser.get(url);
 
-        System.out.println("Current URL: " + driver.getCurrentUrl());
-        System.out.println("Page Title: " + driver.getTitle());
+        System.out.println("Current URL: " + browser.getCurrentUrl());
+        System.out.println("Page Title: " + browser.getTitle());
         System.out.println("========================================");
+    }
+
+    /*
+     * Puts two browsers side by side: the first on the left half of the
+     * screen, the second on the right half. Does nothing when headless.
+     */
+    protected void placeSideBySide(WebDriver left, WebDriver right) {
+
+        if (isHeadless()) {
+            return;
+        }
+
+        JavascriptExecutor js = (JavascriptExecutor) left;
+
+        int width = ((Number) js.executeScript("return screen.availWidth")).intValue();
+        int height = ((Number) js.executeScript("return screen.availHeight")).intValue();
+        int top = ((Number) js.executeScript("return screen.availTop || 0")).intValue();
+
+        left.manage().window().setPosition(new Point(0, top));
+        left.manage().window().setSize(new Dimension(width / 2, height));
+
+        right.manage().window().setPosition(new Point(width / 2, top));
+        right.manage().window().setSize(new Dimension(width - width / 2, height));
     }
 
     @AfterMethod
     public void tearDown(ITestResult result) {
 
-        // Save the screenshot and recording before the browser closes
-        if (driver != null && recorder != null && result.getStatus() != ITestResult.SUCCESS) {
+        // Save screenshots and recordings before the browsers close
+        if (result.getStatus() != ITestResult.SUCCESS) {
 
-            saveFailureEvidence(result);
+            for (int i = 0; i < browsers.size(); i++) {
+                saveFailureEvidence(result, recorders.get(i), browsers.size() > 1 ? "user" + (i + 1) : null);
+            }
         }
 
-        if (driver != null) {
+        for (WebDriver browser : browsers) {
 
-            driver.quit();
-
-            driver = null;
+            try {
+                browser.quit();
+            } catch (Exception e) {
+                // Already closed
+            }
         }
+
+        browsers.clear();
+        recorders.clear();
+        downloadFolders.clear();
+        driver = null;
 
         if (extent != null) {
 
@@ -98,9 +206,10 @@ public class Base {
         }
     }
 
-    private void saveFailureEvidence(ITestResult result) {
+    private void saveFailureEvidence(ITestResult result, FailureRecorder recorder, String who) {
 
-        String name = getClass().getSimpleName() + "_" + result.getMethod().getMethodName();
+        String name = getClass().getSimpleName() + "_" + result.getMethod().getMethodName()
+                + (who == null ? "" : "_" + who);
 
         String[] files = recorder.saveFailure(name);
 
@@ -110,16 +219,18 @@ public class Base {
             return;
         }
 
+        String label = who == null ? "" : " (" + who + ")";
+
         try {
 
             // Paths are relative to the report in test-output/
             if (files[0] != null) {
-                report.fail("Screenshot when the test failed:",
+                report.fail("Screenshot when the test failed" + label + ":",
                         MediaEntityBuilder.createScreenCaptureFromPath(files[0]).build());
             }
 
             if (files[1] != null) {
-                report.fail("Recording of the last steps:",
+                report.fail("Recording of the last steps" + label + ":",
                         MediaEntityBuilder.createScreenCaptureFromPath(files[1]).build());
             }
 
