@@ -47,6 +47,16 @@
                     <include name="verifyInnerListsScroll"/>
                 </methods>
             </class>
+            <class name="com.Test.crossmodule.Test_045_SearchNegatives">
+                <methods>
+                    <include name="verifyGlobalSearchOddInput"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_047_MoreNegatives">
+                <methods>
+                    <include name="verifyNoBrokenOrInsecureExternalLinks"/>
+                </methods>
+            </class>
         </classes>
     </test>
 
@@ -67,6 +77,7 @@
                     <include name="verifyMyProfileShortcutsAndInfo"/>
                 </methods>
             </class>
+            <class name="com.Test.profile.Test_043_EditProfileNegative"/>
         </classes>
     </test>
 
@@ -94,6 +105,16 @@
                     <include name="verifyMyCalendarDays"/>
                 </methods>
             </class>
+            <class name="com.Test.crossmodule.Test_045_SearchNegatives">
+                <methods>
+                    <include name="verifySessionSearchOddInput"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_047_MoreNegatives">
+                <methods>
+                    <include name="verifyMyBookingsHasNoUnbookedSession"/>
+                </methods>
+            </class>
         </classes>
     </test>
 
@@ -114,6 +135,19 @@
                 </methods>
             </class>
             <class name="com.Test.directories.Test_030_BriefcaseAndExhibitor"/>
+            <class name="com.Test.crossmodule.Test_045_SearchNegatives">
+                <methods>
+                    <include name="verifySpeakerSearchOddInput"/>
+                    <include name="verifyExhibitorSearchOddInput"/>
+                    <include name="verifyPartnerSearchOddInput"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_047_MoreNegatives">
+                <methods>
+                    <include name="verifyWithNotesOnSpeakersAndExhibitorsShowsNobody"/>
+                    <include name="verifyLoadMoreNeverExceedsTheTotal"/>
+                </methods>
+            </class>
         </classes>
     </test>
 
@@ -139,6 +173,12 @@
                 </methods>
             </class>
             <class name="com.Test.networking.Test_035_TwoUserPrivacy"/>
+            <class name="com.Test.crossmodule.Test_045_SearchNegatives">
+                <methods>
+                    <include name="verifyAiMatchesSearchOddInput"/>
+                </methods>
+            </class>
+            <class name="com.Test.networking.Test_044_PrivacyBlocksOthers"/>
         </classes>
     </test>
 
@@ -147,6 +187,11 @@
         <classes>
             <class name="com.Test.chats.Test_016_TwoUserChat"/>
             <class name="com.Test.chats.Test_027_ChatLists"/>
+            <class name="com.Test.crossmodule.Test_045_SearchNegatives">
+                <methods>
+                    <include name="verifyChatSearchOddInput"/>
+                </methods>
+            </class>
         </classes>
     </test>
 
@@ -205,6 +250,16 @@
                     <include name="verifyFavouriteSessionsUpcomingLabel"/>
                 </methods>
             </class>
+            <class name="com.Test.crossmodule.Test_045_SearchNegatives">
+                <methods>
+                    <include name="verifyFavouritesSearchOddInput"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_047_MoreNegatives">
+                <methods>
+                    <include name="verifyFavouriteSessionListsHaveNoUnbookmarkedSession"/>
+                </methods>
+            </class>
         </classes>
     </test>
 
@@ -244,6 +299,11 @@
                     <include name="verifyTravelDetailsFormAndTicketUpload"/>
                 </methods>
             </class>
+            <class name="com.Test.crossmodule.Test_047_MoreNegatives">
+                <methods>
+                    <include name="verifyWrongTicketFileTypeIsRefused"/>
+                </methods>
+            </class>
         </classes>
     </test>
 
@@ -258,6 +318,11 @@
             <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
                 <methods>
                     <include name="verifyLeaderboardCriteriaAndMyPoints"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_047_MoreNegatives">
+                <methods>
+                    <include name="verifyLeaderboardHasNoRankOutOfOrder"/>
                 </methods>
             </class>
         </classes>
@@ -287,6 +352,11 @@
                 </methods>
             </class>
             <class name="com.Test.eventinfo.Test_012_Feedback"/>
+            <class name="com.Test.crossmodule.Test_047_MoreNegatives">
+                <methods>
+                    <include name="verifyQuizAndPollCannotBeAnsweredWhenClosed"/>
+                </methods>
+            </class>
         </classes>
     </test>
 
