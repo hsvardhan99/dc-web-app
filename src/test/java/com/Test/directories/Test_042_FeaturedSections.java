@@ -1,5 +1,7 @@
 package com.Test.directories;
 
+import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.JavascriptExecutor;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
@@ -7,6 +9,7 @@ import org.testng.asserts.SoftAssert;
 import com.Base.Base;
 import com.Page.App_Page;
 import com.Page.Login_Page;
+import com.Utils.WaitUtils;
 import com.Utils.ConfigReader;
 
 /*
@@ -25,7 +28,7 @@ public class Test_042_FeaturedSections extends Base {
             + " window.__featured=row;"
             + " return [...row.querySelectorAll('h4, h5')].map(e => e.textContent.trim()).filter(t => t && t !== arguments[0]);";
 
-    private Object js(String script, Object... args) {
+    private Object js(@NonNull String script, @Nullable Object @NonNull ... args) {
 
         return ((JavascriptExecutor) driver).executeScript(script, args);
     }
@@ -48,14 +51,14 @@ public class Test_042_FeaturedSections extends Base {
         softAssert.assertFalse(list.isEmpty(), "'" + heading + "' is shown with nothing in it.");
 
         // Negative: no blank card and no card shown twice
-        softAssert.assertFalse(list.stream().anyMatch(n -> n.toString().isBlank()), "'" + heading + "' has a card with no name.");
+        softAssert.assertFalse(list.stream().anyMatch(n -> n == null || n.toString().isBlank()), "'" + heading + "' has a card with no name.");
         softAssert.assertEquals(list.stream().distinct().count(), (long) list.size(), "'" + heading + "' shows a card twice: " + list);
 
         if (list.isEmpty()) {
             return;
         }
 
-        String first = list.get(0).toString();
+        String first = String.valueOf(list.get(0));
         String url = driver.getCurrentUrl();
 
         js("const n=[...window.__featured.querySelectorAll('h4, h5')].find(e => e.textContent.trim() === arguments[0]);"
@@ -63,7 +66,7 @@ public class Test_042_FeaturedSections extends Base {
 
         App_Page.sleep(3000);
 
-        boolean opened = app.openPanelCount() > 0 || !driver.getCurrentUrl().equals(url);
+        boolean opened = app.openPanelCount() > 0 || !WaitUtils.currentUrl(driver).equals(url);
         String shown = app.openPanelCount() > 0 ? app.openPanelText() : app.pageText();
 
         softAssert.assertTrue(opened, "Clicking '" + first + "' in '" + heading + "' opened nothing.");

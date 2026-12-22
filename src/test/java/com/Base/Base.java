@@ -1,5 +1,6 @@
 package com.Base;
 
+import java.util.Objects;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
@@ -131,9 +132,9 @@ public class Base {
          * No implicit wait.
          * We will use explicit waits through WaitUtils.
          */
-        chrome.manage().timeouts().implicitlyWait(Duration.ZERO);
-        chrome.manage().timeouts().pageLoadTimeout(Duration.ofSeconds(60));
-        chrome.manage().timeouts().scriptTimeout(Duration.ofSeconds(30));
+        chrome.manage().timeouts().implicitlyWait(Objects.requireNonNull(Duration.ZERO));
+        chrome.manage().timeouts().pageLoadTimeout(Objects.requireNonNull(Duration.ofSeconds(60)));
+        chrome.manage().timeouts().scriptTimeout(Objects.requireNonNull(Duration.ofSeconds(30)));
 
         /*
          * The recorder watches every page opened, click and text typed,
@@ -182,9 +183,9 @@ public class Base {
 
         JavascriptExecutor js = (JavascriptExecutor) left;
 
-        int width = ((Number) js.executeScript("return screen.availWidth")).intValue();
-        int height = ((Number) js.executeScript("return screen.availHeight")).intValue();
-        int top = ((Number) js.executeScript("return screen.availTop || 0")).intValue();
+        int width = ((Number) Objects.requireNonNull(js.executeScript("return screen.availWidth"), "No screen width")).intValue();
+        int height = ((Number) Objects.requireNonNull(js.executeScript("return screen.availHeight"), "No screen height")).intValue();
+        int top = ((Number) Objects.requireNonNull(js.executeScript("return screen.availTop || 0"), "No screen top")).intValue();
 
         left.manage().window().setPosition(new Point(0, top));
         left.manage().window().setSize(new Dimension(width / 2, height));

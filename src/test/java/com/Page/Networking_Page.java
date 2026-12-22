@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
@@ -28,28 +29,28 @@ public class Networking_Page {
     // LOCATORS
     // ============================================================
 
-    private final By SEARCH_BOX =
+    private final @NonNull By SEARCH_BOX =
             By.xpath("//section[contains(@class,'wrapper')]//input[@name='text']");
 
     // "Attendees (262)"
-    private final By RESULT_COUNT =
+    private final @NonNull By RESULT_COUNT =
             By.xpath("//section[contains(@class,'wrapper')]//*[starts-with(normalize-space(),'Attendees (')]");
 
     // Names on the attendee cards
-    private final By CARD_NAMES =
+    private final @NonNull By CARD_NAMES =
             By.xpath("//section[contains(@class,'wrapper')]//div[contains(@class,'p-3') and contains(@class,'col')]//h4");
 
     // The list scrolls inside this box, and loads more people as you scroll
-    public static final By LIST_BOX =
+    public static final @NonNull By LIST_BOX =
             By.cssSelector("section.wrapper .p-3.col");
 
-    private final By NO_DATA =
+    private final @NonNull By NO_DATA =
             By.xpath("//section[contains(@class,'wrapper')]//h3[normalize-space()='No Data Found!']");
 
-    private final By PROFILE_PANEL =
+    private final @NonNull By PROFILE_PANEL =
             By.xpath(OPEN_PANEL + "[.//*[normalize-space()='Chat']]");
 
-    private final By NO_SLOTS =
+    private final @NonNull By NO_SLOTS =
             By.xpath(OPEN_PANEL + "//*[contains(text(),'No Slots Available')]");
 
     // ============================================================
@@ -68,7 +69,7 @@ public class Networking_Page {
 
     public void open() {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/directory/networking"));
+        driver.get(ConfigReader.getPageUrl("/directory/networking"));
 
         wait.waitForVisible(RESULT_COUNT);
     }
@@ -114,7 +115,7 @@ public class Networking_Page {
     public List<String> getVisibleNames() {
 
         return driver.findElements(CARD_NAMES).stream()
-                .filter(WebElement::isDisplayed)
+                .filter(el -> el.isDisplayed())
                 .map(e -> e.getText().trim())
                 .toList();
     }
@@ -135,13 +136,13 @@ public class Networking_Page {
     // ============================================================
 
     // The funnel button next to the search box
-    private final By FILTER_BUTTON =
+    private final @NonNull By FILTER_BUTTON =
             By.xpath("//section[contains(@class,'wrapper')]//form//button[@type='button' and contains(@class,'bg-transparent')]");
 
-    private final By FILTER_PANEL =
+    private final @NonNull By FILTER_PANEL =
             By.xpath(OPEN_PANEL + "[.//*[@id='filterAccordion']]");
 
-    private final By APPLY_FILTERS =
+    private final @NonNull By APPLY_FILTERS =
             By.xpath(OPEN_PANEL + "//button[normalize-space()='Apply Filters']");
 
     public void openFilters() {
@@ -182,7 +183,7 @@ public class Networking_Page {
     // Searches for the person and opens their profile panel
     public void openProfile(String name) {
 
-        if (!driver.getCurrentUrl().contains("/directory/networking")) {
+        if (!WaitUtils.currentUrl(driver).contains("/directory/networking")) {
             open();
         }
 
@@ -210,7 +211,7 @@ public class Networking_Page {
         wait.safeClick(profileButton(label));
     }
 
-    private By profileButton(String label) {
+    private @NonNull By profileButton(String label) {
 
         return By.xpath(OPEN_PANEL + "//*[self::a or self::button][normalize-space()=" + Module_Page.text(label) + "]");
     }

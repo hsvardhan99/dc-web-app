@@ -2,9 +2,9 @@ package com.Page;
 
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
 
 import com.Utils.WaitUtils;
 
@@ -20,13 +20,13 @@ public class Chat_Panel {
     private static final String PANEL =
             Networking_Page.OPEN_PANEL + "[.//div[@id='chatBodyCont']]";
 
-    private final By MESSAGE_BOX = By.xpath(PANEL + "//textarea[@id='text']");
+    private final @NonNull By MESSAGE_BOX = By.xpath(PANEL + "//textarea[@id='text']");
 
-    private final By SEND = By.xpath(PANEL + "//button[@type='submit']");
+    private final @NonNull By SEND = By.xpath(PANEL + "//button[@type='submit']");
 
-    private final By MESSAGES = By.xpath(PANEL + "//div[@id='chatBodyCont']//p");
+    private final @NonNull By MESSAGES = By.xpath(PANEL + "//div[@id='chatBodyCont']//p");
 
-    private final By CLOSE = By.xpath(PANEL + "//a[@aria-label='Close']");
+    private final @NonNull By CLOSE = By.xpath(PANEL + "//a[@aria-label='Close']");
 
     public Chat_Panel(WebDriver driver) {
 
@@ -69,9 +69,9 @@ public class Chat_Panel {
         return driver.findElements(MESSAGES).size();
     }
 
-    public List<String> getMessages() {
+    public List<@NonNull String> getMessages() {
 
-        return driver.findElements(MESSAGES).stream().map(WebElement::getText).toList();
+        return driver.findElements(MESSAGES).stream().map(el -> el.getText()).toList();
     }
 
     public String getTypedText() {

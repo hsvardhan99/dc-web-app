@@ -1,5 +1,6 @@
 package com.Test.crossmodule;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
@@ -77,7 +78,7 @@ public class Test_021_Scroll extends Base {
 
         SoftAssert softAssert = new SoftAssert();
 
-        String[][] lists = {
+        @NonNull String[][] lists = {
                 {"leaderboard", "section.wrapper .tab-content"},
                 {"directory/exhibitors", "section.wrapper .p-3.col"},
                 {"directory/speakers", "section.wrapper .p-3.col"},
@@ -85,7 +86,7 @@ public class Test_021_Scroll extends Base {
                 {"my-calendar", "section.wrapper .fc-view-harness"}
         };
 
-        for (String[] list : lists) {
+        for (@NonNull String[] list : lists) {
 
             page.openModule(list[0]);
 

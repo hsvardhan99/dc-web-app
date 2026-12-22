@@ -61,20 +61,20 @@ public class Test_045_SearchNegatives extends Base {
                 + "[contains(translate(@placeholder,'SEARCH','search'),'search') or @name='search_text' or @name='search' or @name='text']"
                 + "[not(ancestor::div[contains(@class,'offcanvas')])])");
 
-        List<WebElement> boxes = driver.findElements(box).stream().filter(WebElement::isDisplayed).toList();
+        List<WebElement> boxes = driver.findElements(box).stream().filter(el -> el.isDisplayed()).toList();
 
         if (boxes.isEmpty()) {
             // Some pages show the box only after the magnifier is clicked
             ((JavascriptExecutor) driver).executeScript(
                     "const b=document.querySelector('section.wrapper button.circle-md'); if (b) b.click();");
             App_Page.sleep(800);
-            boxes = driver.findElements(box).stream().filter(WebElement::isDisplayed).toList();
+            boxes = driver.findElements(box).stream().filter(el -> el.isDisplayed()).toList();
         }
 
         if (boxes.isEmpty()) {
             // A box with no placeholder or name (Partners): the page's only text box
             boxes = driver.findElements(By.xpath(App_Page.PAGE + "//input[@type='text']"
-                    + "[not(ancestor::div[contains(@class,'offcanvas')])]")).stream().filter(WebElement::isDisplayed).toList();
+                    + "[not(ancestor::div[contains(@class,'offcanvas')])]")).stream().filter(el -> el.isDisplayed()).toList();
         }
 
         Assert.assertFalse(boxes.isEmpty(), "No search box on " + driver.getCurrentUrl());

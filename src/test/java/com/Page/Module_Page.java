@@ -3,6 +3,7 @@ package com.Page;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -20,22 +21,22 @@ public class Module_Page {
     // LOCATORS
     // ============================================================
 
-    private final By LOGIN_REQUIRED_POPUP =
+    private final @NonNull By LOGIN_REQUIRED_POPUP =
             By.xpath("//h3[normalize-space()='Login Required']");
 
-    private final By BADGE_IMAGE =
+    private final @NonNull By BADGE_IMAGE =
             By.xpath("//section[contains(@class,'wrapper')]//img[contains(@class,'img-fluid')]");
 
     // Empty-state message used by every list in the app
-    private final By NO_DATA =
+    private final @NonNull By NO_DATA =
             By.xpath("//section[contains(@class,'wrapper')]//h3[normalize-space()='No Data Found!']");
 
-    private final By PAGE_CONTENT =
+    private final @NonNull By PAGE_CONTENT =
             By.xpath("//section[contains(@class,'wrapper')]");
 
     // Points from rank 4 downwards (the top 3 and the "You" row are not included).
     // The last row has no bottom border, so rows are matched by their two <strong>s.
-    private final By LEADERBOARD_POINTS =
+    private final @NonNull By LEADERBOARD_POINTS =
             By.xpath("//div[@id='ranking']/ul[not(contains(@class,'ranking-crown'))]/li[strong[2]]/strong[2]");
 
     // ============================================================
@@ -55,9 +56,7 @@ public class Module_Page {
     // Example: "quiz" opens https://.../eapp/quiz
     public void openModule(String module) {
 
-        String homeUrl = ConfigReader.getProperty("url");
-
-        driver.get(homeUrl.replace("/home", "/" + module));
+        driver.get(ConfigReader.getPageUrl("/" + module));
     }
 
     // ============================================================
@@ -110,7 +109,7 @@ public class Module_Page {
     public boolean isUrlContaining(String part) {
 
         try {
-            wait.until(d -> d.getCurrentUrl().contains(part));
+            wait.until(d -> WaitUtils.currentUrl(d).contains(part));
             return true;
         } catch (Exception e) {
             return false;
@@ -132,7 +131,7 @@ public class Module_Page {
             xpath.append(i == 0 ? "" : " or ").append("contains(normalize-space(),").append(text(texts[i])).append(")");
         }
 
-        return wait.isVisible(By.xpath(xpath.append("]").toString()), seconds);
+        return wait.isVisible(By.xpath(xpath + "]"), seconds);
     }
 
     // Which empty-state message is shown, or "" when the page has content

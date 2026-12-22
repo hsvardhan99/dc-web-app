@@ -206,13 +206,15 @@ public class Test_032_MoreModules extends Base {
         softAssert.assertEquals(phones.size(), mails.size(), "Each contact should have a phone link.");
 
         for (WebElement mail : mails) {
-            softAssert.assertTrue(mail.getAttribute("href").substring(7).matches("[^@\\s]+@[^@\\s]+\\.[a-z]+"),
-                    "Bad email link: " + mail.getAttribute("href"));
+            String href = WaitUtils.attribute(mail, "href");
+            softAssert.assertTrue(href.length() > 7 && href.substring(7).matches("[^@\\s]+@[^@\\s]+\\.[a-z]+"),
+                    "Bad email link: " + href);
         }
 
         for (WebElement phone : phones) {
-            softAssert.assertTrue(phone.getAttribute("href").substring(4).matches("\\+?[0-9-]{8,}"),
-                    "Bad phone link: " + phone.getAttribute("href"));
+            String href = WaitUtils.attribute(phone, "href");
+            softAssert.assertTrue(href.length() > 4 && href.substring(4).matches("\\+?[0-9-]{8,}"),
+                    "Bad phone link: " + href);
         }
 
         softAssert.assertAll();
@@ -254,7 +256,7 @@ public class Test_032_MoreModules extends Base {
             }
         }
 
-        List<WebElement> buttons = driver.findElements(bookButtons).stream().filter(WebElement::isDisplayed).toList();
+        List<WebElement> buttons = driver.findElements(bookButtons).stream().filter(el -> el.isDisplayed()).toList();
 
         if (buttons.isEmpty()) {
             throw new SkipException("No session has a Book Now button on any day.");
@@ -295,10 +297,10 @@ public class Test_032_MoreModules extends Base {
 
         String todayClass = "fc-" + LocalDate.now() + "-button";
 
-        List<WebElement> today = days.stream().filter(d -> d.getAttribute("class").contains(todayClass)).toList();
+        List<WebElement> today = days.stream().filter(d -> WaitUtils.attribute(d, "class").contains(todayClass)).toList();
 
         if (!today.isEmpty()) {
-            softAssert.assertTrue(today.get(0).getAttribute("class").contains("bg-primary"), "Today is not highlighted.");
+            softAssert.assertTrue(WaitUtils.attribute(today.get(0), "class").contains("bg-primary"), "Today is not highlighted.");
         }
 
         softAssert.assertTrue(new Module_Page(driver).isAnyTextShown(10, "12:00 AM", "AM"), "No hours are shown.");
@@ -383,6 +385,11 @@ public class Test_032_MoreModules extends Base {
         softAssert.assertFalse(viewAll.isEmpty(), "No View All links.");
 
         for (String href : viewAll) {
+
+            if (href == null) {
+                softAssert.fail("A View All link has no address.");
+                continue;
+            }
 
             driver.get(href);
 

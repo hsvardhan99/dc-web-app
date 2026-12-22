@@ -1,5 +1,6 @@
 package com.Test.profile;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
@@ -18,11 +19,11 @@ import com.Utils.WaitUtils;
  */
 public class Test_023_PrivacyAndTimezone extends Base {
 
-    private final By SAVE = By.xpath("//section[contains(@class,'wrapper')]//button[normalize-space()='Save Changes']");
+    private final @NonNull By SAVE = By.xpath("//section[contains(@class,'wrapper')]//button[normalize-space()='Save Changes']");
 
-    private final By TIMEZONE_SEARCH = By.xpath("//input[@placeholder='Search Timezone']");
+    private final @NonNull By TIMEZONE_SEARCH = By.xpath("//input[@placeholder='Search Timezone']");
 
-    private final By TIMEZONE_OPTIONS = By.xpath("//section[contains(@class,'wrapper')]//input[@name='formFields.value']/following-sibling::label");
+    private final @NonNull By TIMEZONE_OPTIONS = By.xpath("//section[contains(@class,'wrapper')]//input[@name='formFields.value']/following-sibling::label");
 
     private Module_Page page;
     private WaitUtils wait;
@@ -37,12 +38,12 @@ public class Test_023_PrivacyAndTimezone extends Base {
         page.openModule(module);
     }
 
-    private boolean isOn(String id) {
+    private boolean isOn(@NonNull String id) {
 
         return wait.waitForPresence(By.id(id)).isSelected();
     }
 
-    private void setSwitch(String id, boolean on) throws InterruptedException {
+    private void setSwitch(@NonNull String id, boolean on) throws InterruptedException {
 
         WebElement box = wait.waitForPresence(By.id(id));
 
@@ -69,7 +70,7 @@ public class Test_023_PrivacyAndTimezone extends Base {
 
         Assert.assertTrue(page.isTitleShown("Privacy Preferences"), "Privacy Preferences did not open.");
 
-        for (String id : new String[]{"is_chat", "is_meeting", "is_public_profile"}) {
+        for (@NonNull String id : new @NonNull String[]{"is_chat", "is_meeting", "is_public_profile"}) {
             Assert.assertNotNull(wait.waitForPresence(By.id(id)), "Switch missing: " + id);
         }
 
@@ -120,7 +121,7 @@ public class Test_023_PrivacyAndTimezone extends Base {
         wait.clearAndType(TIMEZONE_SEARCH, "Tokyo");
         Thread.sleep(1500);
 
-        long matches = driver.findElements(TIMEZONE_OPTIONS).stream().filter(WebElement::isDisplayed).count();
+        long matches = driver.findElements(TIMEZONE_OPTIONS).stream().filter(el -> el.isDisplayed()).count();
 
         System.out.println("Time zones: " + all + " in total, " + matches + " for 'Tokyo'");
 
@@ -139,7 +140,7 @@ public class Test_023_PrivacyAndTimezone extends Base {
         wait.clearAndType(TIMEZONE_SEARCH, "zzqqxx");
         Thread.sleep(1500);
 
-        long matches = driver.findElements(TIMEZONE_OPTIONS).stream().filter(WebElement::isDisplayed).count();
+        long matches = driver.findElements(TIMEZONE_OPTIONS).stream().filter(el -> el.isDisplayed()).count();
 
         Assert.assertEquals(matches, 0L, "Time zones are shown for a search with no match.");
 

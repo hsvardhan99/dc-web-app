@@ -2,9 +2,9 @@ package com.Page;
 
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.WebElement;
 
 import com.Utils.ConfigReader;
 import com.Utils.WaitUtils;
@@ -36,7 +36,7 @@ public class Badge_Page {
 
     public void open(String tab) {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/badge/" + tab));
+        driver.get(ConfigReader.getPageUrl("/badge/" + tab));
     }
 
     // ============================================================
@@ -54,7 +54,7 @@ public class Badge_Page {
     // SCAN > ADD MANUALLY
     // ============================================================
 
-    private final By QR_CODE_BOX = By.id("qrcode");
+    private final @NonNull By QR_CODE_BOX = By.id("qrcode");
 
     public void openAddManually() {
 
@@ -87,7 +87,7 @@ public class Badge_Page {
     // MY CONTACTS
     // ============================================================
 
-    private final By FILTER_BUTTON = By.xpath(PAGE + "//a[@data-bs-toggle='dropdown' and contains(@class,'mw-150')]");
+    private final @NonNull By FILTER_BUTTON = By.xpath(PAGE + "//a[@data-bs-toggle='dropdown' and contains(@class,'mw-150')]");
 
     // "Total Count (1)"
     public String getContactCountText() {
@@ -109,7 +109,7 @@ public class Badge_Page {
         wait.isVisibleCount(options, 1, 5);
 
         List<String> choices = driver.findElements(options).stream()
-                .map(e -> e.getAttribute("textContent").trim()).toList();
+                .map(e -> WaitUtils.attribute(e, "textContent").trim()).toList();
 
         wait.jsClick(FILTER_BUTTON);
 
@@ -135,7 +135,7 @@ public class Badge_Page {
     public List<String> getContactEmails() {
 
         return driver.findElements(By.xpath(PAGE + "//a[starts-with(@href,'mailto:')]")).stream()
-                .filter(WebElement::isDisplayed)
+                .filter(el -> el.isDisplayed())
                 .map(e -> e.getText().trim())
                 .toList();
     }

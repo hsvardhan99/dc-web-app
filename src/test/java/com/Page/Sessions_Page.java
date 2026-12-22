@@ -2,6 +2,7 @@ package com.Page;
 
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -16,14 +17,14 @@ public class Sessions_Page {
     private final WaitUtils wait;
 
     // The day buttons ("15th Dec / Day 5"). Most are hidden by the slider.
-    private final By DAY_LABELS =
+    private final @NonNull By DAY_LABELS =
             By.xpath("//section[contains(@class,'wrapper')]//li[contains(@class,'carousel__slide')]//button/b");
 
     // Time of each session, for example "15th Dec, 2026 | 2:00 PM - 4:00 PM"
-    private final By SESSION_TIMES =
+    private final @NonNull By SESSION_TIMES =
             By.xpath("//section[contains(@class,'wrapper')]//*[contains(text(),' | ') and contains(text(),'M - ')]");
 
-    private final By NO_DATA =
+    private final @NonNull By NO_DATA =
             By.xpath("//section[contains(@class,'wrapper')]//h3[normalize-space()='No Data Found!']");
 
     public Sessions_Page(WebDriver driver) {
@@ -34,7 +35,7 @@ public class Sessions_Page {
 
     public void open() {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/sessions"));
+        driver.get(ConfigReader.getPageUrl("/sessions"));
 
         wait.waitForPresence(DAY_LABELS);
     }
@@ -42,11 +43,11 @@ public class Sessions_Page {
     public List<String> getDayLabels() {
 
         return driver.findElements(DAY_LABELS).stream()
-                .map(e -> e.getAttribute("textContent").trim())
+                .map(e -> WaitUtils.attribute(e, "textContent").trim())
                 .toList();
     }
 
-    private By dayButton(String day) {
+    private @NonNull By dayButton(String day) {
 
         return By.xpath("//section[contains(@class,'wrapper')]//li[contains(@class,'carousel__slide')]//button[b[normalize-space()="
                 + Module_Page.text(day) + "]]");
@@ -75,11 +76,11 @@ public class Sessions_Page {
 
     public int getSessionCount() {
 
-        return (int) driver.findElements(SESSION_TIMES).stream().filter(WebElement::isDisplayed).count();
+        return (int) driver.findElements(SESSION_TIMES).stream().filter(el -> el.isDisplayed()).count();
     }
 
     public boolean isNoDataShown() {
 
-        return driver.findElements(NO_DATA).stream().anyMatch(WebElement::isDisplayed);
+        return driver.findElements(NO_DATA).stream().anyMatch(el -> el.isDisplayed());
     }
 }

@@ -2,6 +2,8 @@ package com.Test.profile;
 
 import java.nio.file.Path;
 
+import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.testng.annotations.Test;
@@ -38,7 +40,7 @@ public class Test_043_EditProfileNegative extends Base {
         app = new App_Page(driver);
     }
 
-    private Object js(String script, Object... args) {
+    private Object js(@NonNull String script, @Nullable Object @NonNull ... args) {
 
         return ((JavascriptExecutor) driver).executeScript(script, args);
     }
@@ -75,7 +77,7 @@ public class Test_043_EditProfileNegative extends Base {
      * Tries a bad value for one field. It must be refused with a message,
      * and the saved value must stay the same.
      */
-    private void tryBadValue(String field, String bad, String expectedError, SoftAssert softAssert) {
+    private void tryBadValue(@NonNull String field, String bad, String expectedError, SoftAssert softAssert) {
 
         profile.openEditProfile();
 

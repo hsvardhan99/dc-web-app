@@ -7,6 +7,8 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
 
@@ -115,7 +117,7 @@ public class Leaderboard_Page {
         this.app = new App_Page(driver);
     }
 
-    private Object js(String script, Object... args) {
+    private Object js(@NonNull String script, @Nullable Object @NonNull ... args) {
 
         return ((JavascriptExecutor) driver).executeScript(script, args);
     }
@@ -214,7 +216,7 @@ public class Leaderboard_Page {
         Map<String, Integer> earned = new LinkedHashMap<>();
 
         for (Rule rule : readRules("mypoints")) {
-            earned.merge(rule.text(), rule.points(), Integer::sum);
+            earned.merge(rule.text(), rule.points(), (x, y) -> x + y);
         }
 
         return earned;
@@ -225,7 +227,7 @@ public class Leaderboard_Page {
 
         return myPoints.entrySet().stream()
                 .filter(e -> e.getKey().contains(rule))
-                .mapToInt(Map.Entry::getValue)
+                .mapToInt(entry -> entry.getValue())
                 .sum();
     }
 

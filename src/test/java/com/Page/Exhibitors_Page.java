@@ -3,6 +3,7 @@ package com.Page;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
@@ -19,15 +20,15 @@ public class Exhibitors_Page {
     // LOCATORS
     // ============================================================
 
-    private final By SEARCH_BOX =
+    private final @NonNull By SEARCH_BOX =
             By.xpath("//main//input[@name='text']");
 
     // Names below the "Exhibitors (44)" heading (Featured are not included)
-    private final By EXHIBITOR_NAMES =
+    private final @NonNull By EXHIBITOR_NAMES =
             By.xpath("//main//h3[starts-with(normalize-space(),'Exhibitors (')]"
                     + "/following::h5[contains(@class,'text-capitalize')]");
 
-    private final By NO_DATA =
+    private final @NonNull By NO_DATA =
             By.xpath("//section[contains(@class,'wrapper')]//h3[normalize-space()='No Data Found!']");
 
     // ============================================================
@@ -92,7 +93,7 @@ public class Exhibitors_Page {
 
         return (int) driver.findElements(EXHIBITOR_NAMES)
                 .stream()
-                .filter(WebElement::isDisplayed)
+                .filter(el -> el.isDisplayed())
                 .count();
     }
 }

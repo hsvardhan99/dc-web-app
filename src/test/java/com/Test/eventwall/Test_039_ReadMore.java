@@ -1,5 +1,6 @@
 package com.Test.eventwall;
 
+import java.util.Objects;
 import org.openqa.selenium.JavascriptExecutor;
 import org.testng.SkipException;
 import org.testng.annotations.Test;
@@ -36,7 +37,7 @@ public class Test_039_ReadMore extends Base {
         // Posts further down load as the page scrolls
         long before = -1;
         for (int i = 0; i < 6 && before < 0; i++) {
-            before = ((Number) js.executeScript(POST_LENGTH)).longValue();
+            before = ((Number) Objects.requireNonNull(js.executeScript(POST_LENGTH), "No post length")).longValue();
             js.executeScript("window.scrollBy(0, 1500)");
             App_Page.sleep(1500);
         }
@@ -50,7 +51,7 @@ public class Test_039_ReadMore extends Base {
 
         App_Page.sleep(1500);
 
-        long after = ((Number) js.executeScript("return window.__post.innerText.length;")).longValue();
+        long after = ((Number) Objects.requireNonNull(js.executeScript("return window.__post.innerText.length;"), "No post length")).longValue();
         String text = String.valueOf(js.executeScript("return window.__post.innerText;"));
 
         System.out.println("Post length before: " + before + ", after Read more: " + after);
@@ -79,9 +80,9 @@ public class Test_039_ReadMore extends Base {
         app.open("event-feeds");
         App_Page.sleep(2000);
 
-        long posts = ((Number) js.executeScript("return document.querySelectorAll('section.wrapper .like').length;")).longValue();
-        long readMore = ((Number) js.executeScript("return [...document.querySelectorAll('section.wrapper span, section.wrapper a')]"
-                + ".filter(e => e.children.length === 0 && /^Read more$/i.test(e.textContent.trim())).length;")).longValue();
+        long posts = ((Number) Objects.requireNonNull(js.executeScript("return document.querySelectorAll('section.wrapper .like').length;"), "No post count")).longValue();
+        long readMore = ((Number) Objects.requireNonNull(js.executeScript("return [...document.querySelectorAll('section.wrapper span, section.wrapper a')]"
+                + ".filter(e => e.children.length === 0 && /^Read more$/i.test(e.textContent.trim())).length;"), "No Read more count")).longValue();
 
         System.out.println("Posts: " + posts + ", with Read more: " + readMore);
 

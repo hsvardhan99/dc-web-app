@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -34,9 +35,9 @@ public class Meetings_Page {
             "//div[contains(concat(' ', normalize-space(@class), ' '), ' modal ')"
             + " and contains(concat(' ', normalize-space(@class), ' '), ' show ')]";
 
-    private final By FILTER_BUTTON = By.xpath(PAGE + "//a[@data-bs-toggle='dropdown' and contains(@class,'mw-130')]");
+    private final @NonNull By FILTER_BUTTON = By.xpath(PAGE + "//a[@data-bs-toggle='dropdown' and contains(@class,'mw-130')]");
 
-    private final By TOTAL = By.xpath(PAGE + "//h3[starts-with(normalize-space(),'Total ')]");
+    private final @NonNull By TOTAL = By.xpath(PAGE + "//h3[starts-with(normalize-space(),'Total ')]");
 
     public Meetings_Page(WebDriver driver) {
 
@@ -47,7 +48,7 @@ public class Meetings_Page {
     // "confirmed" or "invites"
     public void open(String tab) {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/my-meetings/" + tab));
+        driver.get(ConfigReader.getPageUrl("/my-meetings/" + tab));
 
         wait.waitForVisible(TOTAL);
     }
@@ -74,7 +75,7 @@ public class Meetings_Page {
         wait.isVisibleCount(options, 1, 5);
 
         List<String> choices = driver.findElements(options).stream()
-                .map(e -> e.getAttribute("textContent").trim()).toList();
+                .map(e -> WaitUtils.attribute(e, "textContent").trim()).toList();
 
         wait.jsClick(FILTER_BUTTON);
 
@@ -122,7 +123,7 @@ public class Meetings_Page {
 
         return driver.findElements(By.xpath(Networking_Page.OPEN_PANEL
                 + "//*[self::button or self::a or self::label][contains(normalize-space(),' AM') or contains(normalize-space(),' PM')]"))
-                .stream().filter(WebElement::isDisplayed).toList();
+                .stream().filter(el -> el.isDisplayed()).toList();
     }
 
     // Picks the first slot and sends the request. Returns the message shown.

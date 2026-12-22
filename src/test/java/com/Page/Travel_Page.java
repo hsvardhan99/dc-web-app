@@ -33,7 +33,7 @@ public class Travel_Page {
 
     public void open() {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/travel/travel-desk"));
+        driver.get(ConfigReader.getPageUrl("/travel/travel-desk"));
 
         wait.waitForVisible(By.xpath(PAGE + "//*[normalize-space()='Arrival Details' or normalize-space()='Departure Details']"));
     }
@@ -42,7 +42,7 @@ public class Travel_Page {
     public List<String> getTicketFiles() {
 
         return driver.findElements(By.xpath(PAGE + "//p[contains(@class,'text-break')]")).stream()
-                .filter(WebElement::isDisplayed)
+                .filter(el -> el.isDisplayed())
                 .map(e -> e.getText().trim())
                 .filter(t -> t.matches("(?i).+\\.(pdf|png|jpe?g)"))
                 .toList();
@@ -80,7 +80,7 @@ public class Travel_Page {
         wait.isVisible(By.xpath(FORM + "//*[contains(@class,'text-danger')]"), 5);
 
         return driver.findElements(By.xpath(FORM + "//*[contains(@class,'text-danger')]")).stream()
-                .filter(WebElement::isDisplayed)
+                .filter(el -> el.isDisplayed())
                 .map(e -> e.getText().trim())
                 .filter(t -> !t.isEmpty())
                 .toList();

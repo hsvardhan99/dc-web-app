@@ -1,5 +1,6 @@
 package com.Test.profile;
 
+import org.jspecify.annotations.NonNull;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 
@@ -61,7 +62,7 @@ public class Test_002_EditProfile extends Base {
         editProfilePage.reopenEditProfile();
 
         // Each line: field id on the page, expected value
-        String[][] expectedValues = {
+        @NonNull String[][] expectedValues = {
                 {"position", ConfigReader.getProperty("designation")},
                 {"company", ConfigReader.getProperty("companyName")},
                 {"country_code", "91"},
@@ -76,7 +77,7 @@ public class Test_002_EditProfile extends Base {
         // SoftAssert checks every field, then reports all failures together.
         SoftAssert softAssert = new SoftAssert();
 
-        for (String[] field : expectedValues) {
+        for (@NonNull String[] field : expectedValues) {
 
             softAssert.assertEquals(
                     editProfilePage.getFieldValue(field[0]),

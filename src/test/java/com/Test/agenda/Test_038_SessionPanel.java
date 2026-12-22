@@ -4,6 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.testng.Assert;
@@ -41,7 +43,7 @@ public class Test_038_SessionPanel extends Base {
         wait = new WaitUtils(driver);
     }
 
-    private Object js(String script, Object... args) {
+    private Object js(@NonNull String script, @Nullable Object @NonNull ... args) {
 
         return ((JavascriptExecutor) driver).executeScript(script, args);
     }
@@ -168,7 +170,7 @@ public class Test_038_SessionPanel extends Base {
         List<String> links = new ArrayList<>();
 
         for (var a : driver.findElements(By.xpath(PANEL + "//a[contains(@href,'/api/calendar/session/')]"))) {
-            choices.add(a.getAttribute("textContent").trim().toLowerCase());
+            choices.add(WaitUtils.attribute(a, "textContent").trim().toLowerCase());
             links.add(a.getAttribute("href"));
         }
 
@@ -216,7 +218,7 @@ public class Test_038_SessionPanel extends Base {
         App_Page.sleep(4000);
 
         boolean newTab = driver.getWindowHandles().size() > tabs;
-        boolean moved = !driver.getCurrentUrl().equals(url);
+        boolean moved = !WaitUtils.currentUrl(driver).equals(url);
         boolean panel = app.openPanelCount() > 0 || !app.openPanelText().isBlank();
 
         String where = newTab ? "new tab" : moved ? driver.getCurrentUrl() : panel ? "panel: " + app.openPanelText() : "nothing";
@@ -230,7 +232,7 @@ public class Test_038_SessionPanel extends Base {
             for (String handle : driver.getWindowHandles()) {
                 if (!handle.equals(home)) {
                     driver.switchTo().window(handle);
-                    Assert.assertFalse(driver.getCurrentUrl().isBlank(), "The stream tab has no address.");
+                    Assert.assertFalse(WaitUtils.currentUrl(driver).isBlank(), "The stream tab has no address.");
                     driver.close();
                 }
             }
@@ -338,7 +340,7 @@ public class Test_038_SessionPanel extends Base {
         driver.findElement(box).sendKeys("Salesforce Einstein question ".repeat(limit / 29 + 5));
         App_Page.sleep(1000);
 
-        int typed = driver.findElement(box).getAttribute("value").length();
+        int typed = WaitUtils.attribute(driver.findElement(box), "value").length();
 
         System.out.println("Limit " + limit + ", box holds " + typed + ": " + topPanel().replaceAll(".*?(\\d+ / \\d+ characters).*", "$1"));
 

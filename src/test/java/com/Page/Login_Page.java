@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Cookie;
 import org.openqa.selenium.JavascriptExecutor;
@@ -45,48 +46,48 @@ public class Login_Page {
     // LOCATORS
     // ============================================================
 
-    private final By MY_PROFILE =
+    private final @NonNull By MY_PROFILE =
             By.xpath("//a[contains(normalize-space(.),'My Profile')]");
 
-    private final By LOGIN_BUTTON =
+    private final @NonNull By LOGIN_BUTTON =
             By.xpath("//button[normalize-space()='Login']");
 
-    private final By EMAIL =
+    private final @NonNull By EMAIL =
             By.xpath("//input[@id='loginbyotp-email']");
 
-    private final By NEXT_BUTTON =
+    private final @NonNull By NEXT_BUTTON =
             By.xpath("//button[normalize-space()='Next']");
 
     // The 6 single-digit OTP boxes
-    private final By OTP_FIELDS =
+    private final @NonNull By OTP_FIELDS =
             By.xpath("//input[@maxlength='1' and @inputmode='numeric']");
 
-    private final By SIGN_IN =
+    private final @NonNull By SIGN_IN =
             By.xpath("//button[normalize-space()='Sign In']");
 
     // Red message under the email box, e.g. "The email address field is required."
-    private final By EMAIL_ERROR =
+    private final @NonNull By EMAIL_ERROR =
             By.xpath("//form//*[contains(@class,'text-danger')]");
 
     // Dark pop-up message, e.g. "Invalid or expired OTP. ..."
-    private final By TOAST =
+    private final @NonNull By TOAST =
             By.xpath("//div[contains(@class,'toast') and contains(@class,'show')]");
 
     // Only shown to a logged-in user (the gear icon on My Profile)
-    private final By PROFILE_SETTINGS_LINK =
+    private final @NonNull By PROFILE_SETTINGS_LINK =
             By.xpath("//a[@href='/eapp/profile/settings']");
 
-    private final By LOGOUT =
+    private final @NonNull By LOGOUT =
             By.xpath("//section[contains(@class,'wrapper')]//*[contains(@class,'text-danger')][normalize-space()='Logout']");
 
     // "Logout? Are you sure you want to Logout." dialog
-    private final By CONFIRM_LOGOUT =
+    private final @NonNull By CONFIRM_LOGOUT =
             By.xpath("//div[contains(@class,'modal') and contains(@class,'show')]//button[normalize-space()='Yes, Logout']");
 
-    private final By CANCEL_LOGOUT =
+    private final @NonNull By CANCEL_LOGOUT =
             By.xpath("//div[contains(@class,'modal') and contains(@class,'show')]//button[normalize-space()='Cancel']");
 
-    private final By LOGIN_REQUIRED_POPUP =
+    private final @NonNull By LOGIN_REQUIRED_POPUP =
             By.xpath("//h3[normalize-space()='Login Required']");
 
     // ============================================================
@@ -249,7 +250,7 @@ public class Login_Page {
     public void waitForLoginCompletion() {
 
         wait.until(d -> hasLoginToken()
-                && !d.getCurrentUrl().contains("/onboarding/"));
+                && !WaitUtils.currentUrl(d).contains("/onboarding/"));
     }
 
     // Opens My Profile and checks that it is not asking us to log in
@@ -432,7 +433,7 @@ public class Login_Page {
 
     private void openPage(String page) {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/" + page));
+        driver.get(ConfigReader.getPageUrl("/" + page));
     }
 
     private void pause(int seconds) {

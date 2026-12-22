@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
@@ -29,18 +30,18 @@ public class Chats_Page {
     private static final String PAGE = "//section[contains(@class,'wrapper')]";
 
     // The drop-down button shows the name of the list that is open
-    private final By LIST_BUTTON = By.xpath(PAGE + "//a[@data-bs-toggle='dropdown' and contains(@class,'mw-150')]");
+    private final @NonNull By LIST_BUTTON = By.xpath(PAGE + "//a[@data-bs-toggle='dropdown' and contains(@class,'mw-150')]");
 
-    private final By LIST_OPTIONS = By.xpath(PAGE + "//ul[contains(@class,'dropdown-menu')]//a");
+    private final @NonNull By LIST_OPTIONS = By.xpath(PAGE + "//ul[contains(@class,'dropdown-menu')]//a");
 
-    private final By TOTAL = By.xpath(PAGE + "//h3[starts-with(normalize-space(),'Total ')]");
+    private final @NonNull By TOTAL = By.xpath(PAGE + "//h3[starts-with(normalize-space(),'Total ')]");
 
-    private final By NO_DATA = By.xpath(PAGE + "//h3[normalize-space()='No Data Found!']");
+    private final @NonNull By NO_DATA = By.xpath(PAGE + "//h3[normalize-space()='No Data Found!']");
 
-    private final By SEARCH = By.xpath(PAGE + "//input[@placeholder='Search Here']");
+    private final @NonNull By SEARCH = By.xpath(PAGE + "//input[@placeholder='Search Here']");
 
     // Names of the people in the list
-    private final By NAMES = By.xpath(PAGE + "//*[self::h4 or self::h5 or self::h6][normalize-space()]");
+    private final @NonNull By NAMES = By.xpath(PAGE + "//*[self::h4 or self::h5 or self::h6][normalize-space()]");
 
     public Chats_Page(WebDriver driver) {
 
@@ -50,7 +51,7 @@ public class Chats_Page {
 
     public void open() {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/chat/users"));
+        driver.get(ConfigReader.getPageUrl("/chat/users"));
 
         wait.waitForVisible(TOTAL);
     }
@@ -69,7 +70,7 @@ public class Chats_Page {
         wait.isVisibleCount(LIST_OPTIONS, 1, 5);
 
         List<String> choices = driver.findElements(LIST_OPTIONS).stream()
-                .map(e -> e.getAttribute("textContent").trim()).toList();
+                .map(e -> WaitUtils.attribute(e, "textContent").trim()).toList();
 
         wait.jsClick(LIST_BUTTON); // close it again
 
@@ -107,7 +108,7 @@ public class Chats_Page {
     public List<String> getNames() {
 
         return driver.findElements(NAMES).stream()
-                .filter(WebElement::isDisplayed)
+                .filter(el -> el.isDisplayed())
                 .map(e -> e.getText().trim())
                 .filter(n -> !n.startsWith("Total ") && !n.equals("No Data Found!"))
                 .toList();

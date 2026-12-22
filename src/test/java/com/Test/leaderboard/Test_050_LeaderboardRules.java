@@ -2,6 +2,7 @@ package com.Test.leaderboard;
 
 import static com.Page.Leaderboard_Page.*;
 
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -293,7 +294,7 @@ public class Test_050_LeaderboardRules extends Base {
 
         Map<String, Integer> myPoints = leaderboard.getMyPoints();
 
-        int sum = myPoints.values().stream().mapToInt(Integer::intValue).sum();
+        int sum = myPoints.values().stream().mapToInt(n -> n.intValue()).sum();
 
         leaderboard.open();
 
@@ -467,7 +468,7 @@ public class Test_050_LeaderboardRules extends Base {
 
         App_Page app = new App_Page(driver);
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/leaderboard"));
+        driver.get(ConfigReader.getPageUrl("/leaderboard"));
 
         boolean asked = app.waitForPanelText("Login Required", 20);
 
@@ -478,7 +479,7 @@ public class Test_050_LeaderboardRules extends Base {
         Object rows = ((JavascriptExecutor) driver).executeScript(
                 "return document.querySelectorAll('#ranking li, #mypoints > div').length;");
 
-        softAssert.assertEquals(((Number) rows).intValue(), 0, "A guest can see the ranking or My Points.");
+        softAssert.assertEquals(((Number) Objects.requireNonNull(rows, "No row count")).intValue(), 0, "A guest can see the ranking or My Points.");
 
         softAssert.assertAll();
     }

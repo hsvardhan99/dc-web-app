@@ -1,5 +1,6 @@
 package com.Page;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 
@@ -16,13 +17,13 @@ public class ProfileSettings_Page {
     // LOCATORS
     // ============================================================
 
-    private final By MUTE_SWITCH =
+    private final @NonNull By MUTE_SWITCH =
             By.id("is_notification_mute");
 
-    private final By PRIVACY_PREFERENCE =
+    private final @NonNull By PRIVACY_PREFERENCE =
             By.xpath("//section[contains(@class,'wrapper')]//a[normalize-space()='Privacy Preference']");
 
-    private final By TIME_ZONE =
+    private final @NonNull By TIME_ZONE =
             By.xpath("//section[contains(@class,'wrapper')]//a[normalize-space()='Time Zone']");
 
     // ============================================================
@@ -41,7 +42,7 @@ public class ProfileSettings_Page {
 
     public void openSettings() {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/profile/settings"));
+        driver.get(ConfigReader.getPageUrl("/profile/settings"));
 
         wait.waitForPresence(MUTE_SWITCH);
     }
@@ -72,13 +73,13 @@ public class ProfileSettings_Page {
 
         wait.safeClick(PRIVACY_PREFERENCE);
 
-        wait.until(d -> d.getCurrentUrl().contains("/profile/privactyPreferences"));
+        wait.until(d -> WaitUtils.currentUrl(d).contains("/profile/privactyPreferences"));
     }
 
     public void openTimeZone() {
 
         wait.safeClick(TIME_ZONE);
 
-        wait.until(d -> d.getCurrentUrl().contains("/profile/timezone"));
+        wait.until(d -> WaitUtils.currentUrl(d).contains("/profile/timezone"));
     }
 }

@@ -1,5 +1,6 @@
 package com.Test.networking;
 
+import java.util.Objects;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -70,7 +71,7 @@ public class Test_024_Networking extends Base {
         Assert.assertTrue(networking.isNoDataShown(15) || networking.getResultCount() >= 0,
                 "The page broke after searching special characters.");
 
-        Assert.assertFalse(driver.getPageSource().contains("<script>'\"%;</"),
+        Assert.assertFalse(Objects.requireNonNull(driver.getPageSource(), "No page source").contains("<script>'\"%;</"),
                 "The search text was put into the page as code.");
     }
 

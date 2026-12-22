@@ -52,7 +52,7 @@ public class TwoUserBase extends Base {
     // Opens My Profile and returns the name shown there
     protected String readOwnName(WebDriver browser) {
 
-        browser.get(ConfigReader.getProperty("url").replace("/home", "/profile/mine"));
+        browser.get(ConfigReader.getPageUrl("/profile/mine"));
 
         return new WaitUtils(browser).waitForVisible(
                 By.xpath("//section[contains(@class,'wrapper')]//h3[contains(@class,'ellipsis-1')]")

@@ -3,6 +3,7 @@ package com.Page;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
@@ -19,17 +20,17 @@ public class Speakers_Page {
     // LOCATORS
     // ============================================================
 
-    private final By SPEAKERS_MENU =
+    private final @NonNull By SPEAKERS_MENU =
             By.xpath("//a[@href='/eapp/directory/speakers']");
 
-    private final By SEARCH_BOX =
+    private final @NonNull By SEARCH_BOX =
             By.xpath("//main//input[@name='text']");
 
     // Names in the main list (Featured Speakers are not included)
-    private final By SPEAKER_NAMES =
+    private final @NonNull By SPEAKER_NAMES =
             By.xpath("//main//h4[contains(@class,'text-capitalize')]");
 
-    private final By NO_DATA =
+    private final @NonNull By NO_DATA =
             By.xpath("//section[contains(@class,'wrapper')]//h3[normalize-space()='No Data Found!']");
 
     // ============================================================
@@ -91,7 +92,7 @@ public class Speakers_Page {
 
         return (int) driver.findElements(SPEAKER_NAMES)
                 .stream()
-                .filter(WebElement::isDisplayed)
+                .filter(el -> el.isDisplayed())
                 .count();
     }
 }

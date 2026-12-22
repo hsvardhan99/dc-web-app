@@ -1,9 +1,11 @@
 package com.Utils;
 
+import java.util.Objects;
 import java.time.Duration;
 import java.util.List;
 import java.util.function.Function;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.StaleElementReferenceException;
@@ -42,7 +44,7 @@ public class WaitUtils {
     // VISIBLE
     // ============================================================
 
-    public WebElement waitForVisible(By locator) {
+    public WebElement waitForVisible(@NonNull By locator) {
 
         return wait.until(
                 ExpectedConditions.visibilityOfElementLocated(locator)
@@ -60,7 +62,7 @@ public class WaitUtils {
     // PRESENT
     // ============================================================
 
-    public WebElement waitForPresence(By locator) {
+    public WebElement waitForPresence(@NonNull By locator) {
 
         return wait.until(
                 ExpectedConditions.presenceOfElementLocated(locator)
@@ -71,7 +73,7 @@ public class WaitUtils {
     // CLICKABLE
     // ============================================================
 
-    public WebElement waitForClickable(By locator) {
+    public WebElement waitForClickable(@NonNull By locator) {
 
         return wait.until(
                 ExpectedConditions.elementToBeClickable(locator)
@@ -89,7 +91,7 @@ public class WaitUtils {
     // ALL VISIBLE
     // ============================================================
 
-    public List<WebElement> waitForAllVisible(By locator) {
+    public List<WebElement> waitForAllVisible(@NonNull By locator) {
 
         return wait.until(
                 ExpectedConditions.visibilityOfAllElementsLocatedBy(locator)
@@ -102,13 +104,13 @@ public class WaitUtils {
      * waitForAllVisible, hidden matches on the page do not make
      * this wait time out.
      */
-    public List<WebElement> waitForVisibleCount(By locator, int minCount) {
+    public List<WebElement> waitForVisibleCount(@NonNull By locator, int minCount) {
 
         return wait.until(d -> {
 
             List<WebElement> visible = d.findElements(locator)
                     .stream()
-                    .filter(WebElement::isDisplayed)
+                    .filter(el -> el.isDisplayed())
                     .toList();
 
             return visible.size() >= minCount ? visible : null;
@@ -117,7 +119,7 @@ public class WaitUtils {
 
     // Same as above, but only waits the given seconds and returns
     // true or false instead of failing.
-    public boolean isVisibleCount(By locator, int minCount, int seconds) {
+    public boolean isVisibleCount(@NonNull By locator, int minCount, int seconds) {
 
         try {
 
@@ -125,7 +127,7 @@ public class WaitUtils {
                     .ignoring(StaleElementReferenceException.class)
                     .until(d -> d.findElements(locator)
                             .stream()
-                            .filter(WebElement::isDisplayed)
+                            .filter(el -> el.isDisplayed())
                             .count() >= minCount);
 
             return true;
@@ -150,7 +152,7 @@ public class WaitUtils {
     // INVISIBLE
     // ============================================================
 
-    public boolean waitForInvisible(By locator) {
+    public boolean waitForInvisible(@NonNull By locator) {
 
         return wait.until(
                 ExpectedConditions.invisibilityOfElementLocated(locator)
@@ -161,7 +163,7 @@ public class WaitUtils {
     // TEXT
     // ============================================================
 
-    public boolean waitForText(By locator, String text) {
+    public boolean waitForText(@NonNull By locator, String text) {
 
         return wait.until(
                 ExpectedConditions.textToBePresentInElementLocated(
@@ -176,7 +178,7 @@ public class WaitUtils {
     // ============================================================
 
     public boolean waitForAttribute(
-            By locator,
+            @NonNull By locator,
             String attribute,
             String value) {
 
@@ -199,9 +201,8 @@ public class WaitUtils {
                 driver,
                 Duration.ofSeconds(DEFAULT_TIMEOUT)
         ).until(webDriver ->
-                ((JavascriptExecutor) webDriver)
-                        .executeScript("return document.readyState")
-                        .equals("complete")
+                "complete".equals(((JavascriptExecutor) webDriver)
+                        .executeScript("return document.readyState"))
         );
     }
 
@@ -250,15 +251,15 @@ public class WaitUtils {
 
     public long getPageScrollY() {
 
-        return ((Number) ((JavascriptExecutor) driver)
-                .executeScript("return Math.round(window.scrollY);")).longValue();
+        return ((Number) Objects.requireNonNull(((JavascriptExecutor) driver)
+                .executeScript("return Math.round(window.scrollY);"), "No scroll position")).longValue();
     }
 
     // True when the page is taller than the window (so it needs scrolling)
     public boolean isPageScrollable() {
 
-        return (Boolean) ((JavascriptExecutor) driver).executeScript(
-                "return document.documentElement.scrollHeight > window.innerHeight + 10;");
+        return Boolean.TRUE.equals(((JavascriptExecutor) driver).executeScript(
+                "return document.documentElement.scrollHeight > window.innerHeight + 10;"));
     }
 
     /*
@@ -266,7 +267,7 @@ public class WaitUtils {
      * (Networking, Leaderboard, Time Zone, ...). This scrolls that box
      * down in steps and returns how far down it is now, in pixels.
      */
-    public long scrollInside(By container, int steps) {
+    public long scrollInside(@NonNull By container, int steps) {
 
         JavascriptExecutor js = (JavascriptExecutor) driver;
 
@@ -279,9 +280,9 @@ public class WaitUtils {
             WebElement box = waitForPresence(container);
 
             try {
-                top = ((Number) js.executeScript(
+                top = ((Number) Objects.requireNonNull(js.executeScript(
                         "arguments[0].scrollTop += arguments[0].clientHeight * 0.9;"
-                        + "return Math.round(arguments[0].scrollTop);", box)).longValue();
+                        + "return Math.round(arguments[0].scrollTop);", box), "No scroll position")).longValue();
             } catch (StaleElementReferenceException e) {
                 if (++retries <= 5) {
                     step--; // redrawn just now, try this step again
@@ -295,7 +296,7 @@ public class WaitUtils {
         return top;
     }
 
-    public void scrollInsideToTop(By container) {
+    public void scrollInsideToTop(@NonNull By container) {
 
         ((JavascriptExecutor) driver).executeScript(
                 "arguments[0].scrollTop = 0;", waitForPresence(container));
@@ -314,7 +315,7 @@ public class WaitUtils {
     // SAFE CLICK
     // ============================================================
 
-    public void safeClick(By locator) {
+    public void safeClick(@NonNull By locator) {
 
         WebElement element = waitForClickable(locator);
 
@@ -342,7 +343,7 @@ public class WaitUtils {
      * Clicks with JavaScript. For items that are present but hidden
      * by a slider (for example the day buttons on Sessions).
      */
-    public void jsClick(By locator) {
+    public void jsClick(@NonNull By locator) {
 
         WebElement element = waitForPresence(locator);
 
@@ -375,7 +376,7 @@ public class WaitUtils {
     // ============================================================
 
     public void clearAndType(
-            By locator,
+            @NonNull By locator,
             String value) {
 
         WebElement element = waitForVisible(locator);
@@ -390,10 +391,30 @@ public class WaitUtils {
     }
 
     // ============================================================
+    // NULL-SAFE READS
+    // ============================================================
+
+    // The browser's address, or "" when Selenium cannot tell (getCurrentUrl() may return null)
+    public static @NonNull String currentUrl(WebDriver driver) {
+
+        String url = driver.getCurrentUrl();
+
+        return url == null ? "" : url;
+    }
+
+    // The attribute's value, or "" when the element does not have it (getAttribute() returns null then)
+    public static @NonNull String attribute(WebElement element, @NonNull String name) {
+
+        String value = element.getAttribute(name);
+
+        return value == null ? "" : value;
+    }
+
+    // ============================================================
     // OPTIONAL WAIT
     // ============================================================
 
-    public boolean isVisible(By locator) {
+    public boolean isVisible(@NonNull By locator) {
 
         try {
 
@@ -406,7 +427,7 @@ public class WaitUtils {
     }
 
     // Like isVisible, but waits only the given seconds
-    public boolean isVisible(By locator, int seconds) {
+    public boolean isVisible(@NonNull By locator, int seconds) {
 
         try {
 
@@ -423,7 +444,7 @@ public class WaitUtils {
     }
 
     // Visible text of the element, or "" if it does not appear
-    public String getTextIfVisible(By locator, int seconds) {
+    public String getTextIfVisible(@NonNull By locator, int seconds) {
 
         return isVisible(locator, seconds)
                 ? driver.findElement(locator).getText().trim()

@@ -3,6 +3,8 @@ package com.Test.home;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebElement;
@@ -42,7 +44,7 @@ public class Test_036_NavigationShell extends Base {
         wait = new WaitUtils(driver);
     }
 
-    private Object js(String script, Object... args) {
+    private Object js(@NonNull String script, @Nullable Object @NonNull ... args) {
 
         return ((JavascriptExecutor) driver).executeScript(script, args);
     }
@@ -54,7 +56,7 @@ public class Test_036_NavigationShell extends Base {
 
         for (WebElement link : driver.findElements(By.xpath(SIDE_MENU))) {
 
-            String text = link.getAttribute("textContent").replaceAll("\\s+", " ").trim();
+            String text = WaitUtils.attribute(link, "textContent").replaceAll("\\s+", " ").trim();
             String href = link.getAttribute("href");
 
             if (!text.isEmpty() && items.stream().noneMatch(i -> i[1].equals(href))) {
@@ -77,7 +79,7 @@ public class Test_036_NavigationShell extends Base {
     private boolean waitForUrl(String part) {
 
         try {
-            wait.until(d -> d.getCurrentUrl().contains(part));
+            wait.until(d -> WaitUtils.currentUrl(d).contains(part));
             return true;
         } catch (Exception e) {
             return false;
@@ -125,7 +127,7 @@ public class Test_036_NavigationShell extends Base {
             app.open("home");
 
             clickSideMenu(item[0], path);
-            String url = driver.getCurrentUrl();
+            String url = WaitUtils.currentUrl(driver);
 
             softAssert.assertTrue(url.contains(path.replaceAll("/[^/]*$", "")),
                     "'" + item[0] + "' opened " + url + " instead of " + path);
@@ -175,7 +177,7 @@ public class Test_036_NavigationShell extends Base {
             app.clickHeaderIcon(icon[0]);
             app.waitForContent(20);
 
-            softAssert.assertTrue(driver.getCurrentUrl().contains("/" + icon[0]),
+            softAssert.assertTrue(WaitUtils.currentUrl(driver).contains("/" + icon[0]),
                     "The " + icon[1] + " icon opened " + driver.getCurrentUrl());
 
             softAssert.assertFalse(app.pageText().isBlank(), "The " + icon[1] + " page is empty.");
@@ -259,7 +261,7 @@ public class Test_036_NavigationShell extends Base {
             waitForUrl(target[1]);
             app.waitForContent(20);
 
-            softAssert.assertTrue(driver.getCurrentUrl().contains(target[1]),
+            softAssert.assertTrue(WaitUtils.currentUrl(driver).contains(target[1]),
                     "Home > '" + target[0] + "' opened " + driver.getCurrentUrl());
 
             System.out.println("Home > " + target[0] + " -> " + driver.getCurrentUrl());
@@ -298,13 +300,13 @@ public class Test_036_NavigationShell extends Base {
             app.clickHeaderIcon(icon);
 
             softAssert.assertTrue(isLoginRequiredShown(), "A guest opened " + icon + " without being asked to log in.");
-            softAssert.assertFalse(driver.getCurrentUrl().contains("/" + icon), "A guest reached " + driver.getCurrentUrl());
+            softAssert.assertFalse(WaitUtils.currentUrl(driver).contains("/" + icon), "A guest reached " + WaitUtils.currentUrl(driver));
         }
 
         app.open("home");
         app.clickHeaderIcon("search/exhibitors");
 
-        softAssert.assertTrue(driver.getCurrentUrl().contains("/search/"), "A guest cannot open Search.");
+        softAssert.assertTrue(WaitUtils.currentUrl(driver).contains("/search/"), "A guest cannot open Search.");
         softAssert.assertFalse(app.openPanelText().contains("Login Required"), "Search asks a guest to log in.");
 
         softAssert.assertAll();
@@ -329,7 +331,7 @@ public class Test_036_NavigationShell extends Base {
             wait.jsClick(By.xpath("(" + App_Page.PAGE + "//a[starts-with(@href,'/eapp/')][normalize-space()='" + shortcut + "'])[1]"));
 
             softAssert.assertTrue(isLoginRequiredShown(), "A guest opened '" + shortcut + "' without being asked to log in.");
-            softAssert.assertTrue(driver.getCurrentUrl().contains("/home"), "A guest left Home through '" + shortcut + "': " + driver.getCurrentUrl());
+            softAssert.assertTrue(WaitUtils.currentUrl(driver).contains("/home"), "A guest left Home through '" + shortcut + "': " + WaitUtils.currentUrl(driver));
         }
 
         softAssert.assertAll();
@@ -345,7 +347,7 @@ public class Test_036_NavigationShell extends Base {
         app = new App_Page(driver);
         wait = new WaitUtils(driver);
 
-        String bad = ConfigReader.getProperty("url").replace("/home", "/no-such-page-automation");
+        String bad = ConfigReader.getPageUrl("/no-such-page-automation");
 
         SoftAssert softAssert = new SoftAssert();
 

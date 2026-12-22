@@ -3,6 +3,8 @@ package com.Page;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
@@ -31,14 +33,14 @@ public class App_Page {
         this.wait = new WaitUtils(driver);
     }
 
-    private Object js(String script, Object... args) {
+    private Object js(@NonNull String script, @Nullable Object @NonNull ... args) {
 
         return ((JavascriptExecutor) driver).executeScript(script, args);
     }
 
     public void open(String path) {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/" + path));
+        driver.get(ConfigReader.getPageUrl("/" + path));
 
         if (!waitForContent(30)) {
             driver.navigate().refresh();
@@ -69,7 +71,7 @@ public class App_Page {
     }
 
     // Opens a full address (for links read off a page) and waits for it
-    public void openUrl(String url) {
+    public void openUrl(@NonNull String url) {
 
         driver.get(url);
 
@@ -299,7 +301,7 @@ public class App_Page {
         List<String> choices = new ArrayList<>();
 
         for (WebElement a : driver.findElements(By.xpath(PAGE + "//*[contains(@class,'dropdown-menu')]//a"))) {
-            String text = a.getAttribute("textContent").trim();
+            String text = WaitUtils.attribute(a, "textContent").trim();
             if (!text.isEmpty()) {
                 choices.add(text);
             }
@@ -310,8 +312,8 @@ public class App_Page {
 
     public void chooseNotificationFilter(String choice) {
 
-        if (!driver.findElement(By.xpath(PAGE + "//*[contains(@class,'dropdown-menu')]"))
-                .getAttribute("class").contains("show")) {
+        if (!WaitUtils.attribute(driver.findElement(By.xpath(PAGE + "//*[contains(@class,'dropdown-menu')]")), "class")
+                .contains("show")) {
             wait.jsClick(By.xpath(PAGE + "//a[contains(@class,'mw-150')]"));
             sleep(800);
         }
@@ -360,7 +362,7 @@ public class App_Page {
         List<String> list = new ArrayList<>();
 
         for (Object tier : (List<?>) tiers) {
-            list.add(tier.toString());
+            list.add(String.valueOf(tier));
         }
 
         return list;
@@ -394,7 +396,7 @@ public class App_Page {
         wait.jsClick(By.xpath(PAGE + "//img[@alt=" + Module_Page.text(name)
                 + "]/ancestor::div[contains(@class,'col-4')][1]"));
 
-        wait.until(d -> d.getCurrentUrl().contains("/sponsor/detail/"));
+        wait.until(d -> WaitUtils.currentUrl(d).contains("/sponsor/detail/"));
         wait.waitForVisible(By.xpath(PAGE + "//h1[normalize-space()='Partner Details']"));
         waitForContent(20);
     }
@@ -460,7 +462,7 @@ public class App_Page {
         List<String> titles = new ArrayList<>();
 
         for (WebElement h : driver.findElements(By.xpath(PAGE + "//div[contains(@class,'timeline-event')]" + NOT_IN_PANEL + "//h4"))) {
-            titles.add(h.getAttribute("textContent").trim());
+            titles.add(WaitUtils.attribute(h, "textContent").trim());
         }
 
         return titles;
@@ -585,7 +587,7 @@ public class App_Page {
         List<String> list = new ArrayList<>();
 
         for (Object item : (List<?>) items) {
-            list.add(item.toString());
+            list.add(String.valueOf(item));
         }
 
         return list;

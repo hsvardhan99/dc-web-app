@@ -2,7 +2,6 @@ package com.Test.leaderboard;
 
 import static com.Page.Leaderboard_Page.*;
 
-import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
@@ -135,7 +134,7 @@ public class Test_051_LeaderboardRewards extends Base {
 
         Map<String, Integer> myPoints = leaderboard.getMyPoints();
 
-        int sum = myPoints.values().stream().mapToInt(Integer::intValue).sum();
+        int sum = myPoints.values().stream().mapToInt(n -> n.intValue()).sum();
         int total = leaderboard.getMyRow() == null ? -1 : leaderboard.getMyRow().points();
 
         System.out.println(when + ": total " + total + ", My Points add up to " + sum);

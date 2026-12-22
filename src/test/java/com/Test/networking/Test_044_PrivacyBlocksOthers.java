@@ -1,5 +1,6 @@
 package com.Test.networking;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -26,19 +27,19 @@ public class Test_044_PrivacyBlocksOthers extends TwoUserBase {
 
     private void openPrivacy(WebDriver browser) {
 
-        browser.get(ConfigReader.getProperty("url").replace("/home", "/profile/privactyPreferences"));
+        browser.get(ConfigReader.getPageUrl("/profile/privactyPreferences"));
 
         new WaitUtils(browser).waitForPresence(By.id("is_chat"));
 
         App_Page.sleep(2000); // the saved values fill in after the page opens
     }
 
-    private boolean isOn(String id) {
+    private boolean isOn(@NonNull String id) {
 
         return driver.findElement(By.id(id)).isSelected();
     }
 
-    private void setSwitch(String id, boolean on) {
+    private void setSwitch(@NonNull String id, boolean on) {
 
         openPrivacy(driver);
 
@@ -79,7 +80,7 @@ public class Test_044_PrivacyBlocksOthers extends TwoUserBase {
         return shown;
     }
 
-    private void check(String switchId, String button) {
+    private void check(@NonNull String switchId, String button) {
 
         openPrivacy(driver);
 

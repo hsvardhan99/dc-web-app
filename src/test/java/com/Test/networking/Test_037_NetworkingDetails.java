@@ -79,7 +79,7 @@ public class Test_037_NetworkingDetails extends Base {
         }
 
         int ticked = driver.findElements(By.xpath(PANEL + "//input[@name='sort' or @name='is_blocked' or @name='notes']"))
-                .stream().filter(WebElement::isSelected).toList().size();
+                .stream().filter(el -> el.isSelected()).toList().size();
 
         softAssert.assertEquals(ticked, 0, "Reset left a filter ticked.");
 
@@ -195,7 +195,7 @@ public class Test_037_NetworkingDetails extends Base {
             wait.jsClick(link);
             app.waitForContent(20);
 
-            softAssert.assertTrue(driver.getCurrentUrl().contains(shortcut[1]),
+            softAssert.assertTrue(WaitUtils.currentUrl(driver).contains(shortcut[1]),
                     "'" + shortcut[0] + "' opened " + driver.getCurrentUrl());
         }
 

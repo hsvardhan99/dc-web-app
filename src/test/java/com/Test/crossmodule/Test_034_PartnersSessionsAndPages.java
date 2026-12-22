@@ -1,5 +1,6 @@
 package com.Test.crossmodule;
 
+import java.util.Objects;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
@@ -601,7 +602,7 @@ public class Test_034_PartnersSessionsAndPages extends Base {
         softAssert.assertFalse(frames.isEmpty(), "Photobooth shows no photobooth frame.");
 
         if (!frames.isEmpty()) {
-            softAssert.assertTrue(frames.get(0).getAttribute("src").startsWith("https://"),
+            softAssert.assertTrue(WaitUtils.attribute(frames.get(0), "src").startsWith("https://"),
                     "The photobooth frame has no address: " + frames.get(0).getAttribute("src"));
             softAssert.assertTrue(frames.get(0).getSize().getHeight() > 100, "The photobooth frame is too small.");
         }
@@ -642,7 +643,7 @@ public class Test_034_PartnersSessionsAndPages extends Base {
         List<String[]> targets = new ArrayList<>();
 
         for (WebElement a : driver.findElements(By.xpath(PAGE + "//a[starts-with(@href,'/eapp/')]"))) {
-            targets.add(new String[]{a.getAttribute("textContent").trim(), a.getAttribute("href")});
+            targets.add(new String[]{WaitUtils.attribute(a, "textContent").trim(), a.getAttribute("href")});
         }
 
         System.out.println("Home links: " + targets.size());
@@ -653,7 +654,7 @@ public class Test_034_PartnersSessionsAndPages extends Base {
 
         for (String[] target : targets) {
 
-            app.openUrl(target[1]);
+            app.openUrl(Objects.requireNonNull(target[1], "'" + target[0] + "' has no address."));
 
             String text = app.pageText();
 

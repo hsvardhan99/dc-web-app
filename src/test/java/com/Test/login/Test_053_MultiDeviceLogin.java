@@ -1,5 +1,6 @@
 package com.Test.login;
 
+import java.util.Objects;
 import java.util.Map;
 
 import org.openqa.selenium.By;
@@ -359,7 +360,7 @@ public class Test_053_MultiDeviceLogin extends Base {
 
         Object rows = ((JavascriptExecutor) driver).executeScript("return document.querySelectorAll('#ranking li, #mypoints > div').length;");
 
-        softAssert.assertEquals(((Number) rows).intValue(), 0, "The signed-out desktop still shows the user's Leaderboard.");
+        softAssert.assertEquals(((Number) Objects.requireNonNull(rows, "No row count")).intValue(), 0, "The signed-out desktop still shows the user's Leaderboard.");
 
         softAssert.assertTrue(staysLoggedIn(phone, 5), "The phone, the newest login, is not logged in.");
 

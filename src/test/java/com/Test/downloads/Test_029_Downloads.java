@@ -1,5 +1,6 @@
 package com.Test.downloads;
 
+import java.util.Objects;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
@@ -269,7 +270,7 @@ public class Test_029_Downloads extends Base {
 
         login();
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/favourite/agenda"));
+        driver.get(ConfigReader.getPageUrl("/favourite/agenda"));
 
         WaitUtils wait = new WaitUtils(driver);
 
@@ -309,6 +310,8 @@ public class Test_029_Downloads extends Base {
                     + " name: r.headers.get('content-disposition') || '', body: await r.text()}))"
                     + ".catch(e => done({status: -1, type: '', name: '', body: String(e)}));", href);
 
+            Objects.requireNonNull(answer, app + ": the download check got no answer.");
+
             String body = String.valueOf(answer.get("body"));
 
             softAssert.assertEquals(((Number) answer.get("status")).intValue(), 200, app + ": status.");
@@ -329,9 +332,9 @@ public class Test_029_Downloads extends Base {
             driver.get(google);
 
             boolean opened = wait.isVisible(By.tagName("body"), 15)
-                    && (driver.getCurrentUrl().contains("calendar.google.com") || driver.getCurrentUrl().contains("accounts.google.com")
+                    && (WaitUtils.currentUrl(driver).contains("calendar.google.com") || WaitUtils.currentUrl(driver).contains("accounts.google.com")
                         // not signed in to Google: it shows the Google Calendar product page
-                        || driver.getCurrentUrl().contains("workspace.google.com") && driver.getCurrentUrl().contains("calendar"));
+                        || WaitUtils.currentUrl(driver).contains("workspace.google.com") && WaitUtils.currentUrl(driver).contains("calendar"));
 
             softAssert.assertTrue(opened, "Google did not open Google Calendar: " + driver.getCurrentUrl());
         }

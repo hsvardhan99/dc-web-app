@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
@@ -26,7 +27,7 @@ public class EditProfile_Page {
     // ============================================================
 
     // Edit Profile: the pencil button next to the gear icon on My Profile
-    private final By EDIT_PROFILE =
+    private final @NonNull By EDIT_PROFILE =
             By.xpath("//a[@href='/eapp/profile/settings']/following-sibling::a[1]");
 
     // Designation
@@ -100,7 +101,7 @@ public class EditProfile_Page {
     public void openEditProfile() {
 
         // Always start from My Profile, wherever the browser is now
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/profile/mine"));
+        driver.get(ConfigReader.getPageUrl("/profile/mine"));
 
         wait.safeClick(EDIT_PROFILE);
 
@@ -385,7 +386,7 @@ public class EditProfile_Page {
     }
 
     // Example: getFieldValue("company")
-    public String getFieldValue(String fieldId) {
+    public String getFieldValue(@NonNull String fieldId) {
 
         return wait.waitForVisible(By.id(fieldId))
                 .getAttribute("value");
@@ -467,9 +468,9 @@ public class EditProfile_Page {
     // "Upload" and "Remove". After choosing a file the app asks to crop
     // it ("Crop & Save"); the photo is saved straight away.
 
-    private final By PHOTO_CIRCLE = By.xpath(EDIT_PANEL + "//div[contains(@class,'circle-6x')]");
+    private final @NonNull By PHOTO_CIRCLE = By.xpath(EDIT_PANEL + "//div[contains(@class,'circle-6x')]");
 
-    private final By PHOTO_FILE = By.xpath(EDIT_PANEL + "//div[contains(@class,'dropdown-menu')]/input[@type='file']");
+    private final @NonNull By PHOTO_FILE = By.xpath(EDIT_PANEL + "//div[contains(@class,'dropdown-menu')]/input[@type='file']");
 
     private static final String EDIT_PANEL =
             "//div[contains(concat(' ', normalize-space(@class), ' '), ' offcanvas ')"
@@ -569,7 +570,7 @@ public class EditProfile_Page {
     // Address of the photo on the My Profile page, or "" when it shows initials
     public String getPhotoOnMyProfile() {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/profile/mine"));
+        driver.get(ConfigReader.getPageUrl("/profile/mine"));
 
         wait.waitForVisible(By.xpath("//section[contains(@class,'wrapper')]//div[contains(@class,'circle-6x')]"));
 

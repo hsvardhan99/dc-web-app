@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -19,23 +20,23 @@ public class Favourites_Page {
     // LOCATORS
     // ============================================================
 
-    private final By SPEAKER_NAMES =
+    private final @NonNull By SPEAKER_NAMES =
             By.xpath("//main//h4[contains(@class,'text-capitalize')]");
 
-    private By speakerName(String name) {
+    private @NonNull By speakerName(String name) {
 
         return By.xpath("//main//h4[normalize-space()=\"" + name + "\"]");
     }
 
     // Empty bookmark = not a favourite
-    private By emptyBookmark(String name) {
+    private @NonNull By emptyBookmark(String name) {
 
         return By.xpath(speakerCard(name)
                 + "//i[contains(@class,'bi-bookmark') and not(contains(@class,'fill'))]");
     }
 
     // Yellow bookmark = favourite
-    private By filledBookmark(String name) {
+    private @NonNull By filledBookmark(String name) {
 
         return By.xpath(speakerCard(name)
                 + "//i[contains(@class,'bi-bookmark-fill')]");

@@ -4,6 +4,8 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.Nullable;
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -23,27 +25,27 @@ public class EventFeed_Page {
     // ============================================================
 
     // One box per post
-    private final By POSTS =
+    private final @NonNull By POSTS =
             By.xpath("//section[contains(@class,'wrapper')]"
                     + "//div[contains(@class,'rounded-1x') and contains(@class,'bg-light')][.//h5]");
 
     // Inside a post
-    private final By AUTHOR = By.xpath(".//h5");
-    private final By DATE = By.xpath(".//small");
-    private final By MENU_BUTTON = By.xpath(".//a[@data-bs-toggle='dropdown'][.//i[contains(@class,'three-dots')]]");
-    private final By MENU_ITEMS = By.xpath(".//ul[contains(@class,'dropdown-menu')]//span");
-    private final By COMMENT_LINK = By.xpath(".//a[normalize-space()='Comment']");
+    private final @NonNull By AUTHOR = By.xpath(".//h5");
+    private final @NonNull By DATE = By.xpath(".//small");
+    private final @NonNull By MENU_BUTTON = By.xpath(".//a[@data-bs-toggle='dropdown'][.//i[contains(@class,'three-dots')]]");
+    private final @NonNull By MENU_ITEMS = By.xpath(".//ul[contains(@class,'dropdown-menu')]//span");
+    private final @NonNull By COMMENT_LINK = By.xpath(".//a[normalize-space()='Comment']");
 
     // "What do you want to talk about?" opens the new-post panel
-    private final By NEW_POST_OPENER =
+    private final @NonNull By NEW_POST_OPENER =
             By.xpath("//section[contains(@class,'wrapper')]//a[normalize-space()='What do you want to talk about?']");
 
-    private final By NEW_POST_PANEL =
+    private final @NonNull By NEW_POST_PANEL =
             By.xpath("//div[contains(@class,'offcanvas')][.//textarea[@id='text']]");
 
-    private final By NEW_POST_TEXT = By.id("text");
+    private final @NonNull By NEW_POST_TEXT = By.id("text");
 
-    private final By PUBLISH =
+    private final @NonNull By PUBLISH =
             By.xpath("//div[contains(@class,'offcanvas')]//button[normalize-space()='Publish']");
 
     // The comment panel that is open now. (The class must be exactly
@@ -53,18 +55,18 @@ public class EventFeed_Page {
             + " and contains(concat(' ', normalize-space(@class), ' '), ' show ')]"
             + "[.//textarea[@id='content']]";
 
-    private final By OPEN_COMMENT_PANEL = By.xpath(OPEN_PANEL);
+    private final @NonNull By OPEN_COMMENT_PANEL = By.xpath(OPEN_PANEL);
 
-    private final By COMMENT_TEXT = By.xpath(OPEN_PANEL + "//textarea[@id='content']");
+    private final @NonNull By COMMENT_TEXT = By.xpath(OPEN_PANEL + "//textarea[@id='content']");
 
-    private final By SEND_COMMENT =
+    private final @NonNull By SEND_COMMENT =
             By.xpath(OPEN_PANEL + "//form[contains(@class,'footer-comment-box')]//button[@type='submit']");
 
     // Comments listed in the open comment panel
-    private final By COMMENTS_IN_PANEL =
+    private final @NonNull By COMMENTS_IN_PANEL =
             By.xpath(OPEN_PANEL + "//div[contains(@class,'offcanvas-body')]/*");
 
-    private final By COMMENT_ERROR =
+    private final @NonNull By COMMENT_ERROR =
             By.xpath(OPEN_PANEL + "//*[contains(@class,'text-danger')]");
 
     // ============================================================
@@ -83,7 +85,7 @@ public class EventFeed_Page {
 
     public void openFeed() {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/event-feeds"));
+        driver.get(ConfigReader.getPageUrl("/event-feeds"));
 
         wait.waitForVisible(NEW_POST_OPENER);
     }
@@ -118,7 +120,7 @@ public class EventFeed_Page {
 
         List<String> options = new ArrayList<>();
 
-        wait.until(d -> post.findElements(MENU_ITEMS).stream().anyMatch(WebElement::isDisplayed));
+        wait.until(d -> post.findElements(MENU_ITEMS).stream().anyMatch(el -> el.isDisplayed()));
 
         for (WebElement item : post.findElements(MENU_ITEMS)) {
 
@@ -155,7 +157,7 @@ public class EventFeed_Page {
 
         List<WebElement> panels = driver.findElements(NEW_POST_PANEL);
 
-        return !panels.isEmpty() && panels.get(0).getAttribute("class").contains("show");
+        return !panels.isEmpty() && WaitUtils.attribute(panels.get(0), "class").contains("show");
     }
 
     // ============================================================
@@ -213,18 +215,18 @@ public class EventFeed_Page {
             "//div[contains(concat(' ', normalize-space(@class), ' '), ' modal ')"
             + " and contains(concat(' ', normalize-space(@class), ' '), ' show ')]";
 
-    private final By NEW_POST_PHOTOS = By.xpath("//div[contains(@class,'offcanvas')][.//textarea[@id='text']]//input[@name='media']");
+    private final @NonNull By NEW_POST_PHOTOS = By.xpath("//div[contains(@class,'offcanvas')][.//textarea[@id='text']]//input[@name='media']");
 
-    private final By NEW_POST_PHOTO_PREVIEWS =
+    private final @NonNull By NEW_POST_PHOTO_PREVIEWS =
             By.xpath("//div[contains(@class,'offcanvas')][.//textarea[@id='text']]//img[starts-with(@src,'blob:')]");
 
-    private final By NEW_POST_PHOTO_COUNT =
+    private final @NonNull By NEW_POST_PHOTO_COUNT =
             By.xpath("//div[contains(@class,'offcanvas')][.//textarea[@id='text']]//small[contains(normalize-space(),'photos')]");
 
-    private final By NEW_POST_REMOVE_PHOTO =
+    private final @NonNull By NEW_POST_REMOVE_PHOTO =
             By.xpath("//div[contains(@class,'offcanvas')][.//textarea[@id='text']]//a[@aria-label='Remove photo']");
 
-    private By post(String text) {
+    private @NonNull By post(String text) {
 
         return By.xpath("(" + POSTS_XPATH + "[.//p[contains(normalize-space(), " + Module_Page.text(text) + ")]])[1]");
     }
@@ -265,7 +267,7 @@ public class EventFeed_Page {
 
     public int getAttachedPhotoCount() {
 
-        return (int) driver.findElements(NEW_POST_PHOTO_PREVIEWS).stream().filter(WebElement::isDisplayed).count();
+        return (int) driver.findElements(NEW_POST_PHOTO_PREVIEWS).stream().filter(el -> el.isDisplayed()).count();
     }
 
     // e.g. "1/5 photos", or "" when no photo is attached
@@ -330,7 +332,7 @@ public class EventFeed_Page {
     }
 
     // "Delete Post" sits in a <div>, "Share Post" in a link, so match any parent
-    private final By DELETE_POST = By.xpath(".//span[normalize-space()='Delete Post']/parent::*");
+    private final @NonNull By DELETE_POST = By.xpath(".//span[normalize-space()='Delete Post']/parent::*");
 
     // Options of the "..." menu of the post: "Share Post", "Delete Post", "Report Post"
     public List<String> getMenuOptionsOf(String postText) {
@@ -341,10 +343,10 @@ public class EventFeed_Page {
 
         js("arguments[0].click();", found.findElement(MENU_BUTTON));
 
-        wait.until(d -> found.findElements(MENU_ITEMS).stream().anyMatch(WebElement::isDisplayed));
+        wait.until(d -> found.findElements(MENU_ITEMS).stream().anyMatch(el -> el.isDisplayed()));
 
         List<String> options = found.findElements(MENU_ITEMS).stream()
-                .filter(WebElement::isDisplayed).map(e -> e.getText().trim()).toList();
+                .filter(el -> el.isDisplayed()).map(e -> e.getText().trim()).toList();
 
         js("arguments[0].click();", found.findElement(MENU_BUTTON)); // close the menu
 
@@ -418,9 +420,9 @@ public class EventFeed_Page {
 
         // "All" and "(2)" can be separate pieces of text, so ignore spaces
         wait.until(d -> !d.findElements(panel).isEmpty()
-                && d.findElement(panel).getAttribute("textContent").replaceAll("\\s+", "").contains("All("));
+                && WaitUtils.attribute(d.findElement(panel), "textContent").replaceAll("\\s+", "").contains("All("));
 
-        return driver.findElement(panel).getAttribute("textContent").replaceAll("\\s+", " ")
+        return WaitUtils.attribute(driver.findElement(panel), "textContent").replaceAll("\\s+", " ")
                 .replaceAll("All \\(", "All(").replaceAll("\\( ", "(").replaceAll(" \\)", ")").trim();
     }
 
@@ -436,7 +438,7 @@ public class EventFeed_Page {
                 .getText().replaceAll("\\s+", " ").trim();
     }
 
-    private By commentBy(String author, String text) {
+    private @NonNull By commentBy(String author, String text) {
 
         return By.xpath(OPEN_PANEL + "//div[contains(@class,'offcanvas-body')]/div[.//span[normalize-space()="
                 + Module_Page.text(author) + "] and .//p[normalize-space()=" + Module_Page.text(text) + "]]");
@@ -453,7 +455,7 @@ public class EventFeed_Page {
         WebElement comment = wait.waitForVisible(commentBy(author, text));
 
         return comment.findElements(By.xpath(".//ul[contains(@class,'dropdown-menu')]//span")).stream()
-                .map(e -> e.getAttribute("textContent").trim()).toList();
+                .map(e -> WaitUtils.attribute(e, "textContent").trim()).toList();
     }
 
     /*
@@ -586,7 +588,7 @@ public class EventFeed_Page {
         return "";
     }
 
-    private Object js(String script, Object... args) {
+    private Object js(@NonNull String script, @Nullable Object @NonNull ... args) {
 
         return ((JavascriptExecutor) driver).executeScript(script, args);
     }

@@ -2,6 +2,7 @@ package com.Page;
 
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
@@ -21,14 +22,14 @@ public class Feedback_Page {
     // ============================================================
 
     // One grey box per question
-    private final By QUESTIONS =
+    private final @NonNull By QUESTIONS =
             By.xpath("//main//form//div[contains(@class,'bg-light')][.//h5]");
 
-    private final By SUBMIT =
+    private final @NonNull By SUBMIT =
             By.xpath("//main//form//button[normalize-space()='Submit']");
 
     // "The field is required." under an unanswered question
-    private final By REQUIRED_ERRORS =
+    private final @NonNull By REQUIRED_ERRORS =
             By.xpath("//main//form//*[contains(@class,'text-danger')]"
                     + "[normalize-space()='The field is required.']");
 
@@ -48,7 +49,7 @@ public class Feedback_Page {
 
     public void openFeedback() {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/feedback/event"));
+        driver.get(ConfigReader.getPageUrl("/feedback/event"));
 
         wait.waitForVisible(SUBMIT);
     }
@@ -113,7 +114,7 @@ public class Feedback_Page {
                 .stream()
                 .filter(q -> q.findElements(By.xpath(".//*[contains(@class,'text-danger')]"
                         + "[normalize-space()='The field is required.']"))
-                        .stream().anyMatch(WebElement::isDisplayed))
+                        .stream().anyMatch(el -> el.isDisplayed()))
                 .count();
     }
 
@@ -126,7 +127,7 @@ public class Feedback_Page {
 
             boolean hasError = question.findElements(By.xpath(".//*[contains(@class,'text-danger')]"
                     + "[normalize-space()='The field is required.']"))
-                    .stream().anyMatch(WebElement::isDisplayed);
+                    .stream().anyMatch(el -> el.isDisplayed());
 
             if (!hasError) {
                 missing.add(question.findElement(By.tagName("h5")).getText().replaceAll("\\s+", " ").trim());
@@ -150,7 +151,7 @@ public class Feedback_Page {
 
         return (int) driver.findElements(REQUIRED_ERRORS)
                 .stream()
-                .filter(WebElement::isDisplayed)
+                .filter(el -> el.isDisplayed())
                 .count();
     }
 

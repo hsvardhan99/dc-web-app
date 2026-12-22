@@ -3,6 +3,7 @@ package com.Page;
 import java.util.ArrayList;
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
@@ -22,17 +23,17 @@ public class Search_Page {
     // LOCATORS
     // ============================================================
 
-    private final By SEARCH_BOX =
+    private final @NonNull By SEARCH_BOX =
             By.xpath("//section[contains(@class,'wrapper')]//input[@name='search_text']");
 
     // Names on the result cards
-    private final By RESULT_NAMES =
+    private final @NonNull By RESULT_NAMES =
             By.xpath("//section[contains(@class,'wrapper')]//h5[contains(@class,'text-capitalize')]");
 
-    private final By NO_DATA =
+    private final @NonNull By NO_DATA =
             By.xpath("//section[contains(@class,'wrapper')]//h3[normalize-space()='No Data Found!']");
 
-    private By tab(String name) {
+    private @NonNull By tab(String name) {
 
         return By.xpath("//section[contains(@class,'wrapper')]//a[contains(@class,'search-tab')]"
                 + "[normalize-space()='" + name + "']");
@@ -54,7 +55,7 @@ public class Search_Page {
 
     public void openSearch() {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/search/exhibitors"));
+        driver.get(ConfigReader.getPageUrl("/search/exhibitors"));
 
         wait.waitForVisible(SEARCH_BOX);
     }
@@ -66,7 +67,7 @@ public class Search_Page {
         driver.findElement(SEARCH_BOX).sendKeys(Keys.ENTER);
 
         // The search text is added to the address, e.g. ?search_text=Google
-        wait.until(d -> d.getCurrentUrl().contains("search_text="));
+        wait.until(d -> WaitUtils.currentUrl(d).contains("search_text="));
     }
 
     public void openTab(String name) {
@@ -91,7 +92,7 @@ public class Search_Page {
         List<WebElement> found = driver.findElements(tab(name));
 
         return !found.isEmpty()
-                && found.get(0).getAttribute("class").contains("text-primary");
+                && WaitUtils.attribute(found.get(0), "class").contains("text-primary");
     }
 
     // Waits until results (or the "No Data Found!" message) are shown

@@ -2,6 +2,7 @@ package com.Page;
 
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.WebDriver;
@@ -58,7 +59,7 @@ public class Documents_Page {
 
     private void open(String page) {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/" + page));
+        driver.get(ConfigReader.getPageUrl("/" + page));
 
         // documents, or the empty message
         wait.until(d -> !d.findElements(By.xpath(PAGE + ROWS)).isEmpty()
@@ -85,7 +86,7 @@ public class Documents_Page {
                 Thread.sleep(1000);
 
                 return driver.findElements(By.xpath(scope() + ROWS + "//p")).stream()
-                        .filter(WebElement::isDisplayed)
+                        .filter(el -> el.isDisplayed())
                         .map(e -> e.getText().trim())
                         .toList();
 
@@ -107,7 +108,7 @@ public class Documents_Page {
         return wait.isVisible(By.xpath(PAGE + "//h3[normalize-space()='No Data Found!']"), 5);
     }
 
-    private By briefcaseButton(String name) {
+    private @NonNull By briefcaseButton(String name) {
 
         return By.xpath(scope() + ROWS + "[.//p[normalize-space()=" + Module_Page.text(name) + "]]//a");
     }
@@ -177,7 +178,7 @@ public class Documents_Page {
     }
 
     // The link above the PDF (the header link next to the title is Close)
-    private final By VIEWER_DOWNLOAD = By.xpath(VIEWER
+    private final @NonNull By VIEWER_DOWNLOAD = By.xpath(VIEWER
             + "//div[contains(@class,'offcanvas-body')]//div[contains(@class,'justify-content-end')]//a");
 
     // Width x height of the download button, e.g. "24x24" ("0x0" when it cannot be seen)
@@ -216,12 +217,12 @@ public class Documents_Page {
     // Opens the exhibitor from the Exhibitors page by clicking its name
     public void openExhibitor(String name) {
 
-        driver.get(ConfigReader.getProperty("url").replace("/home", "/directory/exhibitors"));
+        driver.get(ConfigReader.getPageUrl("/directory/exhibitors"));
 
         wait.jsClick(By.xpath("(" + PAGE + "//*[self::h4 or self::h5 or self::h3 or self::p or self::b]"
                 + "[normalize-space()=" + Module_Page.text(name) + "])[1]"));
 
-        wait.until(d -> d.getCurrentUrl().contains("/directory/exhibitor/"));
+        wait.until(d -> WaitUtils.currentUrl(d).contains("/directory/exhibitor/"));
 
         wait.waitForVisible(By.xpath(PAGE + "//h1[normalize-space()='Exhibitor Details']"));
     }
@@ -241,7 +242,7 @@ public class Documents_Page {
     public List<String> getExhibitorSections() {
 
         return driver.findElements(By.xpath("//ul[@id='scrolling']/li")).stream()
-                .map(e -> e.getAttribute("textContent").trim())
+                .map(e -> WaitUtils.attribute(e, "textContent").trim())
                 .toList();
     }
 

@@ -2,7 +2,10 @@ package com.Utils;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.util.Objects;
 import java.util.Properties;
+
+import org.jspecify.annotations.NonNull;
 
 public class ConfigReader {
 
@@ -34,7 +37,7 @@ public class ConfigReader {
         }
     }
 
-    public static String getProperty(String key) {
+    public static @NonNull String getProperty(String key) {
 
         String value = properties.getProperty(key);
 
@@ -46,14 +49,22 @@ public class ConfigReader {
             );
         }
 
-        return value.trim();
+        // String methods carry no null annotations, so the result is checked
+        return Objects.requireNonNull(value.trim());
     }
 
     // Like getProperty, but returns the default when the key is missing
-    public static String getProperty(String key, String defaultValue) {
+    public static @NonNull String getProperty(String key, @NonNull String defaultValue) {
 
         String value = properties.getProperty(key);
 
-        return value == null ? defaultValue : value.trim();
+        return value == null ? defaultValue : Objects.requireNonNull(value.trim());
+    }
+
+    // The app address from "url" with "/home" swapped for the given path,
+    // e.g. getPageUrl("/sessions")
+    public static @NonNull String getPageUrl(String path) {
+
+        return Objects.requireNonNull(getProperty("url").replace("/home", path));
     }
 }

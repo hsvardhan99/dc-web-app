@@ -2,6 +2,7 @@ package com.Test.eventinfo;
 
 import java.util.List;
 
+import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.testng.Assert;
@@ -17,7 +18,7 @@ import com.Utils.WaitUtils;
 // Helpdesk: FAQs, Contact Us and Support Chat
 public class Test_022_Helpdesk extends Base {
 
-    private final By QUESTIONS = By.cssSelector("#accordionFAQs .accordion-button");
+    private final @NonNull By QUESTIONS = By.cssSelector("#accordionFAQs .accordion-button");
 
     private void open(String module) {
 
@@ -40,6 +41,10 @@ public class Test_022_Helpdesk extends Base {
     private boolean isAnswerOpen(WebElement question) {
 
         String target = question.getAttribute("data-bs-target");
+
+        if (target == null) {
+            return false; // not a collapsible question
+        }
 
         WebElement answer = driver.findElement(By.cssSelector(target));
 
@@ -120,12 +125,14 @@ public class Test_022_Helpdesk extends Base {
         softAssert.assertEquals(phones.size(), emails.size(), "Some contacts have an email but no phone, or the other way round.");
 
         for (WebElement email : emails) {
-            String address = email.getAttribute("href").substring("mailto:".length());
+            String href = WaitUtils.attribute(email, "href");
+            String address = href.startsWith("mailto:") ? href.substring("mailto:".length()) : href;
             softAssert.assertTrue(address.matches("[^@\\s]+@[^@\\s]+\\.[a-z]{2,}"), "Bad email: " + address);
         }
 
         for (WebElement phone : phones) {
-            String number = phone.getAttribute("href").substring("tel:".length());
+            String href = WaitUtils.attribute(phone, "href");
+            String number = href.startsWith("tel:") ? href.substring("tel:".length()) : href;
             softAssert.assertTrue(number.matches("\\+?[0-9-]{8,}"), "Bad phone number: " + number);
         }
 

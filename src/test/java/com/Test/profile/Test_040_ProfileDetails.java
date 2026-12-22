@@ -1,5 +1,6 @@
 package com.Test.profile;
 
+import java.util.Objects;
 import java.util.List;
 
 import org.openqa.selenium.By;
@@ -59,7 +60,7 @@ public class Test_040_ProfileDetails extends Base {
         new WaitUtils(driver).jsClick(By.xpath(App_Page.PAGE + "//a[@href='/eapp/profile/settings']"));
         app.waitForContent(20);
 
-        softAssert.assertTrue(driver.getCurrentUrl().contains("/profile/settings"),
+        softAssert.assertTrue(WaitUtils.currentUrl(driver).contains("/profile/settings"),
                 "The settings button opened " + driver.getCurrentUrl());
 
         softAssert.assertAll();
@@ -95,7 +96,7 @@ public class Test_040_ProfileDetails extends Base {
 
         System.out.println(people.get(0) + " panel, edit controls: " + editable);
 
-        org.testng.Assert.assertTrue(((List<?>) editable).isEmpty(),
+        org.testng.Assert.assertTrue(((List<?>) Objects.requireNonNull(editable, "No edit-control list")).isEmpty(),
                 "Another attendee's profile offers edit controls: " + editable);
 
         app.closePanel();

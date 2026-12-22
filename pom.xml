@@ -84,6 +84,24 @@
 
 
         <!-- ===================================================== -->
+        <!-- JSpecify - @NonNull / @Nullable used by null analysis -->
+        <!-- (Selenium only brings it in at runtime). Keep the    -->
+        <!-- default scope: VS Code turns null analysis off when  -->
+        <!-- it is not on the main classpath.                     -->
+        <!-- ===================================================== -->
+
+        <dependency>
+
+            <groupId>org.jspecify</groupId>
+
+            <artifactId>jspecify</artifactId>
+
+            <version>1.0.0</version>
+
+        </dependency>
+
+
+        <!-- ===================================================== -->
         <!-- TestNG                                                -->
         <!-- ===================================================== -->
 
