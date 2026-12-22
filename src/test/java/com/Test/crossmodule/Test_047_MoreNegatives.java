@@ -177,8 +177,9 @@ public class Test_047_MoreNegatives extends Base {
     }
 
     /*
-     * Negative: loading more exhibitors by scrolling never lists more than
-     * the total in the heading, and the list does not start over.
+     * Negative: pressing Load More never lists more exhibitors than the
+     * total in the heading, never starts the list over, and once Load More
+     * is gone every exhibitor is listed.
      */
     @Test
     public void verifyLoadMoreNeverExceedsTheTotal() {
@@ -195,10 +196,23 @@ public class Test_047_MoreNegatives extends Base {
 
         Assert.assertFalse(first.isEmpty(), "No exhibitor names could be read from the list.");
 
-        for (int i = 0; i < 15; i++) {
-            js("window.scrollTo(0, document.body.scrollHeight);");
-            App_Page.sleep(1200);
+        // Press "Load More" until it is gone (all exhibitors loaded) or 15 times
+        int presses = 0;
+
+        for (; presses < 15; presses++) {
+
+            Object clicked = js("const b=[...document.querySelectorAll('section.wrapper a, section.wrapper button, section.wrapper span')]"
+                    + ".find(e => e.textContent.trim() === 'Load More' && e.offsetParent);"
+                    + " if (!b) return false; b.scrollIntoView({block:'center'}); b.click(); return true;");
+
+            if (!Boolean.TRUE.equals(clicked)) {
+                break;
+            }
+
+            App_Page.sleep(2000);
         }
+
+        System.out.println("Load More pressed " + presses + " times");
 
         List<String> loaded = listNames();
 
@@ -207,7 +221,9 @@ public class Test_047_MoreNegatives extends Base {
         SoftAssert softAssert = new SoftAssert();
 
         softAssert.assertTrue(loaded.size() <= total, "More exhibitors are listed (" + loaded.size() + ") than the total " + total + ".");
-        softAssert.assertTrue(loaded.size() >= first.size(), "Scrolling made the list shorter.");
+        softAssert.assertTrue(presses == 0 || loaded.size() > first.size(), "Load More did not add exhibitors.");
+        softAssert.assertTrue(presses == 15 || presses == 0 || loaded.size() == total,
+                "Load More is gone but only " + loaded.size() + " of " + total + " exhibitors are listed.");
         softAssert.assertEquals(loaded.subList(0, Math.min(first.size(), loaded.size())), first,
                 "After loading more, the start of the list changed (it started over or repeated).");
 

@@ -7,7 +7,7 @@ the 28 items of the side menu, the header icons, about 50 pages, and the panels,
 Sections follow the suite's flow (`testng.xml`, modules 01 to 16).
 Test names are `Class.method`; the class files are under `src/test/java/com/Test/<module folder>/`.
 
-Legend: ✅ covered · ⚠️ covered as far as the event allows today (see [Limits](#limits))
+Legend: ✅ covered · ⚠️ covered as far as the event allows today (see [Limits](#limits)) · ❌ the test finds an app bug
 
 Each part is checked both ways where the app allows it: **positive** (it works with good input) and
 **negative** (bad input, a guest, or a forbidden action is refused, and nothing breaks).
@@ -22,18 +22,19 @@ Negative checks are marked **(−)**.
 | Side menu | All 28 items: Home, Leaderboard, Travel Desk, Quiz, My Badge, Networking, Exhibitors, Speakers, Agenda, Helpdesk, Partners, Sessions, Event Feed, Briefcase, Social Wall, My Meetings, AI Gallery, AI Matches, Floor Plan, PhotoBooth, Nearby Attractions, Poll, Resource Center, Infodesk, My Profile, Feedback | ✅ `Test_036_NavigationShell.verifyEverySideMenuItemOpensItsPage` (clicks each one, checks the page and the active mark) |
 | Side menu (−) | Unknown address shows "Page not found" (guest and logged in), and the app keeps working | ✅ `Test_036.verifyUnknownAddressShowsPageNotFound` |
 | Header (−) | A guest clicking chat or bell is asked to log in; Search stays open to guests | ✅ `Test_036.verifyGuestHeaderIconsAskToLogin` |
-| Header | Chat icon → Chats, with unread badge | ✅ `Test_036.verifyHeaderIconsOpenTheirPages`, `Test_033_Notifications.verifyChatBadgeShowsAndClears` |
+| Header | Chat icon → Chats, with unread badge; (−) badge clears once read | ✅ `Test_036.verifyHeaderIconsOpenTheirPages`, `Test_033_Notifications.verifyChatBadgeShowsAndClears` |
 | | Bell → Notifications | ✅ `Test_036.verifyHeaderIconsOpenTheirPages` |
 | | Magnifier → Search | ✅ `Test_036.verifyHeaderIconsOpenTheirPages`, `Test_011_Search` |
+| | (−) Symbols, script (XSS), SQL, 300 characters, spaces only: no crash, no error, nothing runs | ✅ `Test_045_SearchNegatives.verifyGlobalSearchOddInput` |
 | Login wall | Guest sees modules; (−) is asked to log in for personal ones | ✅ `Test_004_LoginRequired`, `Test_007_GuestModules` |
 | Scrolling | Long pages, inner lists, endless lists | ✅ `Test_021_Scroll` (3 tests) |
-| Empty states | "No Data Found!" and status messages on every list | ✅ `Test_020_EmptyStates` |
+| Empty states | (−) "No Data Found!" and status messages on every empty list | ✅ `Test_020_EmptyStates` |
 
 ## 01 Login and Access
 
 | Sub-module | Sub-sub-module | Test |
 |---|---|---|
-| Log in | Email → OTP → Sign in | ✅ `Test_001_Login.verifyLogin` |
+| Log in | Email → OTP → Sign in; (−) refusals in the next row | ✅ `Test_001_Login.verifyLogin` |
 | | (−) Empty email, wrong email, wrong OTP | ✅ `Test_009_LoginValidation` (3 tests) |
 | Guest | Modules open to guests; (−) Login Required pop-up | ✅ `Test_004_LoginRequired`, `Test_007_GuestModules` |
 | Log out | Log out; (−) Cancel on the confirmation keeps you logged in | ✅ `Test_010_Logout` (2 tests) |
@@ -52,6 +53,7 @@ Negative checks are marked **(−)**.
 | Recommended For You | Cards and View All | ✅ `Test_032.verifyHomePageSections`, `Test_034.verifyHomeLinksOpenTheirPages` |
 | Partners, Resource Center, Event Feed | Sections and View All | ✅ `Test_032.verifyHomePageSections`, `Test_034.verifyHomeLinksOpenTheirPages` |
 | Venue, Social Media | Map link, LinkedIn / Instagram / Twitter / Facebook / YouTube / website | ✅ `Test_034.verifyHomeLinksOpenTheirPages` |
+| External links (−) | No empty, "undefined" or plain-http link on Home, Infodesk, Nearby Attractions, My Profile, Helpdesk | ✅ `Test_047_MoreNegatives.verifyNoBrokenOrInsecureExternalLinks` |
 | Every module | Each module page opens with its title and tabs | ✅ `Test_005_ViewModules` |
 | Global search | Exhibitors, Speakers, Networking, Sessions tabs; match; (−) no match; AI Matches search | ✅ `Test_011_Search` (4 tests) |
 
@@ -63,9 +65,15 @@ Negative checks are marked **(−)**.
 | Other people's profiles (−) | No edit, save or settings controls | ✅ `Test_040.verifyOtherProfilesCannotBeEdited` |
 | | Shortcuts: Favourites, My Meetings, My Badge, Briefcase, My Notes, My Calendar, Floor Plan | ✅ `Test_034.verifyMyProfileShortcutsAndInfo` |
 | Edit Profile | Every field saved and shown | ✅ `Test_002_EditProfile` |
+| | (−) Mobile with letters refused | ✅ `Test_043_EditProfileNegative.verifyMobileWithLettersIsRefused` |
+| | (−) Mobile must be 6 to 14 digits (5 and 15 refused) | ✅ `Test_043.verifyMobileLengthLimits` |
+| | (−) LinkedIn that is not a web address refused; website the same | ❌ `Test_043.verifyInvalidLinksAreRefused`: the website is not checked (see [Known app issues](#known-app-issues-found-by-the-suite)) |
 | | Photo upload and remove | ✅ `Test_031_Uploads.verifyProfilePhotoUploadAndRemove` |
+| | (−) A PDF is refused as photo ("Only PNG and JPEG images are allowed") | ✅ `Test_043.verifyNonImageFileIsNotUsedAsPhoto` |
 | Profile Settings | Settings pages open; Mute notifications saved | ✅ `Test_013_ProfileSettings` (2 tests) |
 | Privacy Preferences | 1-on-1 Chat, 1-2-1 Meeting, Make profile public | ✅ `Test_023_PrivacyAndTimezone.verifyPrivacyOptionsShown`, `verifyPrivacyChangeIsSaved` |
+| | (−) 1-on-1 Chat off: the other user has no Chat button | ✅ `Test_044_PrivacyBlocksOthers.verifyChatOffRemovesChatForOthers` |
+| | (−) 1-2-1 Meeting off: the other user has no Schedule 1-2-1 | ✅ `Test_044.verifyMeetingOffRemovesScheduleForOthers` |
 | Time Zone | Search finds a city; (−) no match | ✅ `Test_023` (2 tests) |
 | My Notes | List or empty state | ✅ `Test_005`, `Test_020`; agreement with the "With Notes" filter in `Test_037.verifyWithNotesFilterMatchesMyNotes` |
 
@@ -75,9 +83,11 @@ Negative checks are marked **(−)**.
 |---|---|---|
 | Agenda (menu) | Opens, download button, closes | ✅ `Test_015_Agenda` (3 tests); PDF download in `Test_029` |
 | Sessions tabs | All Sessions, AI Recommended, My Bookings, My Favourites | ✅ `Test_019_ModuleTabs.verifySessionsTabs`, `Test_034.verifySessionTabs` |
+| | (−) My Bookings lists no unbooked session | ✅ `Test_047.verifyMyBookingsHasNoUnbookedSession` |
 | Days | Every event day: sessions or "No Data Found!" | ✅ `Test_020.verifyEverySessionDay` |
 | Search | Finds a session; (−) no match | ✅ `Test_034.verifySessionSearch` |
-| Session card | Bookmark add and remove | ✅ `Test_034.verifySessionFavouriteAddAndRemove` |
+| | (−) Symbols, script, SQL, long text, spaces | ✅ `Test_045.verifySessionSearchOddInput` |
+| Session card | Bookmark add; (−) and remove | ✅ `Test_034.verifySessionFavouriteAddAndRemove` |
 | | Book Now / Booked / Requested; (−) past session cannot be booked | ✅ `Test_032.verifyPastSessionCannotBeBooked` |
 | | Watch (streamed sessions) | ✅ `Test_038_SessionPanel.verifyWatchOpensTheStream` |
 | | Add → Google / Outlook / Apple calendar | ✅ `Test_029.verifyAddSessionToCalendar` |
@@ -97,16 +107,21 @@ Negative checks are marked **(−)**.
 |---|---|---|
 | Speakers | Featured Speakers row: shown, opens the speaker; (−) no blank or repeated card | ✅ `Test_042_FeaturedSections.verifyFeaturedSpeakersAndExhibitors` |
 | | List, search; (−) no match | ✅ `Test_003_Speakers` (2 tests) |
+| | (−) Symbols, script, SQL, long text, spaces | ✅ `Test_045.verifySpeakerSearchOddInput` |
 | | Filters: sort A-Z / Z-A / Randomize, With Notes | ✅ `Test_034.verifySpeakerAndExhibitorFilterOptions` |
+| | (−) With Notes lists nobody on Speakers and Exhibitors when there are no notes | ✅ `Test_047.verifyWithNotesOnSpeakersAndExhibitorsShowsNobody` |
 | | Speaker profile panel | ✅ `Test_034.verifySpeakerProfilePanel` |
 | Exhibitors | Featured Exhibitors row: shown, opens the exhibitor; (−) no blank or repeated card | ✅ `Test_042_FeaturedSections.verifyFeaturedSpeakersAndExhibitors` |
 | | List, search; (−) no match | ✅ `Test_008_ExhibitorSearch` (2 tests) |
+| | (−) Symbols, script, SQL, long text, spaces | ✅ `Test_045.verifyExhibitorSearchOddInput` |
 | | Filters, Exhibitor Type | ✅ `Test_034.verifySpeakerAndExhibitorFilterOptions` |
-| | Load more on scroll | ✅ `Test_034.verifyExhibitorLoadMore` |
+| | Load More | ✅ `Test_034.verifyExhibitorLoadMore` |
+| | (−) Load More never goes past the total, never restarts the list, and lists all once it is gone | ✅ `Test_047.verifyLoadMoreNeverExceedsTheTotal` |
 | | Exhibitor page: details, videos, documents to Briefcase | ✅ `Test_030_BriefcaseAndExhibitor` (3 tests) |
 | | Ask A Question form, Feedback form | ✅ `Test_030.verifyAskAQuestionForm`, `Test_034.verifyExhibitorFeedbackFormOpens` (opened, never sent) |
 | | Favourite an exhibitor | ✅ `Test_035_TwoUserPrivacy.verifyFavouriteExhibitorFromItsPage` |
-| Partners | Platinum / Gold tiers, search, every partner page | ✅ `Test_034.verifyPartnerTiersAndSearch`, `verifyEveryPartnerDetailPage` |
+| Partners | Platinum / Gold tiers, search; (−) no match; every partner page | ✅ `Test_034.verifyPartnerTiersAndSearch`, `verifyEveryPartnerDetailPage` |
+| | (−) Symbols, script, SQL, long text | ✅ `Test_045.verifyPartnerSearchOddInput` |
 | Briefcase | List or empty state | ✅ `Test_005`, `Test_020`, `Test_030.verifyExhibitorDocumentsInBriefcase` |
 
 ## 06 Networking and AI Matches
@@ -118,7 +133,7 @@ Negative checks are marked **(−)**.
 | Filters | Sort A-Z / Z-A | ✅ `Test_024.verifySortByName` |
 | | Randomize, Reset | ✅ `Test_037_NetworkingDetails.verifyRandomizeAndReset` |
 | | (−) Randomize loses or repeats nobody | ✅ `Test_037.verifyRandomizeDoesNotLoseOrRepeatPeople` |
-| | Show Blocked Users | ✅ `Test_035.verifyBlockAndUnblock` |
+| | Show Blocked Users; (−) blocked users are hidden everywhere else | ✅ `Test_035.verifyBlockAndUnblock` |
 | | With Notes; (−) lists nobody when there are no notes | ✅ `Test_037.verifyWithNotesFilterMatchesMyNotes` |
 | | Category search; (−) unknown category says "No data found" | ✅ `Test_037.verifyCategorySearchInFilters` |
 | | All options shown | ✅ `Test_024.verifyFilterOptions` |
@@ -127,10 +142,11 @@ Negative checks are marked **(−)**.
 | Attendee list (−) | The user is not listed among their own attendees | ✅ `Test_037.verifyOwnNameIsNotInTheAttendeeList` |
 | Profile panel | Attendee / Representative Profile, name, job, keywords, bookmark, Block | ✅ `Test_037.verifyAttendeeProfilePanel` |
 | | Find each other; search the other user by name | ✅ `Test_018_TwoUserNetworking` |
-| | Block / Unblock | ✅ `Test_035.verifyBlockAndUnblock` |
+| | Block / Unblock; (−) Cancel does not block; blocked users cannot find or meet each other | ✅ `Test_035.verifyBlockAndUnblock` |
 | | Favourite an attendee | ✅ `Test_035.verifyFavouriteAttendeeFromProfile` |
 | | Chat, Schedule 1-2-1 | see 07 Chats and 08 Meetings |
-| AI Matches | Attendees, Exhibitors, Sessions tabs and lists | ✅ `Test_019.verifyAiMatchesTabs`, `Test_034.verifyAiMatchesLists`, `Test_011.verifyAIMatchesSearch` |
+| AI Matches | Attendees, Exhibitors, Sessions tabs and lists; search; (−) no match | ✅ `Test_019.verifyAiMatchesTabs`, `Test_034.verifyAiMatchesLists`, `Test_011.verifyAIMatchesSearch` |
+| | (−) Symbols, script, SQL, long text, spaces | ✅ `Test_045.verifyAiMatchesSearchOddInput` |
 
 ## 07 Chats
 
@@ -138,7 +154,8 @@ Negative checks are marked **(−)**.
 |---|---|---|
 | Chat panel | Message and reply between two users; (−) empty message not sent | ✅ `Test_016_TwoUserChat` (2 tests) |
 | Chat list | Active Chats, Request Received, Requested Chats | ✅ `Test_027_ChatLists` (3 tests), `Test_016.verifyChatListShowsTheConversation` |
-| | Search in the list | ✅ `Test_027.verifyActiveChatsListsAndFindsTheConversation` |
+| | Search in the list; (−) unknown name finds nobody | ✅ `Test_027.verifyActiveChatsListsAndFindsTheConversation` |
+| | (−) Symbols, script, SQL, long text, spaces | ✅ `Test_045.verifyChatSearchOddInput` |
 
 ## 08 Meetings
 
@@ -158,7 +175,7 @@ Negative checks are marked **(−)**.
 | | Read more on long posts | ✅ `Test_039_ReadMore.verifyReadMoreShowsTheWholePost` |
 | | (−) Short posts have no Read more | ✅ `Test_039.verifyShortPostsHaveNoReadMore` |
 | New post | Text post; photos added and removed; (−) empty post refused; (−) no more than five photos | ✅ `Test_014`, `Test_026_EventWallPosts` |
-| Reactions | Like, Love, Care, Haha, Wow | ✅ `Test_026.verifyEveryReactionOnOwnPost` |
+| Reactions | Like, Love, Care, Haha, Wow; (−) choosing the same reaction again takes it away | ✅ `Test_026.verifyEveryReactionOnOwnPost` |
 | Comments | Comments between two users, then deleted; (−) empty comment refused | ✅ `Test_014.verifyEmptyCommentIsNotSent`, `Test_025_EventWallTwoUsers` |
 | Post menu | Share Post | ✅ `Test_026.verifyTextPostAndSharePost` |
 | | Report Post (panel and reasons, never sent) | ✅ `Test_034.verifyReportPostPanelOpensAndCloses` |
@@ -170,7 +187,7 @@ Negative checks are marked **(−)**.
 |---|---|---|
 | Tabs | General, Personal | ✅ `Test_019.verifyNotificationsTabs`, `Test_033.verifyNotificationsPage` |
 | Filter | All Messages, Unread Messages | ✅ `Test_033.verifyNotificationsPage` |
-| Mark all as read | | ✅ `Test_033.verifyMarkAllAsRead` |
+| Mark all as read | (−) afterwards Unread is empty and the bell shows no number | ✅ `Test_033.verifyMarkAllAsRead` |
 | Alerts | Chat badge; reaction and comment alerts reach the post owner | ✅ `Test_033` (2 tests) |
 
 ## 11 Favourites
@@ -178,8 +195,10 @@ Negative checks are marked **(−)**.
 | Sub-module | Sub-sub-module | Test |
 |---|---|---|
 | Tabs | Attendees, Sessions, Exhibitors, Speakers | ✅ `Test_019.verifyFavouritesTabs` |
-| Add and remove | | ✅ `Test_006_Favourites` |
+| Add and remove | Add; (−) removed items leave the list | ✅ `Test_006_Favourites` |
 | Sessions tab | Upcoming label | ✅ `Test_032.verifyFavouriteSessionsUpcomingLabel` |
+| | (−) No session without a bookmark in Favourites or My Favourites | ✅ `Test_047.verifyFavouriteSessionListsHaveNoUnbookmarkedSession` |
+| Search | (−) Symbols, script, SQL, long text, spaces | ✅ `Test_045.verifyFavouritesSearchOddInput` |
 
 ## 12 My Badge and Contacts
 
@@ -195,7 +214,8 @@ Negative checks are marked **(−)**.
 | Sub-module | Sub-sub-module | Test |
 |---|---|---|
 | Tabs | Flight, Cab, Hotel, Visa, Passport Details | ✅ `Test_019.verifyTravelDeskTabs`, `Test_034.verifyTravelDeskTabsAndDocuments` |
-| Flight Details | Add Details form and ticket upload (removed afterwards) | ✅ `Test_031.verifyTravelDetailsFormAndTicketUpload` |
+| Flight Details | Add Details form and ticket upload; (−) empty required fields refused (never saved) | ✅ `Test_031.verifyTravelDetailsFormAndTicketUpload` |
+| | (−) A .txt file is refused as ticket | ✅ `Test_047.verifyWrongTicketFileTypeIsRefused` |
 | | Ticket download | ✅ `Test_029.verifyTravelTicketDownloads` |
 
 ## 14 Leaderboard
@@ -203,13 +223,14 @@ Negative checks are marked **(−)**.
 | Sub-module | Test |
 |---|---|
 | Leaderboard, Criteria, My Points tabs | ✅ `Test_019.verifyLeaderboardTabs`, `Test_034.verifyLeaderboardCriteriaAndMyPoints` |
+| (−) No rank has more points than the rank above it; no negative score | ✅ `Test_047.verifyLeaderboardHasNoRankOutOfOrder` |
 | Same leaderboard for both users | ✅ `Test_018.verifyBothUsersSeeTheSameLeaderboard` |
 
 ## 15 Event Info and Help
 
 | Sub-module | Sub-sub-module | Test |
 |---|---|---|
-| Helpdesk | FAQs: open and close, every FAQ has an answer | ✅ `Test_022_Helpdesk` (2 tests) |
+| Helpdesk | FAQs: open; (−) close hides the answer; every FAQ has an answer | ✅ `Test_022_Helpdesk` (2 tests) |
 | | Contact Us (Registration Desk, Medical Emergency): call and mail links | ✅ `Test_022.verifyContactUsLinks`, `Test_032.verifyHelpdeskContactLinks` |
 | | (−) Support chat: empty message not sent | ✅ `Test_022.verifySupportChatEmptyMessageNotSent` |
 | Infodesk | About, User Guide, Do's & Don'ts; social links | ✅ `Test_019.verifyInfodeskTabs`, `Test_032.verifyInfodeskSocialLinks` |
@@ -217,6 +238,7 @@ Negative checks are marked **(−)**.
 | Floor Plan | Shown and downloaded | ✅ `Test_034.verifyFloorPlanShowsAndDownloads` |
 | PhotoBooth, AI Gallery | | ✅ `Test_034.verifyPhotoboothSocialWallAndAiGallery` |
 | Quiz | Quiz page and its status | ⚠️ `Test_005`, `Test_020` |
+| Quiz, Poll (−) | While closed, nothing can be answered (no Start / Submit / Vote, no choices) | ✅ `Test_047.verifyQuizAndPollCannotBeAnsweredWhenClosed` |
 | Poll | Poll page and its status | ⚠️ `Test_005`, `Test_020` |
 | Feedback | (−) Empty feedback refused; answering clears errors (never submitted) | ✅ `Test_012_Feedback` (2 tests) |
 
@@ -238,6 +260,13 @@ These parts depend on the state of the live event or on the suite's safety rules
 - **Meetings** can be requested only when the organiser has set up time slots. User 2 has none right now, so the Schedule, Accept / Cancel and Decline tests are skipped with that reason. They run in full once slots exist.
 - **Never submitted, by rule**: event Feedback, Report Post / Report comment, the exhibitor Ask A Question and Feedback forms, and session questions. They are opened and checked, but never sent.
 
-## Known app issue found by the suite
+## Known app issues found by the suite
 
 - **The side menu never marks "Sessions" as active.** This happens on `/sessions` and on its sub-pages (`/sessions/ai`, `/sessions/my-bookings`, `/sessions/mine`); every other menu item is marked active on its own pages. `Test_036_NavigationShell.verifyEverySideMenuItemOpensItsPage` fails on this until it is fixed.
+- **Edit Profile saves a website that is not a web address.** "not a web address" is saved as the website with no error, although the LinkedIn field refuses the same kind of value ("The linkedin must be a valid URL."). `Test_043_EditProfileNegative.verifyInvalidLinksAreRefused` fails on this. The test puts the original website back afterwards.
+- **A SQL-like speaker search shows a count with no list.** Searching `' OR '1'='1' --` on Speakers shows "Speakers (27)" above "No Data Found!". Nothing breaks, but the count and the list disagree. The suite logs it and does not fail on it.
+
+## Not tested on purpose
+
+- **Spaces-only post, comment or support message.** If the app accepted one, a blank message would really be published to other attendees or to the organisers. Empty input is tested instead, and spaces-only is tested for chat between the two test users.
+- **Wrong input in the exhibitor Ask A Question and Feedback forms.** These forms are never submitted, by rule.

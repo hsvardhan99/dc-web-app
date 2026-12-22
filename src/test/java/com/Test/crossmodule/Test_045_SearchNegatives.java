@@ -71,6 +71,12 @@ public class Test_045_SearchNegatives extends Base {
             boxes = driver.findElements(box).stream().filter(WebElement::isDisplayed).toList();
         }
 
+        if (boxes.isEmpty()) {
+            // A box with no placeholder or name (Partners): the page's only text box
+            boxes = driver.findElements(By.xpath(App_Page.PAGE + "//input[@type='text']"
+                    + "[not(ancestor::div[contains(@class,'offcanvas')])]")).stream().filter(WebElement::isDisplayed).toList();
+        }
+
         Assert.assertFalse(boxes.isEmpty(), "No search box on " + driver.getCurrentUrl());
 
         WebElement input = boxes.get(0);
@@ -152,7 +158,7 @@ public class Test_045_SearchNegatives extends Base {
     @Test
     public void verifySessionSearchOddInput() {
 
-        tryOddInputs("Session search", "sessions/ai", this::typeInSearch);
+        tryOddInputs("Session search", "sessions", this::typeInSearch);
     }
 
     // 05 Speakers, Exhibitors and Partners
