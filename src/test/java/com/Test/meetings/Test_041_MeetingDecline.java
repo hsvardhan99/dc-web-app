@@ -63,6 +63,17 @@ public class Test_041_MeetingDecline extends TwoUserBase {
 
         try {
 
+            // Negative: the sender cannot accept or decline their own request
+            meetings1.open("invites");
+            meetings1.chooseFilter("Invitation Sent");
+
+            String senderButtons = cardButtons(driver, user2Name);
+
+            System.out.println("Buttons on the sent request: " + senderButtons);
+
+            softAssert.assertFalse(senderButtons.contains("Accept") || senderButtons.contains("Decline"),
+                    "The sender can answer their own request: " + senderButtons);
+
             meetings2.open("invites");
             meetings2.chooseFilter("Invitation Received");
 

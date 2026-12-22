@@ -64,4 +64,40 @@ public class Test_040_ProfileDetails extends Base {
 
         softAssert.assertAll();
     }
+
+    /*
+     * Negative: another attendee's profile cannot be changed. Their panel
+     * has no edit button, no settings link and no form fields to type in.
+     */
+    @Test
+    public void verifyOtherProfilesCannotBeEdited() {
+
+        new Login_Page(driver).login(ConfigReader.getProperty("username"), ConfigReader.getProperty("otp"));
+
+        App_Page app = new App_Page(driver);
+        com.Page.Networking_Page networking = new com.Page.Networking_Page(driver);
+
+        networking.open();
+
+        List<String> people = networking.getVisibleNames();
+
+        org.testng.Assert.assertFalse(people.isEmpty(), "Networking lists nobody.");
+
+        networking.openProfile(people.get(0));
+        app.waitForPanelText(" Profile", 10);
+
+        Object editable = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                "const p=[...document.querySelectorAll('.offcanvas.show')].pop();"
+                + " return [...p.querySelectorAll('a,button,input[type=text],input[type=email],textarea')]"
+                + ".filter(e => e.offsetParent)"
+                + ".map(e => (e.innerText || e.placeholder || e.getAttribute('href') || e.tagName).trim())"
+                + ".filter(t => /edit|save|settings|update/i.test(t) || t === 'INPUT' || t === 'TEXTAREA');");
+
+        System.out.println(people.get(0) + " panel, edit controls: " + editable);
+
+        org.testng.Assert.assertTrue(((List<?>) editable).isEmpty(),
+                "Another attendee's profile offers edit controls: " + editable);
+
+        app.closePanel();
+    }
 }

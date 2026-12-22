@@ -64,10 +64,12 @@ public class Test_038_SessionPanel extends Base {
     // Clicks the tab in the open panel whose text is exactly this
     private boolean clickPanelTab(String label) {
 
+        // Click the innermost element with the text: the click then reaches the
+        // element that listens for it, whatever wraps the text
         Object clicked = js("const p=[...document.querySelectorAll('.offcanvas.show')].pop(); if (!p) return false;"
-                + " const e=[...p.querySelectorAll('a,button,li,span,div')].find(e => e.children.length <= 2"
-                + "   && e.innerText && e.innerText.trim() === arguments[0] && e.offsetParent);"
-                + " if (!e) return false; (e.closest('a,button,li') || e).click(); return true;", label);
+                + " const e=[...p.querySelectorAll('*')].find(e => e.children.length === 0"
+                + "   && e.textContent.trim() === arguments[0] && e.offsetParent);"
+                + " if (!e) return false; e.click(); return true;", label);
 
         App_Page.sleep(1500);
 
@@ -75,10 +77,11 @@ public class Test_038_SessionPanel extends Base {
     }
 
     /*
-     * The session panel has three tabs. Each opens its own content:
-     *   Ask A Question - a question box (nothing is sent)
-     *   Feedback       - the feedback questions, or a note that it was given
-     *   Polls          - the session's polls, or "No Active Poll Yet!"
+     * The session panel has three buttons. Each opens its own panel on top:
+     *   Ask A Question - the questions asked so far and an "Ask Question" button (nothing is sent)
+     *   Feedback       - "Session Feedback": the form, or when it becomes available
+     *   Polls          - "Session Poll": the polls, or when they open
+     * Closing that panel goes back to the session.
      */
     @Test
     public void verifySessionPanelTabs() {
@@ -93,29 +96,38 @@ public class Test_038_SessionPanel extends Base {
 
         SoftAssert softAssert = new SoftAssert();
 
-        for (String tab : new String[]{"Ask A Question", "Feedback", "Polls"}) {
-            softAssert.assertTrue(panel.contains(tab), "The session panel has no '" + tab + "' tab.");
-        }
+        String[][] tabs = {
+                {"Ask A Question", "Ask Question"},
+                {"Feedback", "Session Feedback"},
+                {"Polls", "Session Poll"}
+        };
 
-        // Ask A Question: a question box appears
-        softAssert.assertTrue(clickPanelTab("Ask A Question"), "Could not click 'Ask A Question'.");
-        softAssert.assertTrue(wait.isVisible(By.xpath(PANEL + "//textarea"), 8),
-                "'Ask A Question' shows no box to type the question.");
+        for (String[] tab : tabs) {
 
-        // Feedback and Polls: each shows something (content or a message)
-        for (String tab : new String[]{"Feedback", "Polls"}) {
+            softAssert.assertTrue(panel.contains(tab[0]), "The session panel has no '" + tab[0] + "' button.");
 
-            String before = app.openPanelText();
+            if (!clickPanelTab(tab[0])) {
+                softAssert.fail("Could not click '" + tab[0] + "'.");
+                continue;
+            }
 
-            softAssert.assertTrue(clickPanelTab(tab), "Could not click '" + tab + "'.");
+            boolean opened = app.waitForPanelText(tab[1], 10);
 
-            String after = app.openPanelText();
+            String top = String.valueOf(js("const p=[...document.querySelectorAll('.offcanvas.show')].pop();"
+                    + " return p ? p.innerText.replace(/\\s+/g,' ').trim() : '';"));
 
-            System.out.println(tab + " tab: " + after);
+            System.out.println(tab[0] + " -> " + top);
 
-            softAssert.assertTrue(after.length() > title.length(), "The '" + tab + "' tab is empty.");
-            softAssert.assertFalse(after.equals(before) && tab.equals("Polls") && !after.contains("Poll"),
-                    "The 'Polls' tab did not open.");
+            softAssert.assertTrue(opened && app.openPanelCount() >= 2, "'" + tab[0] + "' did not open its panel.");
+            if (tab[0].equals("Ask A Question")) {
+                softAssert.assertTrue(top.contains(title), "'Ask A Question' does not name the session: " + top);
+                softAssert.assertTrue(top.contains("No Question Found!") || top.matches(".*\\?.*"),
+                        "'Ask A Question' shows neither questions nor 'No Question Found!': " + top);
+            }
+
+            app.closePanel();
+
+            softAssert.assertEquals(app.openPanelCount(), 1, "Closing '" + tab[0] + "' did not go back to the session.");
         }
 
         app.closePanel();
@@ -209,5 +221,162 @@ public class Test_038_SessionPanel extends Base {
 
             driver.switchTo().window(home);
         }
+    }
+
+    // ============================================================
+    // NEGATIVE
+    // ============================================================
+
+    // Text of the panel on top ("" when none is open)
+    private String topPanel() {
+
+        return String.valueOf(js("const p=[...document.querySelectorAll('.offcanvas.show')].pop();"
+                + " return p ? p.innerText.replace(/\\s+/g,' ').trim() : '';"));
+    }
+
+    // Opens the first session, its Ask A Question list, then the question form
+    private String openQuestionForm() {
+
+        openFirstSession();
+
+        Assert.assertTrue(clickPanelTab("Ask A Question") && app.waitForPanelText("Ask Question", 10),
+                "'Ask A Question' did not open.");
+
+        String list = topPanel();
+
+        wait.jsClick(By.xpath("(" + PANEL + "//a[normalize-space()='Ask Question'])[last()]"));
+
+        Assert.assertTrue(app.waitForPanelText("Submit Question", 10), "The question form did not open.");
+
+        return list;
+    }
+
+    /*
+     * Negative: an empty question is not sent. The form stays open (or an
+     * error is shown) and no question is added to the list.
+     */
+    @Test
+    public void verifyEmptyQuestionIsNotSubmitted() {
+
+        login();
+
+        String listBefore = openQuestionForm();
+
+        js("const p=[...document.querySelectorAll('.offcanvas.show')].pop(); p.querySelector('textarea').value='';");
+
+        wait.jsClick(By.xpath("(" + PANEL + "//a[normalize-space()='Submit Question'])[last()]"));
+
+        String toast = app.getToast(5);
+        App_Page.sleep(1500);
+
+        System.out.println("Empty question: toast='" + toast + "', panel: " + topPanel());
+
+        SoftAssert softAssert = new SoftAssert();
+
+        softAssert.assertTrue(topPanel().contains("Submit Question") || !toast.isBlank(),
+                "An empty question closed the form without any message.");
+        softAssert.assertFalse(toast.toLowerCase().matches(".*(success|submitted|added).*"),
+                "An empty question was accepted: " + toast);
+
+        // Back on the list: nothing new
+        app.closePanel();
+
+        String listAfter = topPanel();
+
+        if (listBefore.contains("No Question Found!")) {
+            softAssert.assertTrue(listAfter.contains("No Question Found!"), "An empty question was added to the list: " + listAfter);
+        } else {
+            softAssert.assertEquals(listAfter, listBefore, "The question list changed after an empty question.");
+        }
+
+        softAssert.assertAll();
+    }
+
+    /*
+     * Negative: the question box takes no more than its limit
+     * ("0 / 2043 characters"). Nothing is sent.
+     */
+    @Test
+    public void verifyQuestionLengthLimit() {
+
+        login();
+
+        openQuestionForm();
+
+        String counter = topPanel().replaceAll(".*?(\\d+) / (\\d+) characters.*", "$2");
+
+        Assert.assertTrue(counter.matches("\\d+"), "The question form shows no character limit: " + topPanel());
+
+        int limit = Integer.parseInt(counter);
+
+        By box = By.xpath("(" + PANEL + "//textarea)[last()]");
+
+        driver.findElement(box).sendKeys("Salesforce Einstein question ".repeat(limit / 29 + 5));
+        App_Page.sleep(1000);
+
+        int typed = driver.findElement(box).getAttribute("value").length();
+
+        System.out.println("Limit " + limit + ", box holds " + typed + ": " + topPanel().replaceAll(".*(\\d+ / \\d+ characters).*", "$1"));
+
+        SoftAssert softAssert = new SoftAssert();
+
+        softAssert.assertTrue(typed <= limit, "The question box took " + typed + " characters, over the limit of " + limit + ".");
+        softAssert.assertTrue(topPanel().contains(Math.min(typed, limit) + " / " + limit), "The counter does not show the typed length.");
+
+        // Leave without sending
+        js("const p=[...document.querySelectorAll('.offcanvas.show')].pop(); p.querySelector('textarea').value='';");
+        app.closePanel();
+
+        softAssert.assertAll();
+    }
+
+    /*
+     * Negative: before a session has ended its feedback cannot be given, and
+     * before it is live its poll cannot be answered: no rating, choice or
+     * submit button is offered.
+     */
+    @Test
+    public void verifyFeedbackAndPollClosedBeforeTheSession() {
+
+        login();
+
+        app.open("sessions/ai");
+
+        // An upcoming session
+        String upcoming = String.valueOf(js("const c=[...document.querySelectorAll('section.wrapper .timeline-event')]"
+                + ".find(c => !c.closest('.offcanvas') && c.innerText.includes('Upcoming'));"
+                + " return c ? c.querySelector('h4').textContent.trim() : '';"));
+
+        if (upcoming.isBlank()) {
+            throw new SkipException("No upcoming session to check.");
+        }
+
+        app.openSessionDetails(upcoming);
+
+        SoftAssert softAssert = new SoftAssert();
+
+        String[][] tabs = {{"Feedback", "Session Feedback"}, {"Polls", "Session Poll"}};
+
+        for (String[] tab : tabs) {
+
+            clickPanelTab(tab[0]);
+            app.waitForPanelText(tab[1], 10);
+
+            Object controls = js("const p=[...document.querySelectorAll('.offcanvas.show')].pop();"
+                    + " return [...p.querySelectorAll('input[type=radio], input[type=checkbox], textarea, button, a.btn')]"
+                    + ".filter(e => e.offsetParent && !e.classList.contains('btn-close'))"
+                    + ".map(e => (e.innerText || e.type || '').trim()).filter(t => /submit|vote|send|radio|checkbox|textarea/i.test(t));");
+
+            System.out.println(upcoming + " > " + tab[0] + ": " + topPanel() + " | answer controls: " + controls);
+
+            softAssert.assertTrue(((java.util.List<?>) controls).isEmpty(),
+                    tab[0] + " can be answered before the session: " + controls);
+
+            app.closePanel();
+        }
+
+        app.closePanel();
+
+        softAssert.assertAll();
     }
 }

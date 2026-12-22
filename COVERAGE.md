@@ -1,0 +1,228 @@
+# Coverage map
+
+Every module, sub-module and sub-sub-module of the event app (`/eapp`), and the test that checks it.
+The tree was taken from a read-only crawl of the live app on 22 Dec 2026, logged in as test user 1:
+the 28 items of the side menu, the header icons, about 50 pages, and the panels, tabs, filters and buttons on each.
+
+Sections follow the suite's flow (`testng.xml`, modules 01 to 16).
+Test names are `Class.method`; the class files are under `src/test/java/com/Test/<module folder>/`.
+
+Legend: ✅ covered · ⚠️ covered as far as the event allows today (see [Limits](#limits))
+
+---
+
+## App shell (on every page)
+
+| Part | Sub-part | Test |
+|---|---|---|
+| Side menu | All 28 items: Home, Leaderboard, Travel Desk, Quiz, My Badge, Networking, Exhibitors, Speakers, Agenda, Helpdesk, Partners, Sessions, Event Feed, Briefcase, Social Wall, My Meetings, AI Gallery, AI Matches, Floor Plan, PhotoBooth, Nearby Attractions, Poll, Resource Center, Infodesk, My Profile, Feedback | ✅ `Test_036_NavigationShell.verifyEverySideMenuItemOpensItsPage` (clicks each one, checks the page and the active mark) |
+| Header | Chat icon → Chats, with unread badge | ✅ `Test_036.verifyHeaderIconsOpenTheirPages`, `Test_033_Notifications.verifyChatBadgeShowsAndClears` |
+| | Bell → Notifications | ✅ `Test_036.verifyHeaderIconsOpenTheirPages` |
+| | Magnifier → Search | ✅ `Test_036.verifyHeaderIconsOpenTheirPages`, `Test_011_Search` |
+| Login wall | Guest sees modules, is asked to log in for personal ones | ✅ `Test_004_LoginRequired`, `Test_007_GuestModules` |
+| Scrolling | Long pages, inner lists, endless lists | ✅ `Test_021_Scroll` (3 tests) |
+| Empty states | "No Data Found!" and status messages on every list | ✅ `Test_020_EmptyStates` |
+
+## 01 Login and Access
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Log in | Email → OTP → Sign in | ✅ `Test_001_Login.verifyLogin` |
+| | Empty email, wrong email, wrong OTP | ✅ `Test_009_LoginValidation` (3 tests) |
+| Guest | Login Required pop-up, modules open to guests | ✅ `Test_004_LoginRequired`, `Test_007_GuestModules` |
+| Log out | Log out, and Cancel on the confirmation | ✅ `Test_010_Logout` (2 tests) |
+
+## 02 Home and Navigation
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Greeting | "Hi, name", event dates and venue | ✅ `Test_032_MoreModules.verifyHomePageSections` |
+| Shortcuts | My Meetings, My Badge, My Profile, Favourites | ✅ `Test_036.verifyHomeShortcutsAndFeatureTiles` |
+| Banner | Slides and their dots | ✅ `Test_036.verifyHomeBannerSlides` |
+| Sessions | View All, Know More | ✅ `Test_034.verifyHomeLinksOpenTheirPages`, `verifyHomeKnowMoreOpensTheSession` |
+| Features | Exhibitors, AI Gallery, Speakers, Floor Plan tiles | ✅ `Test_036.verifyHomeShortcutsAndFeatureTiles` |
+| Recommended For You | Cards and View All | ✅ `Test_032.verifyHomePageSections`, `Test_034.verifyHomeLinksOpenTheirPages` |
+| Partners, Resource Center, Event Feed | Sections and View All | ✅ `Test_032.verifyHomePageSections`, `Test_034.verifyHomeLinksOpenTheirPages` |
+| Venue, Social Media | Map link, LinkedIn / Instagram / Twitter / Facebook / YouTube / website | ✅ `Test_034.verifyHomeLinksOpenTheirPages` |
+| Every module | Each module page opens with its title and tabs | ✅ `Test_005_ViewModules` |
+| Global search | Exhibitors, Speakers, Networking, Sessions tabs; match and no match; AI Matches search | ✅ `Test_011_Search` (4 tests) |
+
+## 03 My Profile and Settings
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| My Profile | Info (email, mobile, website), Bio, Keywords, Social Media links, settings button | ✅ `Test_040_ProfileDetails.verifyProfileSectionsAndLinks` |
+| | Shortcuts: Favourites, My Meetings, My Badge, Briefcase, My Notes, My Calendar, Floor Plan | ✅ `Test_034.verifyMyProfileShortcutsAndInfo` |
+| Edit Profile | Every field saved and shown | ✅ `Test_002_EditProfile` |
+| | Photo upload and remove | ✅ `Test_031_Uploads.verifyProfilePhotoUploadAndRemove` |
+| Profile Settings | Settings pages open; Mute notifications saved | ✅ `Test_013_ProfileSettings` (2 tests) |
+| Privacy Preferences | 1-on-1 Chat, 1-2-1 Meeting, Make profile public | ✅ `Test_023_PrivacyAndTimezone.verifyPrivacyOptionsShown`, `verifyPrivacyChangeIsSaved` |
+| Time Zone | Search finds a city; no match | ✅ `Test_023` (2 tests) |
+| My Notes | List or empty state | ✅ `Test_005`, `Test_020`; agreement with the "With Notes" filter in `Test_037.verifyWithNotesFilterMatchesMyNotes` |
+
+## 04 Agenda and Sessions
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Agenda (menu) | Opens, download button, closes | ✅ `Test_015_Agenda` (3 tests); PDF download in `Test_029` |
+| Sessions tabs | All Sessions, AI Recommended, My Bookings, My Favourites | ✅ `Test_019_ModuleTabs.verifySessionsTabs`, `Test_034.verifySessionTabs` |
+| Days | Every event day: sessions or "No Data Found!" | ✅ `Test_020.verifyEverySessionDay` |
+| Search | Finds a session; no match | ✅ `Test_034.verifySessionSearch` |
+| Session card | Bookmark add and remove | ✅ `Test_034.verifySessionFavouriteAddAndRemove` |
+| | Book Now / Booked / Requested; past session cannot be booked | ✅ `Test_032.verifyPastSessionCannotBeBooked` |
+| | Watch (streamed sessions) | ✅ `Test_038_SessionPanel.verifyWatchOpensTheStream` |
+| | Add → Google / Outlook / Apple calendar | ✅ `Test_029.verifyAddSessionToCalendar` |
+| Session details panel | Title, time, hall, close | ✅ `Test_034.verifySessionDetailsPanel` |
+| | Ask A Question panel (questions list, Ask Question button) | ✅ `Test_038.verifySessionPanelTabs` (never sent) |
+| | Session Feedback panel | ⚠️ `Test_038.verifySessionPanelTabs` (opens only after the session ends) |
+| | Session Poll panel | ⚠️ `Test_038.verifySessionPanelTabs` (opens when the session is live) |
+| | Add to calendar choices | ✅ `Test_038.verifySessionPanelCalendarChoices` |
+| My Calendar | Every day of the event | ✅ `Test_032.verifyMyCalendarDays` |
+
+## 05 Speakers, Exhibitors and Partners
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Speakers | Featured Speakers row: shown, opens the speaker | ✅ `Test_042_FeaturedSections.verifyFeaturedSpeakersAndExhibitors` |
+| | List, search, no match | ✅ `Test_003_Speakers` (2 tests) |
+| | Filters: sort A-Z / Z-A / Randomize, With Notes | ✅ `Test_034.verifySpeakerAndExhibitorFilterOptions` |
+| | Speaker profile panel | ✅ `Test_034.verifySpeakerProfilePanel` |
+| Exhibitors | Featured Exhibitors row: shown, opens the exhibitor | ✅ `Test_042_FeaturedSections.verifyFeaturedSpeakersAndExhibitors` |
+| | List, search, no match | ✅ `Test_008_ExhibitorSearch` (2 tests) |
+| | Filters, Exhibitor Type | ✅ `Test_034.verifySpeakerAndExhibitorFilterOptions` |
+| | Load more on scroll | ✅ `Test_034.verifyExhibitorLoadMore` |
+| | Exhibitor page: details, videos, documents to Briefcase | ✅ `Test_030_BriefcaseAndExhibitor` (3 tests) |
+| | Ask A Question form, Feedback form | ✅ `Test_030.verifyAskAQuestionForm`, `Test_034.verifyExhibitorFeedbackFormOpens` (opened, never sent) |
+| | Favourite an exhibitor | ✅ `Test_035_TwoUserPrivacy.verifyFavouriteExhibitorFromItsPage` |
+| Partners | Platinum / Gold tiers, search, every partner page | ✅ `Test_034.verifyPartnerTiersAndSearch`, `verifyEveryPartnerDetailPage` |
+| Briefcase | List or empty state | ✅ `Test_005`, `Test_020`, `Test_030.verifyExhibitorDocumentsInBriefcase` |
+
+## 06 Networking and AI Matches
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Attendee list | Count, endless scroll | ✅ `Test_024`, `Test_021.verifyNetworkingLoadsMoreOnScroll` |
+| Search | Partial name, no match, special characters, clear | ✅ `Test_024_Networking` (4 tests) |
+| Filters | Sort A-Z / Z-A | ✅ `Test_024.verifySortByName` |
+| | Randomize, Reset | ✅ `Test_037_NetworkingDetails.verifyRandomizeAndReset` |
+| | Show Blocked Users | ✅ `Test_035.verifyBlockAndUnblock` |
+| | With Notes | ✅ `Test_037.verifyWithNotesFilterMatchesMyNotes` |
+| | Category search | ✅ `Test_037.verifyCategorySearchInFilters` |
+| | All options shown | ✅ `Test_024.verifyFilterOptions` |
+| Top of page | Open to networking switch (saved, restored) | ✅ `Test_035.verifyOpenToNetworkingSwitchIsSaved` |
+| | My Contacts, My Meetings, AI Matches buttons | ✅ `Test_037.verifyNetworkingShortcuts` |
+| Profile panel | Attendee / Representative Profile, name, job, keywords, bookmark, Block | ✅ `Test_037.verifyAttendeeProfilePanel` |
+| | Find each other; search the other user by name | ✅ `Test_018_TwoUserNetworking` |
+| | Block / Unblock | ✅ `Test_035.verifyBlockAndUnblock` |
+| | Favourite an attendee | ✅ `Test_035.verifyFavouriteAttendeeFromProfile` |
+| | Chat, Schedule 1-2-1 | see 07 Chats and 08 Meetings |
+| AI Matches | Attendees, Exhibitors, Sessions tabs and lists | ✅ `Test_019.verifyAiMatchesTabs`, `Test_034.verifyAiMatchesLists`, `Test_011.verifyAIMatchesSearch` |
+
+## 07 Chats
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Chat panel | Message and reply between two users; empty message not sent | ✅ `Test_016_TwoUserChat` (2 tests) |
+| Chat list | Active Chats, Request Received, Requested Chats | ✅ `Test_027_ChatLists` (3 tests), `Test_016.verifyChatListShowsTheConversation` |
+| | Search in the list | ✅ `Test_027.verifyActiveChatsListsAndFindsTheConversation` |
+
+## 08 Meetings
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Tabs | Confirmed, Invites | ✅ `Test_019.verifyMyMeetingsTabs` |
+| Filters | All Meetings, Upcoming; Invitation Received, Invitation Sent | ✅ `Test_028.verifyEveryMeetingListAndFilter` |
+| Schedule 1-2-1 | Both directions | ⚠️ `Test_017_TwoUserMeeting` (3 tests) |
+| Answer a request | Accept, then Cancel | ⚠️ `Test_028.verifyMeetingRequestAcceptAndCancel` |
+| | Decline | ⚠️ `Test_041_MeetingDecline.verifyMeetingRequestDecline` |
+
+## 09 Event Wall
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Feed | Posts shown; both users see the same feed | ✅ `Test_014_EventFeed.verifyPostsAreShown`, `Test_018.verifyBothUsersSeeTheSameEventFeed` |
+| | Read more on long posts | ✅ `Test_039_ReadMore.verifyReadMoreShowsTheWholePost` |
+| New post | Empty post refused; text post; photos added and removed; at most five photos | ✅ `Test_014`, `Test_026_EventWallPosts` |
+| Reactions | Like, Love, Care, Haha, Wow | ✅ `Test_026.verifyEveryReactionOnOwnPost` |
+| Comments | Empty comment refused; comments between two users, then deleted | ✅ `Test_014.verifyEmptyCommentIsNotSent`, `Test_025_EventWallTwoUsers` |
+| Post menu | Share Post | ✅ `Test_026.verifyTextPostAndSharePost` |
+| | Report Post (panel and reasons, never sent) | ✅ `Test_034.verifyReportPostPanelOpensAndCloses` |
+| Social Wall | Hashtag and posts or empty state | ✅ `Test_020`, `Test_034.verifyPhotoboothSocialWallAndAiGallery` |
+
+## 10 Notifications
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Tabs | General, Personal | ✅ `Test_019.verifyNotificationsTabs`, `Test_033.verifyNotificationsPage` |
+| Filter | All Messages, Unread Messages | ✅ `Test_033.verifyNotificationsPage` |
+| Mark all as read | | ✅ `Test_033.verifyMarkAllAsRead` |
+| Alerts | Chat badge; reaction and comment alerts reach the post owner | ✅ `Test_033` (2 tests) |
+
+## 11 Favourites
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Tabs | Attendees, Sessions, Exhibitors, Speakers | ✅ `Test_019.verifyFavouritesTabs` |
+| Add and remove | | ✅ `Test_006_Favourites` |
+| Sessions tab | Upcoming label | ✅ `Test_032.verifyFavouriteSessionsUpcomingLabel` |
+
+## 12 My Badge and Contacts
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| My Code | QR code | ✅ `Test_032.verifyMyBadgeShowsQrCode` |
+| Scan | Add Manually: empty and unknown codes refused | ✅ `Test_032.verifyAddManuallyRejectsEmptyAndUnknownCodes` |
+| My Contacts | All / Scanned / 1-On-1 Contacts filter | ✅ `Test_032.verifyContactFilters` |
+| | Export CSV, contact card (.vcf) | ✅ `Test_029.verifyContactsExportCsv`, `verifyContactCardHasTheName` |
+
+## 13 Travel Desk
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Tabs | Flight, Cab, Hotel, Visa, Passport Details | ✅ `Test_019.verifyTravelDeskTabs`, `Test_034.verifyTravelDeskTabsAndDocuments` |
+| Flight Details | Add Details form and ticket upload (removed afterwards) | ✅ `Test_031.verifyTravelDetailsFormAndTicketUpload` |
+| | Ticket download | ✅ `Test_029.verifyTravelTicketDownloads` |
+
+## 14 Leaderboard
+
+| Sub-module | Test |
+|---|---|
+| Leaderboard, Criteria, My Points tabs | ✅ `Test_019.verifyLeaderboardTabs`, `Test_034.verifyLeaderboardCriteriaAndMyPoints` |
+| Same leaderboard for both users | ✅ `Test_018.verifyBothUsersSeeTheSameLeaderboard` |
+
+## 15 Event Info and Help
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Helpdesk | FAQs: open and close, every FAQ has an answer | ✅ `Test_022_Helpdesk` (2 tests) |
+| | Contact Us (Registration Desk, Medical Emergency): call and mail links | ✅ `Test_022.verifyContactUsLinks`, `Test_032.verifyHelpdeskContactLinks` |
+| | Support chat: empty message not sent | ✅ `Test_022.verifySupportChatEmptyMessageNotSent` |
+| Infodesk | About, User Guide, Do's & Don'ts; social links | ✅ `Test_019.verifyInfodeskTabs`, `Test_032.verifyInfodeskSocialLinks` |
+| Nearby Attractions | Places and map links | ✅ `Test_032.verifyNearbyAttractions` |
+| Floor Plan | Shown and downloaded | ✅ `Test_034.verifyFloorPlanShowsAndDownloads` |
+| PhotoBooth, AI Gallery | | ✅ `Test_034.verifyPhotoboothSocialWallAndAiGallery` |
+| Quiz | Quiz page and its status | ⚠️ `Test_005`, `Test_020` |
+| Poll | Poll page and its status | ⚠️ `Test_005`, `Test_020` |
+| Feedback | Empty feedback refused; answering clears errors (never submitted) | ✅ `Test_012_Feedback` (2 tests) |
+
+## 16 Downloads
+
+| What | Test |
+|---|---|
+| Resource Center documents open and download | ✅ `Test_029.verifyResourceCenterDocumentsOpenAndDownload` |
+| Agenda PDF, travel ticket, contacts CSV, contact card, calendar file | ✅ `Test_029_Downloads` (5 more tests) |
+
+---
+
+## Limits
+
+These parts depend on the state of the live event or on the suite's safety rules. The tests check them as far as is possible today and report the reason when they skip:
+
+- **Quiz** says "Quiz hasn't started yet" and **Poll** says "No Active Poll Yet!". The tests check those states. Answering is not tested, because answers cannot be undone and would change the leaderboard.
+- **Session Feedback** opens only after a session ends, and **Session Poll** only while it is live. The test opens both panels and checks the message.
+- **Meetings** can be requested only when the organiser has set up time slots. User 2 has none right now, so the Schedule, Accept / Cancel and Decline tests are skipped with that reason. They run in full once slots exist.
+- **Never submitted, by rule**: event Feedback, Report Post / Report comment, the exhibitor Ask A Question and Feedback forms, and session questions. They are opened and checked, but never sent.
+
+## Known app issue found by the suite
+
+- **The side menu never marks "Sessions" as active.** This happens on `/sessions` and on its sub-pages (`/sessions/ai`, `/sessions/my-bookings`, `/sessions/mine`); every other menu item is marked active on its own pages. `Test_036_NavigationShell.verifyEverySideMenuItemOpensItsPage` fails on this until it is fixed.

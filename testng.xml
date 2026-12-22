@@ -23,10 +23,11 @@
         </classes>
     </test>
 
-    <!-- Home sections and links, every module opens, global search, scrolling, empty states -->
+    <!-- Side menu, header icons, banner, shortcuts, Home sections and links, every module opens, global search, scrolling, empty states -->
     <test name="02 Home and Navigation">
         <classes>
             <class name="com.Test.home.Test_005_ViewModules"/>
+            <class name="com.Test.home.Test_036_NavigationShell"/>
             <class name="com.Test.crossmodule.Test_032_MoreModules">
                 <methods>
                     <include name="verifyHomePageSections"/>
@@ -49,7 +50,7 @@
         </classes>
     </test>
 
-    <!-- Edit profile, photo upload, settings, privacy, timezone, profile shortcuts -->
+    <!-- Edit profile, photo upload, settings, privacy, timezone, profile sections, links and shortcuts -->
     <test name="03 My Profile and Settings">
         <classes>
             <class name="com.Test.profile.Test_002_EditProfile"/>
@@ -60,6 +61,7 @@
             </class>
             <class name="com.Test.profile.Test_013_ProfileSettings"/>
             <class name="com.Test.profile.Test_023_PrivacyAndTimezone"/>
+            <class name="com.Test.profile.Test_040_ProfileDetails"/>
             <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
                 <methods>
                     <include name="verifyMyProfileShortcutsAndInfo"/>
@@ -68,10 +70,11 @@
         </classes>
     </test>
 
-    <!-- Agenda, session days and tabs, details, bookmark, search, calendar -->
+    <!-- Agenda, session days and tabs, details panel and its Ask A Question / Feedback / Polls, Watch, bookmark, search, calendar -->
     <test name="04 Agenda and Sessions">
         <classes>
             <class name="com.Test.agenda.Test_015_Agenda"/>
+            <class name="com.Test.agenda.Test_038_SessionPanel"/>
             <class name="com.Test.crossmodule.Test_019_ModuleTabs">
                 <methods>
                     <include name="verifySessionsTabs"/>
@@ -94,11 +97,12 @@
         </classes>
     </test>
 
-    <!-- Search, filters, profiles, load more, exhibitor pages, videos, briefcase, partners -->
+    <!-- Featured rows, search, filters, profiles, load more, exhibitor pages, videos, briefcase, partners -->
     <test name="05 Speakers, Exhibitors and Partners">
         <classes>
             <class name="com.Test.directories.Test_003_Speakers"/>
             <class name="com.Test.directories.Test_008_ExhibitorSearch"/>
+            <class name="com.Test.directories.Test_042_FeaturedSections"/>
             <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
                 <methods>
                     <include name="verifySpeakerAndExhibitorFilterOptions"/>
@@ -113,10 +117,11 @@
         </classes>
     </test>
 
-    <!-- Find attendees, filters, sort, AI matches, block, privacy, favourites (two users) -->
+    <!-- Find attendees, filters (sort, randomize, reset, notes, category), shortcuts, profile panel, AI matches, block, privacy, favourites -->
     <test name="06 Networking and AI Matches">
         <classes>
             <class name="com.Test.networking.Test_024_Networking"/>
+            <class name="com.Test.networking.Test_037_NetworkingDetails"/>
             <class name="com.Test.crossmodule.Test_021_Scroll">
                 <methods>
                     <include name="verifyNetworkingLoadsMoreOnScroll"/>
@@ -145,7 +150,7 @@
         </classes>
     </test>
 
-    <!-- Schedule, accept, cancel, every meeting list and filter (two users) -->
+    <!-- Schedule, accept, decline, cancel, every meeting list and filter (two users) -->
     <test name="08 Meetings">
         <classes>
             <class name="com.Test.crossmodule.Test_019_ModuleTabs">
@@ -155,14 +160,16 @@
             </class>
             <class name="com.Test.meetings.Test_017_TwoUserMeeting"/>
             <class name="com.Test.meetings.Test_028_MeetingsTwoUsers"/>
+            <class name="com.Test.meetings.Test_041_MeetingDecline"/>
         </classes>
     </test>
 
-    <!-- Posts, photos, reactions, comments, share, report (posts are deleted afterwards) -->
+    <!-- Posts, photos, reactions, comments, read more, share, report (posts are deleted afterwards) -->
     <test name="09 Event Wall">
         <classes>
             <class name="com.Test.eventwall.Test_014_EventFeed"/>
             <class name="com.Test.eventwall.Test_026_EventWallPosts"/>
+            <class name="com.Test.eventwall.Test_039_ReadMore"/>
             <class name="com.Test.eventwall.Test_025_EventWallTwoUsers"/>
             <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
                 <methods>

@@ -65,12 +65,23 @@ public class Test_036_NavigationShell extends Base {
         return items;
     }
 
-    private void clickSideMenu(String text) {
+    private void clickSideMenu(String text, String path) {
 
         wait.jsClick(By.xpath("(" + SIDE_MENU + "[normalize-space()='" + text + "'])[1]"));
 
-        App_Page.sleep(1500);
+        waitForUrl(path.replaceAll("/[^/]*$", ""));
         app.waitForContent(30);
+    }
+
+    // Waits up to 20 seconds for the address to contain this part
+    private boolean waitForUrl(String part) {
+
+        try {
+            wait.until(d -> d.getCurrentUrl().contains(part));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     /*
@@ -103,15 +114,23 @@ public class Test_036_NavigationShell extends Base {
 
         for (String[] item : menu) {
 
-            clickSideMenu(item[0]);
-
             String path = item[1].replaceAll("^https?://[^/]+", "");
+
+            // Agenda opens the agenda PDF outside the page, so the address does
+            // not change: it is checked in "04 Agenda and Sessions" (Test_015, Test_029)
+            if (path.contains("/navigation/pdf")) {
+                continue;
+            }
+
+            app.open("home");
+
+            clickSideMenu(item[0], path);
             String url = driver.getCurrentUrl();
 
             softAssert.assertTrue(url.contains(path.replaceAll("/[^/]*$", "")),
                     "'" + item[0] + "' opened " + url + " instead of " + path);
 
-            softAssert.assertFalse(app.pageText().isBlank() && !path.contains("/navigation/pdf"),
+            softAssert.assertFalse(app.pageText().isBlank(),
                     "'" + item[0] + "' opened an empty page.");
 
             softAssert.assertFalse(app.pageText().contains("Page Not Found"), "'" + item[0] + "' opened a missing page.");
@@ -237,6 +256,7 @@ public class Test_036_NavigationShell extends Base {
             }
 
             wait.jsClick(link);
+            waitForUrl(target[1]);
             app.waitForContent(20);
 
             softAssert.assertTrue(driver.getCurrentUrl().contains(target[1]),
@@ -246,5 +266,132 @@ public class Test_036_NavigationShell extends Base {
         }
 
         softAssert.assertAll();
+    }
+
+    // ============================================================
+    // NEGATIVE
+    // ============================================================
+
+    private boolean isLoginRequiredShown() {
+
+        return app.waitForPanelText("Login Required", 8);
+    }
+
+    /*
+     * Negative: a guest who clicks the chat or bell icon is asked to log in
+     * and stays where they were. Search is open to guests.
+     */
+    @Test
+    public void verifyGuestHeaderIconsAskToLogin() {
+
+        app = new App_Page(driver);
+        wait = new WaitUtils(driver);
+
+        SoftAssert softAssert = new SoftAssert();
+
+        for (String icon : new String[]{"chat/users", "notifications/broadcast"}) {
+
+            app.open("home");
+
+            softAssert.assertNotNull(app.getHeaderLink(icon), "A guest sees no " + icon + " icon.");
+
+            app.clickHeaderIcon(icon);
+
+            softAssert.assertTrue(isLoginRequiredShown(), "A guest opened " + icon + " without being asked to log in.");
+            softAssert.assertFalse(driver.getCurrentUrl().contains("/" + icon), "A guest reached " + driver.getCurrentUrl());
+        }
+
+        app.open("home");
+        app.clickHeaderIcon("search/exhibitors");
+
+        softAssert.assertTrue(driver.getCurrentUrl().contains("/search/"), "A guest cannot open Search.");
+        softAssert.assertFalse(app.openPanelText().contains("Login Required"), "Search asks a guest to log in.");
+
+        softAssert.assertAll();
+    }
+
+    /*
+     * Negative: the personal shortcuts on Home (My Meetings, My Badge,
+     * My Profile, Favourites) ask a guest to log in.
+     */
+    @Test
+    public void verifyGuestHomeShortcutsAskToLogin() {
+
+        app = new App_Page(driver);
+        wait = new WaitUtils(driver);
+
+        SoftAssert softAssert = new SoftAssert();
+
+        for (String shortcut : new String[]{"My Meetings", "My Badge", "My Profile", "Favourites"}) {
+
+            app.open("home");
+
+            wait.jsClick(By.xpath("(" + App_Page.PAGE + "//a[starts-with(@href,'/eapp/')][normalize-space()='" + shortcut + "'])[1]"));
+
+            softAssert.assertTrue(isLoginRequiredShown(), "A guest opened '" + shortcut + "' without being asked to log in.");
+            softAssert.assertTrue(driver.getCurrentUrl().contains("/home"), "A guest left Home through '" + shortcut + "': " + driver.getCurrentUrl());
+        }
+
+        softAssert.assertAll();
+    }
+
+    /*
+     * Negative: an address that does not exist shows "Page not found",
+     * for a guest and for a logged-in user, and the menu still works.
+     */
+    @Test
+    public void verifyUnknownAddressShowsPageNotFound() {
+
+        app = new App_Page(driver);
+        wait = new WaitUtils(driver);
+
+        String bad = ConfigReader.getProperty("url").replace("/home", "/no-such-page-automation");
+
+        SoftAssert softAssert = new SoftAssert();
+
+        driver.get(bad);
+        App_Page.sleep(4000);
+
+        softAssert.assertTrue(pageNotFound(), "A guest at an unknown address sees no 'Page not found'.");
+
+        login();
+
+        driver.get(bad);
+        App_Page.sleep(4000);
+
+        softAssert.assertTrue(pageNotFound(), "A logged-in user at an unknown address sees no 'Page not found'.");
+
+        app.open("home");
+
+        softAssert.assertTrue(app.pageText().contains("Hi, "), "Home does not open again after the unknown address.");
+
+        softAssert.assertAll();
+    }
+
+    private boolean pageNotFound() {
+
+        return String.valueOf(js("return document.body.innerText;")).toLowerCase().contains("page not found");
+    }
+
+    /*
+     * Negative: clicking the dot of the slide already shown keeps that slide
+     * (it does not jump to another one).
+     */
+    @Test
+    public void verifyBannerActiveDotKeepsItsSlide() {
+
+        login();
+
+        app.open("home");
+
+        Object result = js("const d=[...document.querySelectorAll('section.wrapper button.carousel__pagination-button')];"
+                + " if (d.length < 2) return -2; d[1].click();"
+                + " return new Promise(r => setTimeout(() => { d[1].click();"
+                + "   setTimeout(() => r(d.findIndex(b => b.className.includes('--active'))), 300); }, 400));");
+
+        int active = ((Number) result).intValue();
+
+        Assert.assertNotEquals(active, -2, "The Home banner has fewer than two slides.");
+        Assert.assertEquals(active, 1, "Clicking the dot of the shown slide moved the banner to slide " + (active + 1) + ".");
     }
 }

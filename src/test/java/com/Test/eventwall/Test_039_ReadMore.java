@@ -63,4 +63,32 @@ public class Test_039_ReadMore extends Base {
 
         softAssert.assertAll();
     }
+
+    /*
+     * Negative: short posts are shown whole, without "Read more", so not
+     * every post gets the link.
+     */
+    @Test
+    public void verifyShortPostsHaveNoReadMore() {
+
+        new Login_Page(driver).login(ConfigReader.getProperty("username"), ConfigReader.getProperty("otp"));
+
+        App_Page app = new App_Page(driver);
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+
+        app.open("event-feeds");
+        App_Page.sleep(2000);
+
+        long posts = ((Number) js.executeScript("return document.querySelectorAll('section.wrapper .like').length;")).longValue();
+        long readMore = ((Number) js.executeScript("return [...document.querySelectorAll('section.wrapper span, section.wrapper a')]"
+                + ".filter(e => e.children.length === 0 && /^Read more$/i.test(e.textContent.trim())).length;")).longValue();
+
+        System.out.println("Posts: " + posts + ", with Read more: " + readMore);
+
+        if (posts == 0) {
+            throw new SkipException("The Event Wall has no posts.");
+        }
+
+        org.testng.Assert.assertTrue(readMore < posts, "Every post (" + posts + ") is cut short with 'Read more'.");
+    }
 }

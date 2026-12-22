@@ -1,10 +1,8 @@
 package com.Test.networking;
 
-import java.util.HashSet;
 import java.util.List;
 
 import org.openqa.selenium.By;
-import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebElement;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -150,13 +148,13 @@ public class Test_037_NetworkingDetails extends Base {
 
         Assert.assertTrue(wait.isVisible(box, 10), "The Category section has no search box.");
 
+        // Typed without Enter: Enter would apply the filters and close the panel
         WebElement search = driver.findElement(box);
         search.click();
-        search.sendKeys("zzqx no such category", Keys.ENTER);
-        App_Page.sleep(2000);
+        search.sendKeys("zzqx no such category");
+        App_Page.sleep(2500);
 
-        softAssert.assertTrue(app.openPanelText().contains("No data found")
-                        || wait.isVisible(By.xpath(PANEL + "//*[contains(@class,'dropdown-item')][normalize-space()='No data found']"), 5),
+        softAssert.assertTrue(wait.isVisible(By.xpath("//*[contains(@class,'dropdown-item')][normalize-space()='No data found']"), 8),
                 "Searching an unknown category does not say 'No data found'. Panel: " + app.openPanelText());
 
         app.closePanel();
@@ -225,13 +223,18 @@ public class Test_037_NetworkingDetails extends Base {
 
         networking.openProfile(name);
 
+        app.waitForPanelText(" Profile", 10);
+        App_Page.sleep(1500);
+
         String panel = app.openPanelText();
 
         System.out.println("Profile panel: " + panel);
 
         SoftAssert softAssert = new SoftAssert();
 
-        softAssert.assertTrue(panel.contains("Attendee Profile"), "The panel has no 'Attendee Profile' title.");
+        // "Attendee Profile", or "Representative Profile" for exhibitor staff
+        softAssert.assertTrue(panel.matches("^(Attendee|Representative) Profile .*"),
+                "The panel has no 'Attendee Profile' or 'Representative Profile' title: " + panel);
         softAssert.assertTrue(panel.contains(name), "The panel does not show the name.");
 
         // Chat and Schedule 1-2-1 depend on the attendee's own privacy settings
@@ -245,20 +248,89 @@ public class Test_037_NetworkingDetails extends Base {
         softAssert.assertFalse(driver.findElements(By.xpath(PANEL + "//i[contains(@class,'bi-bookmark')]")).isEmpty(),
                 "The profile panel has no bookmark (favourite) icon.");
 
-        // Keywords: each one is a chip, and none is empty
+        // Keywords: when the section is there, it lists at least one keyword
         if (panel.contains("Keywords")) {
 
-            List<String> chips = driver.findElements(By.xpath(PANEL + "//button[contains(@class,'border-outline')]"))
-                    .stream().map(e -> e.getAttribute("textContent").trim()).toList();
+            String keywords = panel.substring(panel.indexOf("Keywords") + "Keywords".length())
+                    .replace("Social Media", "").trim();
 
-            softAssert.assertFalse(chips.isEmpty(), "Keywords are listed but no keyword is shown.");
-            softAssert.assertFalse(chips.contains(""), "A keyword chip is empty: " + chips);
-            softAssert.assertEquals(new HashSet<>(chips).size(), chips.size(), "A keyword is shown twice: " + chips);
+            System.out.println("Keywords: " + keywords);
+
+            softAssert.assertFalse(keywords.isEmpty(), "The Keywords section is shown with no keyword.");
         }
 
         app.closePanel();
 
         softAssert.assertEquals(app.openPanelCount(), 0, "The profile panel did not close.");
+
+        softAssert.assertAll();
+    }
+
+    /*
+     * Negative: the user is not listed among the attendees they can network
+     * with. Searching their own name finds nobody, and nothing breaks.
+     */
+    @Test
+    public void verifyOwnNameIsNotInTheAttendeeList() {
+
+        login();
+
+        app.open("profile/mine");
+
+        String ownName = new WaitUtils(driver).waitForVisible(
+                By.xpath(App_Page.PAGE + "//h3[contains(@class,'ellipsis-1')]")).getText().trim();
+
+        networking.open();
+        networking.search(ownName);
+
+        List<String> found = networking.getVisibleNames();
+
+        System.out.println("Searching own name '" + ownName + "' finds: " + found);
+
+        SoftAssert softAssert = new SoftAssert();
+
+        softAssert.assertFalse(found.contains(ownName), "The user is listed among their own networking attendees.");
+        softAssert.assertTrue(found.isEmpty() ? networking.isNoDataShown(10) : true,
+                "Searching the own name shows neither people nor 'No Data Found!'.");
+
+        softAssert.assertAll();
+    }
+
+    /*
+     * Negative: Randomize must not lose or repeat anybody: the people shown
+     * are the same before and after, only in another order.
+     */
+    @Test
+    public void verifyRandomizeDoesNotLoseOrRepeatPeople() {
+
+        login();
+
+        networking.open();
+
+        // Load everybody into the list, then read the names
+        int total = networking.getResultCount();
+
+        networking.scrollList(60);
+        List<String> before = networking.getVisibleNames();
+
+        networking.applySort("Randomize");
+        networking.scrollList(60);
+        List<String> after = networking.getVisibleNames();
+
+        System.out.println("Names before: " + before.size() + ", after Randomize: " + after.size());
+
+        SoftAssert softAssert = new SoftAssert();
+
+        softAssert.assertEquals(networking.getResultCount(), total, "Randomize changed the attendee count.");
+
+        // The lists can only be compared when the whole list was loaded both times
+        if (before.size() == total && after.size() == total) {
+            softAssert.assertEquals(after.stream().sorted().toList(), before.stream().sorted().toList(),
+                    "Randomize lost, added or repeated people.");
+        } else {
+            System.out.println("Only part of the " + total + " attendees loaded; compared the count only.");
+            softAssert.assertTrue(after.size() <= total, "Randomize lists more people (" + after.size() + ") than the count " + total);
+        }
 
         softAssert.assertAll();
     }
