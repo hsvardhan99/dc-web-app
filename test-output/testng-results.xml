@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testng-results ignored="15" total="19" passed="4" failed="0" skipped="0">
+  <reporter-output>
+  </reporter-output>
+  <suite started-at="2026-12-21T19:47:44 IST" name="Sessions" finished-at="2026-12-21T19:49:57 IST" duration-ms="132959">
+    <groups>
+    </groups>
+    <test started-at="2026-12-21T19:47:44 IST" name="Sessions" finished-at="2026-12-21T19:49:57 IST" duration-ms="132959">
+      <class name="com.Test.Test_034_PartnersSessionsAndPages">
+        <test-method is-config="true" signature="setUp()[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6]" started-at="2026-12-21T19:47:44 IST" name="setUp" finished-at="2026-12-21T19:47:46 IST" duration-ms="2395" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="verifySessionTabs()[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6]" started-at="2026-12-21T19:47:46 IST" name="verifySessionTabs" finished-at="2026-12-21T19:48:16 IST" duration-ms="30432" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- verifySessionTabs -->
+        <test-method is-config="true" signature="tearDown(org.testng.ITestResult)[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6]" started-at="2026-12-21T19:48:16 IST" name="tearDown" finished-at="2026-12-21T19:48:22 IST" duration-ms="5393" status="PASS">
+          <params>
+            <param index="0">
+              <value>
+                <![CDATA[[TestResult name=verifySessionTabs status=SUCCESS method=Test_034_PartnersSessionsAndPages.verifySessionTabs()[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6] output={null}]]]>
+              </value>
+            </param>
+          </params>
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6]" started-at="2026-12-21T19:48:22 IST" name="setUp" finished-at="2026-12-21T19:48:23 IST" duration-ms="1347" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="verifySessionDetailsPanel()[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6]" started-at="2026-12-21T19:48:23 IST" name="verifySessionDetailsPanel" finished-at="2026-12-21T19:48:42 IST" duration-ms="18580" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- verifySessionDetailsPanel -->
+        <test-method is-config="true" signature="tearDown(org.testng.ITestResult)[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6]" started-at="2026-12-21T19:48:42 IST" name="tearDown" finished-at="2026-12-21T19:48:46 IST" duration-ms="3924" status="PASS">
+          <params>
+            <param index="0">
+              <value>
+                <![CDATA[[TestResult name=verifySessionDetailsPanel status=SUCCESS method=Test_034_PartnersSessionsAndPages.verifySessionDetailsPanel()[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6] output={null}]]]>
+              </value>
+            </param>
+          </params>
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6]" started-at="2026-12-21T19:48:46 IST" name="setUp" finished-at="2026-12-21T19:48:47 IST" duration-ms="1284" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="verifySessionFavouriteAddAndRemove()[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6]" started-at="2026-12-21T19:48:47 IST" name="verifySessionFavouriteAddAndRemove" finished-at="2026-12-21T19:49:20 IST" duration-ms="33010" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- verifySessionFavouriteAddAndRemove -->
+        <test-method is-config="true" signature="tearDown(org.testng.ITestResult)[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6]" started-at="2026-12-21T19:49:20 IST" name="tearDown" finished-at="2026-12-21T19:49:21 IST" duration-ms="1140" status="PASS">
+          <params>
+            <param index="0">
+              <value>
+                <![CDATA[[TestResult name=verifySessionFavouriteAddAndRemove status=SUCCESS method=Test_034_PartnersSessionsAndPages.verifySessionFavouriteAddAndRemove()[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6] output={null}]]]>
+              </value>
+            </param>
+          </params>
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+        <test-method is-config="true" signature="setUp()[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6]" started-at="2026-12-21T19:49:21 IST" name="setUp" finished-at="2026-12-21T19:49:23 IST" duration-ms="1518" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- setUp -->
+        <test-method signature="verifySessionSearch()[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6]" started-at="2026-12-21T19:49:23 IST" name="verifySessionSearch" finished-at="2026-12-21T19:49:45 IST" duration-ms="22585" status="PASS">
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- verifySessionSearch -->
+        <test-method is-config="true" signature="tearDown(org.testng.ITestResult)[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6]" started-at="2026-12-21T19:49:45 IST" name="tearDown" finished-at="2026-12-21T19:49:57 IST" duration-ms="11335" status="PASS">
+          <params>
+            <param index="0">
+              <value>
+                <![CDATA[[TestResult name=verifySessionSearch status=SUCCESS method=Test_034_PartnersSessionsAndPages.verifySessionSearch()[pri:0, instance:com.Test.Test_034_PartnersSessionsAndPages@7e5afaa6] output={null}]]]>
+              </value>
+            </param>
+          </params>
+          <reporter-output>
+          </reporter-output>
+        </test-method> <!-- tearDown -->
+      </class> <!-- com.Test.Test_034_PartnersSessionsAndPages -->
+    </test> <!-- Sessions -->
+  </suite> <!-- Sessions -->
+</testng-results>

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="Failed suite [Command line suite]">
+  <test thread-count="5" name="Command line test(failed)">
+    <classes>
+      <class name="com.Test.Test_033_Notifications">
+        <methods>
+          <include name="setUpSecondUser"/>
+          <include name="setUp"/>
+          <include name="tearDown"/>
+          <include name="verifyReactionAndCommentNotifyThePostOwner"/>
+          <include name="verifyChatBadgeShowsAndClears"/>
+        </methods>
+      </class> <!-- com.Test.Test_033_Notifications -->
+      <class name="com.Test.Test_034_PartnersSessionsAndPages">
+        <methods>
+          <include name="verifyHomeKnowMoreOpensTheSession"/>
+          <include name="verifyExhibitorFeedbackFormOpens"/>
+          <include name="setUp"/>
+          <include name="tearDown"/>
+          <include name="verifySessionDetailsPanel"/>
+          <include name="verifySessionFavouriteAddAndRemove"/>
+          <include name="verifySessionSearch"/>
+          <include name="verifySessionTabs"/>
+          <include name="verifyEveryPartnerDetailPage"/>
+        </methods>
+      </class> <!-- com.Test.Test_034_PartnersSessionsAndPages -->
+    </classes>
+  </test> <!-- Command line test(failed) -->
+</suite> <!-- Failed suite [Command line suite] -->

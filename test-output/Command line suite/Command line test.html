@@ -1,0 +1,635 @@
+<html>
+<head>
+<title>TestNG:  Command line test</title>
+<link href="../testng.css" rel="stylesheet" type="text/css" />
+<link href="../my-testng.css" rel="stylesheet" type="text/css" />
+
+<style type="text/css">
+.log { display: none;} 
+.stack-trace { display: none;} 
+</style>
+<script type="text/javascript">
+<!--
+function flip(e) {
+  current = e.style.display;
+  if (current == 'block') {
+    e.style.display = 'none';
+    return 0;
+  }
+  else {
+    e.style.display = 'block';
+    return 1;
+  }
+}
+
+function toggleBox(szDivId, elem, msg1, msg2)
+{
+  var res = -1;  if (document.getElementById) {
+    res = flip(document.getElementById(szDivId));
+  }
+  else if (document.all) {
+    // this is the way old msie versions work
+    res = flip(document.all[szDivId]);
+  }
+  if(elem) {
+    if(res == 0) elem.innerHTML = msg1; else elem.innerHTML = msg2;
+  }
+
+}
+
+function toggleAllBoxes() {
+  if (document.getElementsByTagName) {
+    d = document.getElementsByTagName('div');
+    for (i = 0; i < d.length; i++) {
+      if (d[i].className == 'log') {
+        flip(d[i]);
+      }
+    }
+  }
+}
+
+// -->
+</script>
+
+</head>
+<body>
+<h2 align='center'>Command line test</h2><table border='1' align="center">
+<tr>
+<td>Tests passed/Failed/Skipped:</td><td>18/8/1</td>
+</tr><tr>
+<td>Started on:</td><td>Mon Dec 21 19:27:06 IST 2026</td>
+</tr>
+<tr><td>Total time:</td><td>1149 seconds (1149780 ms)</td>
+</tr><tr>
+<td>Included groups:</td><td></td>
+</tr><tr>
+<td>Excluded groups:</td><td></td>
+</tr>
+</table><p/>
+<small><i>(Hover the method name to see the test class name)</i></small><p/>
+<table width='100%' border='1' class='invocation-failed'>
+<tr><td colspan='4' align='center'><b>FAILED TESTS</b></td></tr>
+<tr><td><b>Test method</b></td>
+<td><b>Attribute(s)</b></td>
+<td width="30%"><b>Exception</b></td>
+<td width="10%"><b>Time (seconds)</b></td>
+<td><b>Instance</b></td>
+</tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifySessionSearch()'><b>verifySessionSearch</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	A search with no match still lists sessions: [, , , , , ] expected [true] but found [false]
+	at com.Test.Test_034_PartnersSessionsAndPages.verifySessionSearch(Test_034_PartnersSessionsAndPages.java:304)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1817001164", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1817001164'><pre>java.lang.AssertionError: The following asserts failed:
+	A search with no match still lists sessions: [, , , , , ] expected [true] but found [false]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_034_PartnersSessionsAndPages.verifySessionSearch(Test_034_PartnersSessionsAndPages.java:304)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>15</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyEveryPartnerDetailPage()'><b>verifyEveryPartnerDetailPage</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	Webcontxt: the LinkedIn link is a LinkedIn sign-in check page, not the company page: https://www.linkedin.com/checkpoint/challengesV2/AQHQUZ7hRAaImgAAAZ_bnx261z3ugf9aLA5pmq1riQB0yh6S7YPLVDsB5f03dLwITniiLwDjEl7k_5oFEhICNX7qWkHtbbalSQ?ut=1woo7o0R9beIo1 expected [false] but found [true],
+	PAYTM: no description. expected [false] but found [true],
+	PAYTM: the LinkedIn link is a LinkedIn sign-in check page, not the company page: https://www.linkedin.com/checkpoint/challengesV2/AQHQUZ7hRAaImgAAAZ_bnx261z3ugf9aLA5pmq1riQB0yh6S7YPLVDsB5f03dLwITniiLwDjEl7k_5oFEhICNX7qWkHtbbalSQ?ut=1woo7o0R9beIo1 expected [false] but found [true],
+	Salesforce AgentForce: the description is an error message: Failed to generate description. expected [false] but found [true],
+	Salesforce AgentForce: the LinkedIn link is a LinkedIn sign-in check page, not the company page: https://www.linkedin.com/checkpoint/challengesV2/AQHQUZ7hRAaImgAAAZ_bnx261z3ugf9aLA5pmq1riQB0yh6S7YPLVDsB5f03dLwITniiLwDjEl7k_5oFEhICNX7qWkHtbbalSQ?ut=1woo7o0R9beIo1 expected [false] but found [true],
+	Razorpay: the LinkedIn link is a LinkedIn sign-in check page, not the company page: https://www.linkedin.com/checkpoint/challengesV2/AQHQUZ7hRAaImgAAAZ_bnx261z3ugf9aLA5pmq1riQB0yh6S7YPLVDsB5f03dLwITniiLwDjEl7k_5oFEhICNX7qWkHtbbalSQ?ut=1woo7o0R9beIo1 expected [false] but found [true]
+	at com.Test.Test_034_PartnersSessionsAndPages.verifyEveryPartnerDetailPage(Test_034_PartnersSessionsAndPages.java:141)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1974397962", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1974397962'><pre>java.lang.AssertionError: The following asserts failed:
+	Webcontxt: the LinkedIn link is a LinkedIn sign-in check page, not the company page: https://www.linkedin.com/checkpoint/challengesV2/AQHQUZ7hRAaImgAAAZ_bnx261z3ugf9aLA5pmq1riQB0yh6S7YPLVDsB5f03dLwITniiLwDjEl7k_5oFEhICNX7qWkHtbbalSQ?ut=1woo7o0R9beIo1 expected [false] but found [true],
+	PAYTM: no description. expected [false] but found [true],
+	PAYTM: the LinkedIn link is a LinkedIn sign-in check page, not the company page: https://www.linkedin.com/checkpoint/challengesV2/AQHQUZ7hRAaImgAAAZ_bnx261z3ugf9aLA5pmq1riQB0yh6S7YPLVDsB5f03dLwITniiLwDjEl7k_5oFEhICNX7qWkHtbbalSQ?ut=1woo7o0R9beIo1 expected [false] but found [true],
+	Salesforce AgentForce: the description is an error message: Failed to generate description. expected [false] but found [true],
+	Salesforce AgentForce: the LinkedIn link is a LinkedIn sign-in check page, not the company page: https://www.linkedin.com/checkpoint/challengesV2/AQHQUZ7hRAaImgAAAZ_bnx261z3ugf9aLA5pmq1riQB0yh6S7YPLVDsB5f03dLwITniiLwDjEl7k_5oFEhICNX7qWkHtbbalSQ?ut=1woo7o0R9beIo1 expected [false] but found [true],
+	Razorpay: the LinkedIn link is a LinkedIn sign-in check page, not the company page: https://www.linkedin.com/checkpoint/challengesV2/AQHQUZ7hRAaImgAAAZ_bnx261z3ugf9aLA5pmq1riQB0yh6S7YPLVDsB5f03dLwITniiLwDjEl7k_5oFEhICNX7qWkHtbbalSQ?ut=1woo7o0R9beIo1 expected [false] but found [true]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_034_PartnersSessionsAndPages.verifyEveryPartnerDetailPage(Test_034_PartnersSessionsAndPages.java:141)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>46</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifySessionTabs()'><b>verifySessionTabs</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	A booking has no status:  expected [true] but found [false],
+	A booking has no status:  expected [true] but found [false],
+	A booking has no status:  expected [true] but found [false],
+	A booking has no status:  expected [true] but found [false],
+	A booking has no status:  expected [true] but found [false],
+	A booking has no status:  expected [true] but found [false]
+	at com.Test.Test_034_PartnersSessionsAndPages.verifySessionTabs(Test_034_PartnersSessionsAndPages.java:189)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1485041877", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1485041877'><pre>java.lang.AssertionError: The following asserts failed:
+	A booking has no status:  expected [true] but found [false],
+	A booking has no status:  expected [true] but found [false],
+	A booking has no status:  expected [true] but found [false],
+	A booking has no status:  expected [true] but found [false],
+	A booking has no status:  expected [true] but found [false],
+	A booking has no status:  expected [true] but found [false]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_034_PartnersSessionsAndPages.verifySessionTabs(Test_034_PartnersSessionsAndPages.java:189)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>27</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_033_Notifications.verifyReactionAndCommentNotifyThePostOwner()'><b>verifyReactionAndCommentNotifyThePostOwner</b><br>Test class: com.Test.Test_033_Notifications</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	User 1 got no Personal notification within 60 s after Mukesh Suthar reacted to and commented on their post. Personal shows: Notifications General Personal All Messages Mark all as read No Data Found! Sorry, no data available at the moment. Please check back later. expected [true] but found [false]
+	at com.Test.Test_033_Notifications.verifyReactionAndCommentNotifyThePostOwner(Test_033_Notifications.java:219)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace6989714", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace6989714'><pre>java.lang.AssertionError: The following asserts failed:
+	User 1 got no Personal notification within 60 s after Mukesh Suthar reacted to and commented on their post. Personal shows: Notifications General Personal All Messages Mark all as read No Data Found! Sorry, no data available at the moment. Please check back later. expected [true] but found [false]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_033_Notifications.verifyReactionAndCommentNotifyThePostOwner(Test_033_Notifications.java:219)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>95</td>
+<td>com.Test.Test_033_Notifications@1018bde2</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifySessionFavouriteAddAndRemove()'><b>verifySessionFavouriteAddAndRemove</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td><div><pre>org.openqa.selenium.TimeoutException: Expected condition failed: waiting for presence of element located by: By.xpath: //section[contains(@class,&apos;wrapper&apos;)]//div[contains(@class,&apos;timeline-event&apos;)][.//h4[normalize-space()=&apos;&apos;]]//a[.//i[contains(@class,&apos;bi-bookmark&apos;)]] (tried for 20 second(s) with 500 milliseconds interval)
+	at org.openqa.selenium.support.ui.WebDriverWait.timeoutException(WebDriverWait.java:84)
+	at org.openqa.selenium.support.ui.FluentWait.until(FluentWait.java:228)
+	at com.Utils.WaitUtils.waitForPresence(WaitUtils.java:65)
+	at com.Utils.WaitUtils.jsClick(WaitUtils.java:347)
+	at com.Page.App_Page.toggleSessionFavourite(App_Page.java:473)
+	at com.Test.Test_034_PartnersSessionsAndPages.verifySessionFavouriteAddAndRemove(Test_034_PartnersSessionsAndPages.java:256)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+Caused by: org.openqa.selenium.NoSuchElementException: no such element: Unable to locate element: {&quot;method&quot;:&quot;xpath&quot;,&quot;selector&quot;:&quot;//section[contains(@class,&apos;wrapper&apos;)]//div[contains(@class,&apos;timeline-event&apos;)][.//h4[normalize-space()=&apos;&apos;]]//a[.//i[contains(@class,&apos;bi-bookmark&apos;)]]&quot;}
+  (Session info: chrome=159.0.8154.113)
+For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#no-such-element-exception
+Build info: version: &apos;4.35.0&apos;, revision: &apos;1c58e5028b&apos;
+System info: os.name: &apos;Mac OS X&apos;, os.arch: &apos;aarch64&apos;, os.version: &apos;27.3&apos;, java.version: &apos;25.0.2&apos;
+Driver info: org.openqa.selenium.chrome.ChromeDriver
+Command: [8cba127220c77620d34548f6675308d4, findElement {value=//section[contains(@class,&apos;wrapper&apos;)]//div[contains(@class,&apos;timeline-event&apos;)][.//h4[normalize-space()=&apos;&apos;]]//a[.//i[contains(@class,&apos;bi-bookmark&apos;)]], using=xpath}]
+Capabilities {acceptInsecureCerts: false, browserName: chrome, browserVersion: 159.0.8154.113, chrome: {chromedriverVersion: 159.0.8154.112 (320e043c271..., userDataDir: /var/folders/gj/xhjrt5qd3q7...}, fedcm:accounts: true, goog:chromeOptions: {debuggerAddress: localhost:56656}, goog:processID: 71025, networkConnectionEnabled: false, pageLoadStrategy: normal, platformName: mac, proxy: Proxy(), se:cdp: ws://localhost:56656/devtoo..., se:cdpVersion: 159.0.8154.113, setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Macintosh; Int..., webauthn:extension:cmtgKey: true, webauthn:extension:credBlob: true, webauthn:extension:largeBlob: true, webauthn:extension:minPinLength: true, webauthn:extension:prf: true, webauthn:virtualAuthenticators: true}
+Session ID: 8cba127220c77620d34548f6675308d4
+	at org.openqa.selenium.remote.ErrorCodec.decode(ErrorCodec.java:167)
+	at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.decode(W3CHttpResponseCodec.java:138)
+	at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.decode(W3CHttpResponseCodec.java:50)
+	at org.openqa.selenium.remote.HttpCommandExecutor.execute(HttpCommandExecutor.java:215)
+	at org.openqa.selenium.remote.service.DriverCommandExecutor.invokeExecute(DriverCommandExecutor.java:216)
+	at org.openqa.selenium.remote.service.DriverCommandExecutor.execute(DriverCommandExecutor.java:174)
+	at org.openqa.selenium.remote.RemoteWebDriver.execute(RemoteWebDriver.java:557)
+	at org.openqa.selenium.remote.ElementLocation$ElementFinder$2.findElement(ElementLocation.java:165)
+	at org.openqa.selenium.remote.ElementLocation.findElement(ElementLocation.java:59)
+	at org.openqa.selenium.remote.RemoteWebDriver.findElement(RemoteWebDriver.java:380)
+	at org.openqa.selenium.remote.RemoteWebDriver.findElement(RemoteWebDriver.java:374)
+	at org.openqa.selenium.support.decorators.WebDriverDecorator.call(WebDriverDecorator.java:315)
+	at org.openqa.selenium.support.decorators.DefaultDecorated.call(DefaultDecorated.java:48)
+	at org.openqa.selenium.support.decorators.WebDriverDecorator.lambda$createProxyFactory$3(WebDriverDecorator.java:405)
+	at net.bytebuddy.renamed.java.lang.Object$ByteBuddy$grk4lISs.findElement(Unknown Source)
+	at org.openqa.selenium.support.ui.ExpectedConditions$6.apply(ExpectedConditions.java:171)
+	at org.openqa.selenium.support.ui.ExpectedConditions$6.apply(ExpectedConditions.java:168)
+	at org.openqa.selenium.support.ui.FluentWait.until(FluentWait.java:203)
+	... 29 more
+... Removed 29 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace37671942", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace37671942'><pre>org.openqa.selenium.TimeoutException: Expected condition failed: waiting for presence of element located by: By.xpath: //section[contains(@class,&apos;wrapper&apos;)]//div[contains(@class,&apos;timeline-event&apos;)][.//h4[normalize-space()=&apos;&apos;]]//a[.//i[contains(@class,&apos;bi-bookmark&apos;)]] (tried for 20 second(s) with 500 milliseconds interval)
+	at org.openqa.selenium.support.ui.WebDriverWait.timeoutException(WebDriverWait.java:84)
+	at org.openqa.selenium.support.ui.FluentWait.until(FluentWait.java:228)
+	at com.Utils.WaitUtils.waitForPresence(WaitUtils.java:65)
+	at com.Utils.WaitUtils.jsClick(WaitUtils.java:347)
+	at com.Page.App_Page.toggleSessionFavourite(App_Page.java:473)
+	at com.Test.Test_034_PartnersSessionsAndPages.verifySessionFavouriteAddAndRemove(Test_034_PartnersSessionsAndPages.java:256)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+Caused by: org.openqa.selenium.NoSuchElementException: no such element: Unable to locate element: {&quot;method&quot;:&quot;xpath&quot;,&quot;selector&quot;:&quot;//section[contains(@class,&apos;wrapper&apos;)]//div[contains(@class,&apos;timeline-event&apos;)][.//h4[normalize-space()=&apos;&apos;]]//a[.//i[contains(@class,&apos;bi-bookmark&apos;)]]&quot;}
+  (Session info: chrome=159.0.8154.113)
+For documentation on this error, please visit: https://www.selenium.dev/documentation/webdriver/troubleshooting/errors#no-such-element-exception
+Build info: version: &apos;4.35.0&apos;, revision: &apos;1c58e5028b&apos;
+System info: os.name: &apos;Mac OS X&apos;, os.arch: &apos;aarch64&apos;, os.version: &apos;27.3&apos;, java.version: &apos;25.0.2&apos;
+Driver info: org.openqa.selenium.chrome.ChromeDriver
+Command: [8cba127220c77620d34548f6675308d4, findElement {value=//section[contains(@class,&apos;wrapper&apos;)]//div[contains(@class,&apos;timeline-event&apos;)][.//h4[normalize-space()=&apos;&apos;]]//a[.//i[contains(@class,&apos;bi-bookmark&apos;)]], using=xpath}]
+Capabilities {acceptInsecureCerts: false, browserName: chrome, browserVersion: 159.0.8154.113, chrome: {chromedriverVersion: 159.0.8154.112 (320e043c271..., userDataDir: /var/folders/gj/xhjrt5qd3q7...}, fedcm:accounts: true, goog:chromeOptions: {debuggerAddress: localhost:56656}, goog:processID: 71025, networkConnectionEnabled: false, pageLoadStrategy: normal, platformName: mac, proxy: Proxy(), se:cdp: ws://localhost:56656/devtoo..., se:cdpVersion: 159.0.8154.113, setWindowRect: true, strictFileInteractability: false, timeouts: {implicit: 0, pageLoad: 300000, script: 30000}, unhandledPromptBehavior: dismiss and notify, userAgent: Mozilla/5.0 (Macintosh; Int..., webauthn:extension:cmtgKey: true, webauthn:extension:credBlob: true, webauthn:extension:largeBlob: true, webauthn:extension:minPinLength: true, webauthn:extension:prf: true, webauthn:virtualAuthenticators: true}
+Session ID: 8cba127220c77620d34548f6675308d4
+	at java.base/jdk.internal.reflect.DirectConstructorHandleAccessor.newInstance(DirectConstructorHandleAccessor.java:62)
+	at java.base/java.lang.reflect.Constructor.newInstanceWithCaller(Constructor.java:499)
+	at java.base/java.lang.reflect.Constructor.newInstance(Constructor.java:483)
+	at org.openqa.selenium.remote.ErrorCodec.decode(ErrorCodec.java:167)
+	at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.decode(W3CHttpResponseCodec.java:138)
+	at org.openqa.selenium.remote.codec.w3c.W3CHttpResponseCodec.decode(W3CHttpResponseCodec.java:50)
+	at org.openqa.selenium.remote.HttpCommandExecutor.execute(HttpCommandExecutor.java:215)
+	at org.openqa.selenium.remote.service.DriverCommandExecutor.invokeExecute(DriverCommandExecutor.java:216)
+	at org.openqa.selenium.remote.service.DriverCommandExecutor.execute(DriverCommandExecutor.java:174)
+	at org.openqa.selenium.remote.RemoteWebDriver.execute(RemoteWebDriver.java:557)
+	at org.openqa.selenium.remote.ElementLocation$ElementFinder$2.findElement(ElementLocation.java:165)
+	at org.openqa.selenium.remote.ElementLocation.findElement(ElementLocation.java:59)
+	at org.openqa.selenium.remote.RemoteWebDriver.findElement(RemoteWebDriver.java:380)
+	at org.openqa.selenium.remote.RemoteWebDriver.findElement(RemoteWebDriver.java:374)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.openqa.selenium.support.decorators.WebDriverDecorator.call(WebDriverDecorator.java:315)
+	at org.openqa.selenium.support.decorators.DefaultDecorated.call(DefaultDecorated.java:48)
+	at org.openqa.selenium.support.decorators.WebDriverDecorator.lambda$createProxyFactory$3(WebDriverDecorator.java:405)
+	at net.bytebuddy.renamed.java.lang.Object$ByteBuddy$grk4lISs.findElement(Unknown Source)
+	at org.openqa.selenium.support.ui.ExpectedConditions$6.apply(ExpectedConditions.java:171)
+	at org.openqa.selenium.support.ui.ExpectedConditions$6.apply(ExpectedConditions.java:168)
+	at org.openqa.selenium.support.ui.FluentWait.until(FluentWait.java:203)
+	... 29 more
+</pre></div></td>
+<td>34</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyExhibitorFeedbackFormOpens()'><b>verifyExhibitorFeedbackFormOpens</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	Spelling mistake in the form: &apos;Exellent&apos; (Excellent). expected [false] but found [true],
+	The exhibitor feedback asks about a &apos;session&apos;, not the exhibitor: Exhibitor Feedback 1. How would you rate the overall session experience? Excellent Good Average Poor 2. Which aspects of the session did you find most valuable? Content Speaker Presentation Networking 3. How did you hear about this session? Choose.. Event App Website Email Colleague 4. How would you rate the quality of the session content? 5. How likely are you to recommend this session to a colleague? 1 Poor 2 3 4 5 Exellent 6. How satisfied were you with the overall session? 😡 🙁 😐 😊 😍 Submit expected [false] but found [true]
+	at com.Test.Test_034_PartnersSessionsAndPages.verifyExhibitorFeedbackFormOpens(Test_034_PartnersSessionsAndPages.java:425)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1981719029", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1981719029'><pre>java.lang.AssertionError: The following asserts failed:
+	Spelling mistake in the form: &apos;Exellent&apos; (Excellent). expected [false] but found [true],
+	The exhibitor feedback asks about a &apos;session&apos;, not the exhibitor: Exhibitor Feedback 1. How would you rate the overall session experience? Excellent Good Average Poor 2. Which aspects of the session did you find most valuable? Content Speaker Presentation Networking 3. How did you hear about this session? Choose.. Event App Website Email Colleague 4. How would you rate the quality of the session content? 5. How likely are you to recommend this session to a colleague? 1 Poor 2 3 4 5 Exellent 6. How satisfied were you with the overall session? 😡 🙁 😐 😊 😍 Submit expected [false] but found [true]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_034_PartnersSessionsAndPages.verifyExhibitorFeedbackFormOpens(Test_034_PartnersSessionsAndPages.java:425)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>8</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_033_Notifications.verifyChatBadgeShowsAndClears()'><b>verifyChatBadgeShowsAndClears</b><br>Test class: com.Test.Test_033_Notifications</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	The chat icon shows an unread message, but the Chats page does not list Avinash Sain: Chats Total 0 Found Active Chats No Data Found! Sorry, no data available at the moment. To start a chat, click &quot;Let&apos;s Connect&quot; on a representative&apos;s or attendee&apos;s profile. expected [true] but found [false]
+	at com.Test.Test_033_Notifications.verifyChatBadgeShowsAndClears(Test_033_Notifications.java:163)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1503803534", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1503803534'><pre>java.lang.AssertionError: The following asserts failed:
+	The chat icon shows an unread message, but the Chats page does not list Avinash Sain: Chats Total 0 Found Active Chats No Data Found! Sorry, no data available at the moment. To start a chat, click &quot;Let&apos;s Connect&quot; on a representative&apos;s or attendee&apos;s profile. expected [true] but found [false]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_033_Notifications.verifyChatBadgeShowsAndClears(Test_033_Notifications.java:163)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>33</td>
+<td>com.Test.Test_033_Notifications@1018bde2</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifySessionDetailsPanel()'><b>verifySessionDetailsPanel</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	The session details panel did not open:  expected [true] but found [false],
+	The panel does not show the time:  expected [true] but found [false]
+	at com.Test.Test_034_PartnersSessionsAndPages.verifySessionDetailsPanel(Test_034_PartnersSessionsAndPages.java:234)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1908613085", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1908613085'><pre>java.lang.AssertionError: The following asserts failed:
+	The session details panel did not open:  expected [true] but found [false],
+	The panel does not show the time:  expected [true] but found [false]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_034_PartnersSessionsAndPages.verifySessionDetailsPanel(Test_034_PartnersSessionsAndPages.java:234)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>20</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+</table><p>
+<table width='100%' border='1' class='invocation-passed'>
+<tr><td colspan='4' align='center'><b>PASSED TESTS</b></td></tr>
+<tr><td><b>Test method</b></td>
+<td><b>Attribute(s)</b></td>
+<td width="30%"><b>Exception</b></td>
+<td width="10%"><b>Time (seconds)</b></td>
+<td><b>Instance</b></td>
+</tr>
+<tr>
+<td title='com.Test.Test_033_Notifications.verifyNotificationsPage()'><b>verifyNotificationsPage</b><br>Test class: com.Test.Test_033_Notifications</td>
+<td></td>
+<td>14</td>
+<td>com.Test.Test_033_Notifications@1018bde2</td></tr>
+<tr>
+<td title='com.Test.Test_033_Notifications.verifyMarkAllAsRead()'><b>verifyMarkAllAsRead</b><br>Test class: com.Test.Test_033_Notifications</td>
+<td></td>
+<td>12</td>
+<td>com.Test.Test_033_Notifications@1018bde2</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyAiMatchesLists()'><b>verifyAiMatchesLists</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td></td>
+<td>22</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifySpeakerAndExhibitorFilterOptions()'><b>verifySpeakerAndExhibitorFilterOptions</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td></td>
+<td>14</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_035_TwoUserPrivacy.verifyFavouriteExhibitorFromItsPage()'><b>verifyFavouriteExhibitorFromItsPage</b><br>Test class: com.Test.Test_035_TwoUserPrivacy</td>
+<td></td>
+<td>26</td>
+<td>com.Test.Test_035_TwoUserPrivacy@770d3326</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyPartnerTiersAndSearch()'><b>verifyPartnerTiersAndSearch</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td></td>
+<td>14</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyPhotoboothSocialWallAndAiGallery()'><b>verifyPhotoboothSocialWallAndAiGallery</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td></td>
+<td>20</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyTravelDeskTabsAndDocuments()'><b>verifyTravelDeskTabsAndDocuments</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td></td>
+<td>28</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyExhibitorLoadMore()'><b>verifyExhibitorLoadMore</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyMyProfileShortcutsAndInfo()'><b>verifyMyProfileShortcutsAndInfo</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td></td>
+<td>66</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyReportPostPanelOpensAndCloses()'><b>verifyReportPostPanelOpensAndCloses</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td></td>
+<td>17</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyLeaderboardCriteriaAndMyPoints()'><b>verifyLeaderboardCriteriaAndMyPoints</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td></td>
+<td>18</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyHomeLinksOpenTheirPages()'><b>verifyHomeLinksOpenTheirPages</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td></td>
+<td>62</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_035_TwoUserPrivacy.verifyFavouriteAttendeeFromProfile()'><b>verifyFavouriteAttendeeFromProfile</b><br>Test class: com.Test.Test_035_TwoUserPrivacy</td>
+<td></td>
+<td>25</td>
+<td>com.Test.Test_035_TwoUserPrivacy@770d3326</td></tr>
+<tr>
+<td title='com.Test.Test_035_TwoUserPrivacy.verifyOpenToNetworkingSwitchIsSaved()'><b>verifyOpenToNetworkingSwitchIsSaved</b><br>Test class: com.Test.Test_035_TwoUserPrivacy</td>
+<td></td>
+<td>21</td>
+<td>com.Test.Test_035_TwoUserPrivacy@770d3326</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifySpeakerProfilePanel()'><b>verifySpeakerProfilePanel</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td></td>
+<td>49</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+<tr>
+<td title='com.Test.Test_035_TwoUserPrivacy.verifyBlockAndUnblock()'><b>verifyBlockAndUnblock</b><br>Test class: com.Test.Test_035_TwoUserPrivacy</td>
+<td></td>
+<td>71</td>
+<td>com.Test.Test_035_TwoUserPrivacy@770d3326</td></tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyFloorPlanShowsAndDownloads()'><b>verifyFloorPlanShowsAndDownloads</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+</table><p>
+<table width='100%' border='1' class='invocation-skipped'>
+<tr><td colspan='4' align='center'><b>SKIPPED TESTS</b></td></tr>
+<tr><td><b>Test method</b></td>
+<td><b>Attribute(s)</b></td>
+<td width="30%"><b>Exception</b></td>
+<td width="10%"><b>Time (seconds)</b></td>
+<td><b>Instance</b></td>
+</tr>
+<tr>
+<td title='com.Test.Test_034_PartnersSessionsAndPages.verifyHomeKnowMoreOpensTheSession()'><b>verifyHomeKnowMoreOpensTheSession</b><br>Test class: com.Test.Test_034_PartnersSessionsAndPages</td>
+<td><div><pre>org.testng.SkipException: Home shows no session with Know More.
+	at com.Test.Test_034_PartnersSessionsAndPages.verifyHomeKnowMoreOpensTheSession(Test_034_PartnersSessionsAndPages.java:690)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1005788990", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1005788990'><pre>org.testng.SkipException: Home shows no session with Know More.
+	at com.Test.Test_034_PartnersSessionsAndPages.verifyHomeKnowMoreOpensTheSession(Test_034_PartnersSessionsAndPages.java:690)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>17</td>
+<td>com.Test.Test_034_PartnersSessionsAndPages@2abf4075</td></tr>
+</table><p>
+</body>
+</html>
