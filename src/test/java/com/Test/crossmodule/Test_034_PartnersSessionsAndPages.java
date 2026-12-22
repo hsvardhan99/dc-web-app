@@ -684,7 +684,8 @@ public class Test_034_PartnersSessionsAndPages extends Base {
 
         app.open("home");
 
-        By knowMore = By.xpath(PAGE + "//*[self::a or self::button][normalize-space()='Know More']");
+        // "Know More" is a plain span on the session card, not a link or button
+        By knowMore = By.xpath(PAGE + "//*[self::a or self::button or self::span][normalize-space()='Know More']");
 
         if (!wait.isVisible(knowMore, 10)) {
             throw new SkipException("Home shows no session with Know More.");

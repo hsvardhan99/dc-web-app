@@ -1,6 +1,7 @@
+# --- Build output and test reports: never commit (code only) ---
 /target/
-/test-output/downloads/
-/test-output/test-files/
+/test-output/
+*.log
 
 # --- Secrets and personal data: never commit ---
 # Test accounts, OTPs and profile details (template: src/test/config.properties.example)
