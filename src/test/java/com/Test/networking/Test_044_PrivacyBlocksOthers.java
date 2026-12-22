@@ -58,12 +58,23 @@ public class Test_044_PrivacyBlocksOthers extends TwoUserBase {
 
         Networking_Page net2 = new Networking_Page(driver2);
 
+        App_Page app2 = new App_Page(driver2);
+
+        // Opened by hand: Networking_Page.openProfile waits for a Chat button,
+        // which is exactly what this test expects to be missing
         net2.open();
-        net2.openProfile(user1Name);
+        net2.search(user1Name);
+
+        new WaitUtils(driver2).jsClick(By.xpath(App_Page.PAGE + "//h4[normalize-space()='" + user1Name + "']"));
+
+        Assert.assertTrue(app2.waitForPanelText(" Profile", 15), "User 2 could not open user 1's profile.");
+        App_Page.sleep(1500);
 
         boolean shown = net2.isProfileButtonShown(label);
 
-        new App_Page(driver2).closePanel();
+        System.out.println("User 2 sees '" + label + "' on user 1: " + shown + " | " + app2.openPanelText());
+
+        app2.closePanel();
 
         return shown;
     }

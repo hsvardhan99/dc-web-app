@@ -1,20 +1,20 @@
 package com.Test.crossmodule;
 
+import java.util.List;
 import java.util.function.Consumer;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.NoAlertPresentException;
+import org.openqa.selenium.WebElement;
+import org.testng.Assert;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 
 import com.Base.Base;
 import com.Page.App_Page;
-import com.Page.Chats_Page;
-import com.Page.Exhibitors_Page;
 import com.Page.Login_Page;
-import com.Page.Module_Page;
-import com.Page.Search_Page;
-import com.Page.Speakers_Page;
 import com.Utils.ConfigReader;
 
 /*
@@ -48,6 +48,38 @@ public class Test_045_SearchNegatives extends Base {
         new Login_Page(driver).login(ConfigReader.getProperty("username"), ConfigReader.getProperty("otp"));
 
         app = new App_Page(driver);
+    }
+
+    /*
+     * Types into the page's own search box and presses Enter. The page
+     * objects' search methods wait for matching results, which odd input
+     * never has, so the box is used directly here.
+     */
+    private void typeInSearch(String text) {
+
+        By box = By.xpath("(" + App_Page.PAGE + "//input[@type='text' or not(@type)]"
+                + "[contains(translate(@placeholder,'SEARCH','search'),'search') or @name='search_text' or @name='search' or @name='text']"
+                + "[not(ancestor::div[contains(@class,'offcanvas')])])");
+
+        List<WebElement> boxes = driver.findElements(box).stream().filter(WebElement::isDisplayed).toList();
+
+        if (boxes.isEmpty()) {
+            // Some pages show the box only after the magnifier is clicked
+            ((JavascriptExecutor) driver).executeScript(
+                    "const b=document.querySelector('section.wrapper button.circle-md'); if (b) b.click();");
+            App_Page.sleep(800);
+            boxes = driver.findElements(box).stream().filter(WebElement::isDisplayed).toList();
+        }
+
+        Assert.assertFalse(boxes.isEmpty(), "No search box on " + driver.getCurrentUrl());
+
+        WebElement input = boxes.get(0);
+        input.click();
+        input.sendKeys(Keys.chord(Keys.COMMAND, "a"), Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
+        input.sendKeys(text, Keys.ENTER);
+
+        App_Page.sleep(2500);
+        app.waitForContent(15);
     }
 
     private boolean alertShown() {
@@ -113,53 +145,53 @@ public class Test_045_SearchNegatives extends Base {
     @Test
     public void verifyGlobalSearchOddInput() {
 
-        tryOddInputs("Global search", "search/exhibitors", text -> new Search_Page(driver).search(text));
+        tryOddInputs("Global search", "search/exhibitors", this::typeInSearch);
     }
 
     // 04 Agenda and Sessions
     @Test
     public void verifySessionSearchOddInput() {
 
-        tryOddInputs("Session search", "sessions/ai", text -> app.searchSessions(text));
+        tryOddInputs("Session search", "sessions/ai", this::typeInSearch);
     }
 
     // 05 Speakers, Exhibitors and Partners
     @Test
     public void verifySpeakerSearchOddInput() {
 
-        tryOddInputs("Speaker search", "directory/speakers", text -> new Speakers_Page(driver).searchSpeaker(text));
+        tryOddInputs("Speaker search", "directory/speakers", this::typeInSearch);
     }
 
     @Test
     public void verifyExhibitorSearchOddInput() {
 
-        tryOddInputs("Exhibitor search", "directory/exhibitors", text -> new Exhibitors_Page(driver).searchExhibitor(text));
+        tryOddInputs("Exhibitor search", "directory/exhibitors", this::typeInSearch);
     }
 
     @Test
     public void verifyPartnerSearchOddInput() {
 
-        tryOddInputs("Partner search", "sponsors", text -> app.searchPartners(text));
+        tryOddInputs("Partner search", "sponsors", this::typeInSearch);
     }
 
     // 06 Networking and AI Matches
     @Test
     public void verifyAiMatchesSearchOddInput() {
 
-        tryOddInputs("AI Matches search", "recommendations/attendees", text -> new Module_Page(driver).searchOnPage(text));
+        tryOddInputs("AI Matches search", "recommendations/attendees", this::typeInSearch);
     }
 
     // 07 Chats
     @Test
     public void verifyChatSearchOddInput() {
 
-        tryOddInputs("Chat search", "chat/users", text -> new Chats_Page(driver).search(text));
+        tryOddInputs("Chat search", "chat/users", this::typeInSearch);
     }
 
     // 11 Favourites
     @Test
     public void verifyFavouritesSearchOddInput() {
 
-        tryOddInputs("Favourites search", "favourite/agenda", text -> new Module_Page(driver).searchOnPage(text));
+        tryOddInputs("Favourites search", "favourite/agenda", this::typeInSearch);
     }
 }

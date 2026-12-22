@@ -128,7 +128,7 @@ public class Test_047_MoreNegatives extends Base {
         return (List<String>) js("const h=[...document.querySelectorAll('section.wrapper h3, section.wrapper h4')]"
                 + ".find(e => /^(Speakers|Exhibitors) \\(\\d+\\)$/.test(e.textContent.trim()));"
                 + " if (!h) return [];"
-                + " const all=[...document.querySelectorAll('section.wrapper h4')]"
+                + " const all=[...document.querySelectorAll('section.wrapper h4, section.wrapper h5')]"
                 + ".filter(e => !e.closest('.offcanvas') && (h.compareDocumentPosition(e) & 4));"
                 + " return all.map(e => e.textContent.trim()).filter(t => t);");
     }
@@ -192,6 +192,8 @@ public class Test_047_MoreNegatives extends Base {
         Assert.assertTrue(total > 0, "The exhibitor total is not shown.");
 
         List<String> first = new ArrayList<>(listNames());
+
+        Assert.assertFalse(first.isEmpty(), "No exhibitor names could be read from the list.");
 
         for (int i = 0; i < 15; i++) {
             js("window.scrollTo(0, document.body.scrollHeight);");
