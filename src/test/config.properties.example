@@ -1,3 +1,6 @@
+# Template: copy this file to config.properties (same folder) and fill in real values.
+# config.properties is git-ignored; never commit it.
+
 # ==========================================
 # APPLICATION
 # ==========================================
@@ -24,27 +27,27 @@ recordFailures=true
 # LOGIN
 # ==========================================
 
-username=avinash.s@dreamcast.co
-otp=262728
+username=<your-username>
+otp=<your-otp>
 
 # Second user, for tests between two people (meetings, chat, ...)
-username2=mukesh@dreamcast.co
-otp2=262728
+username2=<your-username2>
+otp2=<your-otp2>
 
 # ==========================================
 # EDIT PROFILE
 # ==========================================
 
-designation=Automation QA Engineer
-companyName=Dreamcast
+designation=<your-designation>
+companyName=<your-companyName>
 
-countryCode=+91
-mobile=9876543210
+countryCode=<your-countryCode>
+mobile=<your-mobile>
 
-website=https://www.dreamcast.co
+website=<your-website>
 
-bio=Automation QA Engineer with 4 years of experience in Selenium, Java, TestNG, API testing and automation framework development.
+bio=<your-bio>
 
-twitter=https://twitter.com/example
-facebook=https://www.facebook.com/example
-linkedin=https://www.linkedin.com/in/example
+twitter=<your-twitter>
+facebook=<your-facebook>
+linkedin=<your-linkedin>

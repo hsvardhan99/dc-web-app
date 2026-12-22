@@ -1,3 +1,23 @@
 /target/
 /test-output/downloads/
 /test-output/test-files/
+
+# --- Secrets and personal data: never commit ---
+# Test accounts, OTPs and profile details (template: src/test/config.properties.example)
+config.properties
+!config.properties.example
+*.env
+.env*
+!.env.example
+*.pem
+*.key
+*.p12
+*.jks
+*.keystore
+credentials*.json
+*secret*
+*cookies*.json
+*storage*state*.json
+
+# --- OS / IDE noise ---
+.DS_Store
