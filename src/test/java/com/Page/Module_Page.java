@@ -26,7 +26,6 @@ public class Module_Page {
     private final By BADGE_IMAGE =
             By.xpath("//section[contains(@class,'wrapper')]//img[contains(@class,'img-fluid')]");
 
-    // Points from rank 4 downwards (the top 3 and the "You" row are not included)
     // Empty-state message used by every list in the app
     private final By NO_DATA =
             By.xpath("//section[contains(@class,'wrapper')]//h3[normalize-space()='No Data Found!']");
@@ -34,8 +33,10 @@ public class Module_Page {
     private final By PAGE_CONTENT =
             By.xpath("//section[contains(@class,'wrapper')]");
 
+    // Points from rank 4 downwards (the top 3 and the "You" row are not included).
+    // The last row has no bottom border, so rows are matched by their two <strong>s.
     private final By LEADERBOARD_POINTS =
-            By.xpath("//div[@id='ranking']//li[contains(@class,'border-bottom')]/strong[2]");
+            By.xpath("//div[@id='ranking']/ul[not(contains(@class,'ranking-crown'))]/li[strong[2]]/strong[2]");
 
     // ============================================================
     // CONSTRUCTOR

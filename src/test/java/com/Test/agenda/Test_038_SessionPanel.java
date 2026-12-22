@@ -13,6 +13,7 @@ import org.testng.asserts.SoftAssert;
 
 import com.Base.Base;
 import com.Page.App_Page;
+import com.Page.Sessions_Page;
 import com.Page.Login_Page;
 import com.Page.Networking_Page;
 import com.Utils.ConfigReader;
@@ -45,7 +46,8 @@ public class Test_038_SessionPanel extends Base {
         return ((JavascriptExecutor) driver).executeScript(script, args);
     }
 
-    // Opens AI Recommended sessions (always filled for the test user) and the first session in it
+    // Opens the first AI Recommended session; when that list is empty
+    // (it changes from day to day), the first session on any event day
     private String openFirstSession() {
 
         app.open("sessions/ai");
@@ -53,7 +55,21 @@ public class Test_038_SessionPanel extends Base {
         List<String> titles = app.getSessionTitles();
 
         if (titles.isEmpty()) {
-            throw new SkipException("AI Recommended has no session to open.");
+
+            Sessions_Page sessions = new Sessions_Page(driver);
+            sessions.open();
+
+            for (String day : sessions.getDayLabels()) {
+                app.selectSessionDay(day);
+                titles = app.getSessionTitles();
+                if (!titles.isEmpty()) {
+                    break;
+                }
+            }
+        }
+
+        if (titles.isEmpty()) {
+            throw new SkipException("No day of the event has a session to open.");
         }
 
         app.openSessionDetails(titles.get(0));
@@ -338,6 +354,24 @@ public class Test_038_SessionPanel extends Base {
         softAssert.assertAll();
     }
 
+    // A day label such as "22 Dec" that is earlier than today (labels it cannot read count as not past)
+    private static boolean isBeforeToday(String label) {
+
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("(\\d{1,2})\\D*(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)", java.util.regex.Pattern.CASE_INSENSITIVE)
+                .matcher(label);
+
+        if (!m.find()) {
+            return false;
+        }
+
+        java.time.LocalDate today = java.time.LocalDate.now();
+        java.time.Month month = java.time.Month.from(java.time.format.DateTimeFormatter.ofPattern("MMM", java.util.Locale.ENGLISH)
+                .parse(m.group(2).substring(0, 1).toUpperCase() + m.group(2).substring(1, 3).toLowerCase()));
+
+        return java.time.LocalDate.of(today.getYear(), month, Integer.parseInt(m.group(1))).isBefore(today);
+    }
+
     /*
      * Negative: before a session has ended its feedback cannot be given, and
      * before it is live its poll cannot be answered: no rating, choice or
@@ -354,6 +388,31 @@ public class Test_038_SessionPanel extends Base {
         String upcoming = String.valueOf(js("const c=[...document.querySelectorAll('section.wrapper .timeline-event')]"
                 + ".find(c => !c.closest('.offcanvas') && c.innerText.includes('Upcoming'));"
                 + " return c ? c.querySelector('h4').textContent.trim() : '';"));
+
+        // AI Recommended changes from day to day: look on the event days from today on.
+        // Past days are left out, since the app also labels some past sessions Upcoming.
+        if (upcoming.isBlank()) {
+
+            Sessions_Page sessions = new Sessions_Page(driver);
+            sessions.open();
+
+            for (String day : sessions.getDayLabels()) {
+
+                if (isBeforeToday(day)) {
+                    continue;
+                }
+
+                app.selectSessionDay(day);
+
+                upcoming = String.valueOf(js("const c=[...document.querySelectorAll('section.wrapper .timeline-event')]"
+                        + ".find(c => !c.closest('.offcanvas') && c.innerText.includes('Upcoming'));"
+                        + " return c ? c.querySelector('h4').textContent.trim() : '';"));
+
+                if (!upcoming.isBlank()) {
+                    break;
+                }
+            }
+        }
 
         if (upcoming.isBlank()) {
             throw new SkipException("No upcoming session to check.");

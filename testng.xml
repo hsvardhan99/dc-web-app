@@ -12,7 +12,7 @@
         <listener class-name="com.Listeners.TestListener"/>
     </listeners>
 
-    <!-- Log in with OTP, wrong inputs, guest access, log out -->
+    <!-- Log in with OTP, wrong inputs, guest access, log out, same user on several devices -->
     <test name="01 Login and Access">
         <classes>
             <class name="com.Test.login.Test_001_Login"/>
@@ -20,6 +20,7 @@
             <class name="com.Test.login.Test_004_LoginRequired"/>
             <class name="com.Test.login.Test_007_GuestModules"/>
             <class name="com.Test.login.Test_010_Logout"/>
+            <class name="com.Test.login.Test_053_MultiDeviceLogin"/>
             <class name="com.Test.crossmodule.Test_048_AccessAndListNegatives">
                 <methods>
                     <include name="verifyGuestCannotOpenPersonalSubPages"/>
@@ -323,9 +324,13 @@
         </classes>
     </test>
 
-    <!-- Leaderboard tabs, criteria, my points -->
+    <!-- Tabs, criteria rules and limits, My Points and totals, ranking, and earning points for real:
+         posts, likes, comments, bookmarks, exhibitor visits, profile, meetings, chat (one and two users) -->
     <test name="14 Leaderboard">
         <classes>
+            <class name="com.Test.leaderboard.Test_050_LeaderboardRules"/>
+            <class name="com.Test.leaderboard.Test_051_LeaderboardRewards"/>
+            <class name="com.Test.leaderboard.Test_052_LeaderboardTwoUsers"/>
             <class name="com.Test.crossmodule.Test_019_ModuleTabs">
                 <methods>
                     <include name="verifyLeaderboardTabs"/>

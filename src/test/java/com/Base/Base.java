@@ -89,7 +89,21 @@ public class Base {
      */
     protected WebDriver openBrowser() {
 
+        return openBrowser(null);
+    }
+
+    /*
+     * Opens a new Chrome that behaves like a phone or tablet, for example
+     * "iPhone 14 Pro Max" or "iPad Pro" (any device in Chrome DevTools).
+     * Pass null for a normal desktop Chrome. Used by the multi-device login tests.
+     */
+    protected WebDriver openBrowser(String phoneOrTablet) {
+
         ChromeOptions options = new ChromeOptions();
+
+        if (phoneOrTablet != null) {
+            options.setExperimentalOption("mobileEmulation", Map.of("deviceName", phoneOrTablet));
+        }
 
         options.addArguments("--disable-notifications");
         options.addArguments("--disable-popup-blocking");

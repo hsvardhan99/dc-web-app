@@ -39,6 +39,16 @@ Negative checks are marked **(−)**.
 | Guest | Modules open to guests; (−) Login Required pop-up on every personal module page | ✅ `Test_004_LoginRequired`, `Test_007_GuestModules` |
 | | (−) Login Required on every personal sub-page too (My Calendar, My Bookings, Privacy, Time Zone, Scan, Contacts, Invites, Personal notifications, Favourites tabs, Travel tabs, AI Matches tabs) | ✅ `Test_048_AccessAndListNegatives.verifyGuestCannotOpenPersonalSubPages` |
 | Log out | Log out; (−) Cancel on the confirmation keeps you logged in | ✅ `Test_010_Logout` (2 tests) |
+| Same user, several devices | The same email logs in on a second device (desktop → iPhone) and opens the same account | ✅ `Test_053_MultiDeviceLogin.verifySameEmailCanLogInOnASecondDevice` |
+| | Two different users stay logged in at the same time | ✅ `Test_053.verifyDifferentUsersStayLoggedInTogether` |
+| | The newest login wins over three devices (desktop → iPhone → Android → desktop); (−) the Login reward stays 100 | ✅ `Test_053.verifyLatestLoginWinsAcrossThreeDevices` |
+| | Log out on one device, then log in on another | ✅ `Test_053.verifyLogoutOnOneDeviceThenLoginOnAnother` |
+| | The email in capitals opens the same account | ✅ `Test_053.verifyEmailInCapitalsOpensTheSameAccount` |
+| | (−) One session per user: the older device is signed out by itself and shows "Login Required" | ✅ `Test_053.verifyOlderDeviceIsSignedOutAfterNewLogin` |
+| | (−) A signed-out device's login, copied into a fresh browser, does not work | ✅ `Test_053.verifySignedOutSessionCannotBeReused` |
+| | (−) A wrong OTP on a second device keeps the first one logged in | ✅ `Test_053.verifyWrongOtpOnSecondDeviceKeepsFirstLoggedIn` |
+| | (−) Asking for an OTP on a second device and not finishing keeps the first one logged in | ✅ `Test_053.verifyUnfinishedLoginOnSecondDeviceKeepsFirstLoggedIn` |
+| | (−) An email with spaces around it is refused with a message (or trimmed to the same account) | ✅ `Test_053.verifyEmailWithSpacesOnSecondDevice` |
 
 ## 02 Home and Navigation
 
@@ -222,11 +232,37 @@ Negative checks are marked **(−)**.
 
 ## 14 Leaderboard
 
-| Sub-module | Test |
-|---|---|
-| Leaderboard, Criteria, My Points tabs; (−) a guest is asked to log in | ✅ `Test_019.verifyLeaderboardTabs`, `Test_034.verifyLeaderboardCriteriaAndMyPoints` |
-| (−) No rank has more points than the rank above it; no negative score | ✅ `Test_047.verifyLeaderboardHasNoRankOutOfOrder` |
-| (−) Both users see the same leaderboard (no user-specific ranking) | ✅ `Test_018.verifyBothUsersSeeTheSameLeaderboard` |
+The Leaderboard has three tabs: **Leaderboard** (podium, "You" row, ranking), **Criteria** (22 ways to earn points,
+each with "Only once" or "(upto N)") and **My Points** (what the user earned from each rule).
+The reward tests read My Points, do the action, and check the exact change; then they undo the action.
+
+| Sub-module | Sub-sub-module | Test |
+|---|---|---|
+| Tabs | The three tabs switch and show their own list; Leaderboard first; (−) a guest is asked to log in and sees no data | ✅ `Test_050_LeaderboardRules.verifyLeaderboardTabsSwitch`, `verifyGuestCannotOpenLeaderboard`, `Test_019.verifyLeaderboardTabs` |
+| Criteria | Every rule is listed, once each (Login, Photo, Bio, Facebook, LinkedIn, Twitter, Post, Like, Comment, Chat request ×2, Meeting ×2, Exhibitor Page / Profile / Document, Feedback, Scan, Bookmark Attendee / Exhibitor / Session / Speaker) | ✅ `Test_050.verifyCriteriaListsEveryRule` |
+| | Points and limit of each rule | ✅ `Test_050.verifyRulePointsAndLimits` |
+| | (−) The badge shows the same points as the sentence "Earn N Points" | ❌ `Test_050.verifyEachRuleShowsTheSamePointsAsItsSentence` (see [Known app issues](#known-app-issues-found-by-the-suite)) |
+| My Points | Every row is a Criteria rule, in whole rewards; (−) no rule pays more than its limit | ❌ `Test_050.verifyMyPointsNeverExceedTheRuleLimits` (Exhibitor Page) |
+| | Login reward is exactly 100, once | ✅ `Test_050.verifyLoginRewardIsGivenExactlyOnce` |
+| | My Points add up to the "You" total, and the user's ranking row shows the same total and rank | ✅ `Test_050.verifyMyPointsAddUpToMyTotalAndRank` |
+| Ranking | Podium with crown on #1; numbered 1, 2, 3 … with no gap; (−) sorted by points, no negative score | ✅ `Test_050.verifyRankingIsNumberedAndSorted`, `Test_047.verifyLeaderboardHasNoRankOutOfOrder` |
+| | Top 50; (−) scrolling does not repeat or lose rows | ✅ `Test_050.verifyRankingScrollsWithoutRepeats` |
+| | (−) Names written as HTML/script are shown as text; nothing runs | ✅ `Test_050.verifyNamesAreShownAsPlainText` |
+| | Both users see the same totals for each other | ✅ `Test_052_LeaderboardTwoUsers.verifyBothUsersSeeTheSameTotals`, `Test_018.verifyBothUsersSeeTheSameLeaderboard` |
+| Rewards: Event Wall | Post +25; (−) deleting it takes the 25 back | ✅ `Test_051_LeaderboardRewards.verifyEventWallPostEarnsPoints` |
+| | Like +10, comment +10; (−) unlike and delete take them back | ✅ `Test_051.verifyLikeAndCommentEarnPoints` |
+| | Another user's like and comment pay that user; the author is paid for the post; (−) undoing takes them back | ✅ `Test_052.verifyLikeAndCommentFromAnotherUserEarnPoints` |
+| Rewards: bookmarks | Session +5 each up to 5; (−) the 6th pays nothing; (−) removing takes the points back | ✅ `Test_051.verifySessionBookmarksEarnPointsUpToTheLimit` |
+| | Speaker, Exhibitor: +5 under the limit; (−) nothing at the limit; removing puts it back | ✅ `Test_051.verifySpeakerBookmarkEarnsPointsUpToTheLimit`, `verifyExhibitorBookmarkEarnsPointsUpToTheLimit` |
+| | Attendee +5 (up to 10); (−) the bookmarked person is not paid; removing takes it back | ✅ `Test_052.verifyAttendeeBookmarkEarnsPoints` |
+| Rewards: exhibitors | Exhibitor Page 10 once; Profile +10 per new exhibitor; (−) revisits pay nothing; never above 10 × exhibitors | ❌ `Test_051.verifyExhibitorVisitRewards` (Exhibitor Page) |
+| | Document: steps of 10; (−) opening the same document again pays nothing | ✅ `Test_051.verifyExhibitorDocumentRewardIsNotRepeated` |
+| Rewards: profile | Photo +50; (−) a second photo pays nothing more ("Only Once") | ✅ `Test_051.verifyProfilePhotoRewardIsGivenOnce` |
+| | (−) Saving Bio, Twitter, Facebook, LinkedIn again pays nothing more | ✅ `Test_051.verifyProfileDetailRewardsAreGivenOnce` |
+| Rewards: login | (−) Logging in on several devices pays the Login reward once | ✅ `Test_053.verifyLatestLoginWinsAcrossThreeDevices` |
+| Rewards: meetings | Accepting +20, request accepted +20 | ⚠️ `Test_052.verifyMeetingAcceptRewards` (needs meeting slots) |
+| Rewards: chat | (−) A chat message is not a chat request: no chat-request points | ✅ `Test_052.verifyChatMessageEarnsNoChatRequestPoints` |
+| Rewards: scan, feedback | (−) An unknown badge code pays no Scanning points; (−) no Feedback points without Feedback | ✅ `Test_051.verifyInvalidBadgeCodeEarnsNoScanPoints`, `verifyNoFeedbackPointsWithoutFeedback` |
 
 ## 15 Event Info and Help
 
@@ -260,6 +296,8 @@ These parts depend on the state of the live event or on the suite's safety rules
 - **Quiz** says "Quiz hasn't started yet" and **Poll** says "No Active Poll Yet!". The tests check those states. Answering is not tested, because answers cannot be undone and would change the leaderboard.
 - **Session Feedback** opens only after a session ends, and **Session Poll** only while it is live. The test opens both panels and checks the message.
 - **Meetings** can be requested only when the organiser has set up time slots. User 2 has none right now, so the Schedule, Accept / Cancel and Decline tests are skipped with that reason. They run in full once slots exist.
+- **Leaderboard rewards that cannot be earned safely**: Feedback (never submitted), Scanning Contacts (needs a real badge scan), and both chat-request rules (in this event "Chat" opens a conversation straight away, with no request to accept). The tests check their rules and that they are not paid without the action.
+- **Exhibitor visits are permanent.** The visit test opens only the first 5 exhibitors, so it does not push the test user up the live ranking.
 - **Never submitted, by rule**: event Feedback, Report Post / Report comment, the exhibitor Ask A Question and Feedback forms, and session questions. They are opened and checked, but never sent.
 
 ## Known app issues found by the suite
@@ -267,6 +305,8 @@ These parts depend on the state of the live event or on the suite's safety rules
 - **The side menu never marks "Sessions" as active.** This happens on `/sessions` and on its sub-pages (`/sessions/ai`, `/sessions/my-bookings`, `/sessions/mine`); every other menu item is marked active on its own pages. `Test_036_NavigationShell.verifyEverySideMenuItemOpensItsPage` fails on this until it is fixed.
 - **Edit Profile saves a website that is not a web address.** "not a web address" is saved as the website with no error, although the LinkedIn field refuses the same kind of value ("The linkedin must be a valid URL."). `Test_043_EditProfileNegative.verifyInvalidLinksAreRefused` fails on this. The test puts the original website back afterwards.
 - **"Open to networking" off does not hide the user (to be confirmed).** With the switch off, the other test user still finds the user in Networking. If the switch is meant to do something else, `Test_049_OpenToNetworkingTwoUsers` should be changed. The test puts the switch back afterwards.
+- **"Exhibitor Page" pays more than "only once".** Criteria says "Earn 10 Points by visiting Exhibitor Page only once", but test user 1's My Points shows 20 for it. `Test_050.verifyMyPointsNeverExceedTheRuleLimits` and `Test_051.verifyExhibitorVisitRewards` fail on this.
+- **Chat-request rule: the sentence and the badge disagree.** "Earn 10 Points by accepting Chat Requests per request (upto 5)" shows **20** in its points badge, so users cannot tell whether it pays 10 or 20. `Test_050.verifyEachRuleShowsTheSamePointsAsItsSentence` fails on this.
 - **A SQL-like speaker search shows a count with no list.** Searching `' OR '1'='1' --` on Speakers shows "Speakers (27)" above "No Data Found!". Nothing breaks, but the count and the list disagree. The suite logs it and does not fail on it.
 
 ## Not tested on purpose

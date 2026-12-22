@@ -77,6 +77,16 @@ public class Exhibitors_Page {
         return wait.isVisible(NO_DATA);
     }
 
+    // The number in the "Exhibitors (44)" heading (-1 when not shown)
+    public int getTotalCount() {
+
+        String heading = wait.waitForVisible(By.xpath("//main//h3[starts-with(normalize-space(),'Exhibitors (')]")).getText();
+
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\((\\d+)\\)").matcher(heading);
+
+        return m.find() ? Integer.parseInt(m.group(1)) : -1;
+    }
+
     // Number of names in the list right now (0 when nothing is found)
     public int getVisibleCount() {
 

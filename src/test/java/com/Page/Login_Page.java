@@ -32,10 +32,11 @@ public class Login_Page {
      * later tests in the same run reuse it instead of asking for a
      * new OTP. The app keeps its login in localStorage (and cookies).
      */
-    // One saved login per email, so two users can each reuse their own
-    private record SavedLogin(Map<String, String> storage, Set<Cookie> cookies) {}
+    // A browser's login: its localStorage and cookies.
+    // One is saved per email, so two users can each reuse their own.
+    public record Session(Map<String, String> storage, Set<Cookie> cookies) {}
 
-    private static final Map<String, SavedLogin> savedLogins = new HashMap<>();
+    private static final Map<String, Session> savedLogins = new HashMap<>();
 
     // How long to keep asking for an OTP while the server says "wait"
     private static final int OTP_REQUEST_TIMEOUT_SECONDS = 90;
@@ -341,8 +342,24 @@ public class Login_Page {
     // SESSION HELPERS
     // ============================================================
 
-    @SuppressWarnings("unchecked")
     private void saveSession(String email) {
+
+        savedLogins.put(email, copySession());
+    }
+
+    /*
+     * Keeps this browser's login as the one later tests reuse for this email.
+     * Call it after a test that logged the user in again elsewhere, which
+     * ends every older session of that user (one session per user).
+     */
+    public void rememberSession(String email) {
+
+        saveSession(email);
+    }
+
+    // This browser's login as it is now (localStorage and cookies)
+    @SuppressWarnings("unchecked")
+    public Session copySession() {
 
         Map<String, String> storage = new HashMap<>((Map<String, String>)
                 ((JavascriptExecutor) driver).executeScript(
@@ -351,12 +368,15 @@ public class Login_Page {
                         + "return s;"
                 ));
 
-        savedLogins.put(email, new SavedLogin(storage, driver.manage().getCookies()));
+        return new Session(storage, driver.manage().getCookies());
     }
 
-    private boolean restoreSession(String email) {
-
-        SavedLogin saved = savedLogins.get(email);
+    /*
+     * Puts a copied login into this browser (which must already show the
+     * app, so the cookies land on the right site). Does not check that the
+     * login still works: call isLoggedIn() for that.
+     */
+    public void pasteSession(Session saved) {
 
         /*
          * The login itself is kept in httpOnly cookies named "__Host-...".
@@ -388,6 +408,11 @@ public class Login_Page {
                     item.getValue()
             );
         }
+    }
+
+    private boolean restoreSession(String email) {
+
+        pasteSession(savedLogins.get(email));
 
         if (isLoggedIn()) {
             return true;

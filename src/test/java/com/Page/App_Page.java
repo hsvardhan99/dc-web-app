@@ -483,6 +483,9 @@ public class App_Page {
         wait.jsClick(By.xpath(sessionCard(title) + "//h4/parent::div"));
 
         waitForPanelText("Session Details", 10);
+
+        // The heading shows first; the title and time load a moment later
+        waitForPanelText(title, 10);
     }
 
     // The session search box opens with the magnifier button

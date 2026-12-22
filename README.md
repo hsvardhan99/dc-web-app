@@ -2,7 +2,7 @@
 
 Automated end-to-end tests for the Dreamcast event app (`https://eventapp.dreamcast.in/eapp`).
 The tests are written in Java 25 with Selenium 4.35 and TestNG 7.11, and use the Page Object Model.
-There are 180 tests in 16 modules, run in the order a user moves through the app.
+There are 217 tests in 16 modules, run in the order a user moves through the app.
 [COVERAGE.md](COVERAGE.md) maps every module, sub-module and sub-sub-module of the app to the tests that check it, positive and negative.
 
 ## Test flow
@@ -11,7 +11,7 @@ There are 180 tests in 16 modules, run in the order a user moves through the app
 
 | # | Module | Tests | Covers |
 |---|--------|------:|--------|
-| 01 | Login and Access | 9 | OTP login, wrong email and OTP, guest access, log out |
+| 01 | Login and Access | 19 | OTP login, wrong email and OTP, guest access, log out, same user on several devices and browsers |
 | 02 | Home and Navigation | 23 | Side menu, header icons, banner slides, shortcuts and tiles, Home sections and links, every module opens, global search, scrolling, empty states |
 | 03 | My Profile and Settings | 15 | Edit profile, photo upload, profile sections and links, settings, privacy, timezone, profile shortcuts |
 | 04 | Agenda and Sessions | 18 | Agenda, session days and tabs, details panel (Ask A Question, Feedback, Polls, calendar), Watch, bookmark, search, calendar |
@@ -24,7 +24,7 @@ There are 180 tests in 16 modules, run in the order a user moves through the app
 | 11 | Favourites | 5 | Add and remove, favourite tabs, upcoming label |
 | 12 | My Badge and Contacts | 4 | QR code, scan tabs, add manually, contact filters |
 | 13 | Travel Desk | 4 | Travel tabs, travel documents, travel form and ticket upload |
-| 14 | Leaderboard | 3 | Tabs, criteria, my points |
+| 14 | Leaderboard | 30 | Tabs, every criteria rule and limit, My Points and totals, ranking, and earning points for real: posts, likes, comments, bookmarks, exhibitor visits, profile, meetings, chat |
 | 15 | Event Info and Help | 14 | Helpdesk, FAQs, Infodesk, nearby attractions, floor plan, photobooth, feedback |
 | 16 | Downloads | 6 | Resource Center, agenda PDF, tickets, contacts CSV, contact card, add to calendar |
 
@@ -39,10 +39,11 @@ src/test/java/com/
 └── Test/          Tests, one folder per module
     ├── login/          ├── chats/          ├── eventinfo/
     ├── home/           ├── meetings/       ├── downloads/
-    ├── profile/        ├── eventwall/      └── crossmodule/  tests that check
-    ├── agenda/         ├── notifications/                    several modules;
-    ├── directories/    ├── favourites/                       testng.xml places
-    └── networking/                                           each method under
+    ├── profile/        ├── eventwall/      ├── leaderboard/
+    ├── agenda/         ├── notifications/  └── crossmodule/  tests that check
+    ├── directories/    ├── favourites/                       several modules;
+    └── networking/                                           testng.xml places
+                                                              each method under
                                                               its module
 src/test/config.properties             URL, test users, headless switch
 testng.xml                             the module-by-module flow
@@ -70,9 +71,10 @@ Reports are written to `test-output/`. `ExtentReport_<date>.html` shows each mod
 
 The tests run against the live event with two test attendees: user 1 and user 2, set in `config.properties`.
 
-- A fresh login signs the user out of other browsers. Don't run two suites at the same time.
+- The app allows one session per user: a fresh login signs the user out of every other browser (`Test_053_MultiDeviceLogin` checks this). Don't run two suites at the same time; they sign each other out and change each other's leaderboard points.
 - The OTP can be requested about once every 30 seconds per email.
 - Event Wall posts start with `[Automation test]`, and the test deletes them afterwards.
 - Chats, meetings, blocking and favourites happen only between the two test users. The tests undo their changes.
 - Uploads are removed afterwards.
 - Feedback, Report and Ask A Question forms are opened but never submitted.
+- Leaderboard tests undo what they earn (unlike, delete, remove bookmark or photo). Exhibitor visits cannot be undone, so only the first 5 exhibitors are visited.
