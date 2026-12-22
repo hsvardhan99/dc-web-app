@@ -17,6 +17,7 @@ import org.openqa.selenium.support.events.EventFiringDecorator;
 import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
 import org.testng.annotations.BeforeMethod;
+import org.testng.annotations.Listeners;
 
 import com.Listeners.TestListener;
 import com.Utils.ConfigReader;
@@ -27,6 +28,9 @@ import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
 import com.aventstack.extentreports.MediaEntityBuilder;
 
+// Attach the report listener here too, so the report fills in when tests
+// are started from the editor without testng.xml (TestNG keeps one per class).
+@Listeners(TestListener.class)
 public class Base {
 
     protected WebDriver driver;

@@ -4,6 +4,7 @@ import com.Utils.ExtentReportManager;
 import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
 
+import org.testng.ITestContext;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
 
@@ -55,4 +56,11 @@ public class TestListener implements ITestListener {
             test.get().skip(result.getThrowable());
         }
     }
- }
+
+    // Write the report once more at the end, so the last test's result is in it
+    @Override
+    public void onFinish(ITestContext context) {
+
+        extent.flush();
+    }
+}
