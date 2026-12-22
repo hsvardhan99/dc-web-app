@@ -354,6 +354,8 @@ public class Test_036_NavigationShell extends Base {
 
         softAssert.assertTrue(pageNotFound(), "A guest at an unknown address sees no 'Page not found'.");
 
+        // Log in from Home (the "Page not found" page has no login button)
+        app.open("home");
         login();
 
         driver.get(bad);

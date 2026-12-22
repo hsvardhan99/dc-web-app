@@ -273,13 +273,21 @@ public class Test_038_SessionPanel extends Base {
 
         SoftAssert softAssert = new SoftAssert();
 
-        softAssert.assertTrue(topPanel().contains("Submit Question") || !toast.isBlank(),
-                "An empty question closed the form without any message.");
+        softAssert.assertTrue(topPanel().contains("Question is required") || !toast.isBlank(),
+                "An empty question gives no message. Panel: " + topPanel());
+        softAssert.assertTrue(topPanel().contains("Submit Question"), "An empty question closed the form.");
         softAssert.assertFalse(toast.toLowerCase().matches(".*(success|submitted|added).*"),
                 "An empty question was accepted: " + toast);
 
         // Back on the list: nothing new
-        app.closePanel();
+        // The form closes with its × button, not a back arrow
+        for (int i = 0; i < 3 && topPanel().contains("Submit Question"); i++) {
+            js("const p=[...document.querySelectorAll('.offcanvas.show')].pop();"
+                    + " const b=p.querySelector('.btn-close') || p.querySelector('.offcanvas-header a'); if (b) b.click();");
+            App_Page.sleep(1500);
+        }
+
+        System.out.println("List after: " + topPanel());
 
         String listAfter = topPanel();
 
@@ -316,7 +324,7 @@ public class Test_038_SessionPanel extends Base {
 
         int typed = driver.findElement(box).getAttribute("value").length();
 
-        System.out.println("Limit " + limit + ", box holds " + typed + ": " + topPanel().replaceAll(".*(\\d+ / \\d+ characters).*", "$1"));
+        System.out.println("Limit " + limit + ", box holds " + typed + ": " + topPanel().replaceAll(".*?(\\d+ / \\d+ characters).*", "$1"));
 
         SoftAssert softAssert = new SoftAssert();
 

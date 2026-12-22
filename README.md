@@ -2,7 +2,7 @@
 
 Automated end-to-end tests for the Dreamcast event app (`https://eventapp.dreamcast.in/eapp`).
 The tests are written in Java 25 with Selenium 4.35 and TestNG 7.11, and use the Page Object Model.
-There are 143 tests in 16 modules, run in the order a user moves through the app.
+There are 154 tests in 16 modules, run in the order a user moves through the app.
 [COVERAGE.md](COVERAGE.md) maps every module, sub-module and sub-sub-module of the app to the tests that check it.
 
 ## Test flow
@@ -12,14 +12,14 @@ There are 143 tests in 16 modules, run in the order a user moves through the app
 | # | Module | Tests | Covers |
 |---|--------|------:|--------|
 | 01 | Login and Access | 8 | OTP login, wrong email and OTP, guest access, log out |
-| 02 | Home and Navigation | 16 | Side menu, header icons, banner slides, shortcuts and tiles, Home sections and links, every module opens, global search, scrolling, empty states |
-| 03 | My Profile and Settings | 10 | Edit profile, photo upload, profile sections and links, settings, privacy, timezone, profile shortcuts |
-| 04 | Agenda and Sessions | 13 | Agenda, session days and tabs, details panel (Ask A Question, Feedback, Polls, calendar), Watch, bookmark, search, calendar |
+| 02 | Home and Navigation | 20 | Side menu, header icons, banner slides, shortcuts and tiles, Home sections and links, every module opens, global search, scrolling, empty states |
+| 03 | My Profile and Settings | 11 | Edit profile, photo upload, profile sections and links, settings, privacy, timezone, profile shortcuts |
+| 04 | Agenda and Sessions | 16 | Agenda, session days and tabs, details panel (Ask A Question, Feedback, Polls, calendar), Watch, bookmark, search, calendar |
 | 05 | Speakers, Exhibitors and Partners | 15 | Featured rows, search, filters, profiles, load more, exhibitor pages, videos, briefcase, partners |
-| 06 | Networking and AI Matches | 22 | Find attendees, sort, randomize, reset, notes and category filters, shortcuts, profile panel, AI matches, block, privacy, favourites |
+| 06 | Networking and AI Matches | 24 | Find attendees, sort, randomize, reset, notes and category filters, shortcuts, profile panel, AI matches, block, privacy, favourites |
 | 07 | Chats | 6 | Message and reply, Active Chats, Request Received, Requested |
 | 08 | Meetings | 7 | Schedule, accept, decline, cancel, every meeting list and filter |
-| 09 | Event Wall | 10 | Posts, photos, reactions, comments, read more, share, report |
+| 09 | Event Wall | 11 | Posts, photos, reactions, comments, read more, share, report |
 | 10 | Notifications | 5 | Tabs and filter, mark all as read, chat badge, reaction alerts |
 | 11 | Favourites | 3 | Add and remove, favourite tabs, upcoming label |
 | 12 | My Badge and Contacts | 4 | QR code, scan tabs, add manually, contact filters |
