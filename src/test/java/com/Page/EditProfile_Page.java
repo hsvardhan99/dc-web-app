@@ -458,4 +458,121 @@ public class EditProfile_Page {
 
         saveChanges();
     }
+
+    // ============================================================
+    // PROFILE PHOTO
+    // ============================================================
+    //
+    // The round photo at the top of Edit Profile has a menu with
+    // "Upload" and "Remove". After choosing a file the app asks to crop
+    // it ("Crop & Save"); the photo is saved straight away.
+
+    private final By PHOTO_CIRCLE = By.xpath(EDIT_PANEL + "//div[contains(@class,'circle-6x')]");
+
+    private final By PHOTO_FILE = By.xpath(EDIT_PANEL + "//div[contains(@class,'dropdown-menu')]/input[@type='file']");
+
+    private static final String EDIT_PANEL =
+            "//div[contains(concat(' ', normalize-space(@class), ' '), ' offcanvas ')"
+            + " and contains(concat(' ', normalize-space(@class), ' '), ' show ')][.//input[@id='position']]";
+
+    // Address of the photo shown in Edit Profile, or "" when only initials are shown
+    public String getPhotoInEditProfile() {
+
+        wait.waitForVisible(PHOTO_CIRCLE);
+
+        return photoIn(EDIT_PANEL);
+    }
+
+    /*
+     * Reads the photo inside the round avatar, waiting up to 10 s for the
+     * avatar to settle (it is drawn again when the profile data arrives).
+     */
+    private String photoIn(String scope) {
+
+        String script = "const c = document.evaluate(arguments[0], document, null, 9, null).singleNodeValue;"
+                + "if (!c) return null; const i = c.querySelector('img'); return i ? i.src : '';";
+
+        String last = null;
+
+        for (int i = 0; i < 10; i++) {
+
+            Object now = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(script,
+                    scope + "//div[contains(@class,'circle-6x')]");
+
+            if (now != null && now.equals(last)) {
+                return (String) now;
+            }
+
+            last = now == null ? null : String.valueOf(now);
+
+            try {
+                Thread.sleep(1000);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
+        return last == null ? "" : last;
+    }
+
+    // Uploads the photo, crops it and returns the message shown
+    public String uploadPhoto(java.nio.file.Path photo) {
+
+        driver.findElement(PHOTO_FILE).sendKeys(photo.toAbsolutePath().toString());
+
+        By crop = By.xpath("//button[normalize-space()='Crop & Save']");
+
+        wait.waitForVisible(crop);
+
+        try {
+            Thread.sleep(2500); // the crop tool needs a moment to load the picture
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+
+        wait.jsClick(crop);
+
+        return getToast();
+    }
+
+    // Removes the photo and returns the message shown
+    public String removePhoto() {
+
+        wait.jsClick(By.xpath(EDIT_PANEL + "//div[contains(@class,'dropdown-menu')]/a[contains(normalize-space(),'Remove')]"));
+
+        return getToast();
+    }
+
+    // The pop-up message, read straight from the page (it only shows for a few seconds)
+    private String getToast() {
+
+        for (int i = 0; i < 30; i++) {
+
+            Object text = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
+                    "return [...document.querySelectorAll('[class*=toast]')].map(e => e.textContent.trim())"
+                    + ".find(t => t.length > 0) || '';");
+
+            if (text != null && !String.valueOf(text).isEmpty()) {
+                return String.valueOf(text).replaceAll("\\s+", " ").trim();
+            }
+
+            try {
+                Thread.sleep(500);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+
+        return "";
+    }
+
+    // Address of the photo on the My Profile page, or "" when it shows initials
+    public String getPhotoOnMyProfile() {
+
+        driver.get(ConfigReader.getProperty("url").replace("/home", "/profile/mine"));
+
+        wait.waitForVisible(By.xpath("//section[contains(@class,'wrapper')]//div[contains(@class,'circle-6x')]"));
+
+        return photoIn("//section[contains(@class,'wrapper')]");
+    }
 }

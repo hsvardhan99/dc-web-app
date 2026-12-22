@@ -217,6 +217,99 @@ public class WaitUtils {
         );
     }
 
+    /*
+     * Scrolls the whole page down in steps, so that parts that load
+     * while scrolling (lazy images, more items) get a chance to load.
+     * Returns how far down the page is now, in pixels.
+     */
+    public long scrollToBottom() {
+
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+
+        for (int step = 0; step < 60; step++) {
+
+            Boolean atBottom = (Boolean) js.executeScript(
+                    "window.scrollBy(0, window.innerHeight * 0.9);"
+                    + "return Math.ceil(window.scrollY + window.innerHeight)"
+                    + " >= document.documentElement.scrollHeight - 2;");
+
+            pause(250);
+
+            if (Boolean.TRUE.equals(atBottom)) {
+                break;
+            }
+        }
+
+        return getPageScrollY();
+    }
+
+    public void scrollToTop() {
+
+        ((JavascriptExecutor) driver).executeScript("window.scrollTo(0, 0);");
+    }
+
+    public long getPageScrollY() {
+
+        return ((Number) ((JavascriptExecutor) driver)
+                .executeScript("return Math.round(window.scrollY);")).longValue();
+    }
+
+    // True when the page is taller than the window (so it needs scrolling)
+    public boolean isPageScrollable() {
+
+        return (Boolean) ((JavascriptExecutor) driver).executeScript(
+                "return document.documentElement.scrollHeight > window.innerHeight + 10;");
+    }
+
+    /*
+     * Some lists scroll inside their own box instead of the page
+     * (Networking, Leaderboard, Time Zone, ...). This scrolls that box
+     * down in steps and returns how far down it is now, in pixels.
+     */
+    public long scrollInside(By container, int steps) {
+
+        JavascriptExecutor js = (JavascriptExecutor) driver;
+
+        long top = 0;
+        int retries = 0;
+
+        for (int step = 0; step < steps; step++) {
+
+            // Find the box again each time: lists are often redrawn while loading
+            WebElement box = waitForPresence(container);
+
+            try {
+                top = ((Number) js.executeScript(
+                        "arguments[0].scrollTop += arguments[0].clientHeight * 0.9;"
+                        + "return Math.round(arguments[0].scrollTop);", box)).longValue();
+            } catch (StaleElementReferenceException e) {
+                if (++retries <= 5) {
+                    step--; // redrawn just now, try this step again
+                }
+                continue;
+            }
+
+            pause(300);
+        }
+
+        return top;
+    }
+
+    public void scrollInsideToTop(By container) {
+
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollTop = 0;", waitForPresence(container));
+    }
+
+    private static void pause(long millis) {
+
+        try {
+            Thread.sleep(millis);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     // ============================================================
     // SAFE CLICK
     // ============================================================
@@ -243,6 +336,19 @@ public class WaitUtils {
                     element
             );
         }
+    }
+
+    /*
+     * Clicks with JavaScript. For items that are present but hidden
+     * by a slider (for example the day buttons on Sessions).
+     */
+    public void jsClick(By locator) {
+
+        WebElement element = waitForPresence(locator);
+
+        ((JavascriptExecutor) driver).executeScript(
+                "arguments[0].scrollIntoView({block:'center', inline:'center'});"
+                + "arguments[0].click();", element);
     }
 
     public void safeClick(WebElement element) {

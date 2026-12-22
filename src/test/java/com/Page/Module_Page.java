@@ -93,6 +93,61 @@ public class Module_Page {
         driver.findElement(searchBox).sendKeys(org.openqa.selenium.Keys.ENTER);
     }
 
+    // Clicks a tab (sub-module) at the top of the page
+    public void clickTab(String tab) {
+
+        wait.jsClick(By.xpath("//section[contains(@class,'wrapper')]//a[normalize-space()=" + text(tab) + "]"));
+    }
+
+    public boolean isTabActive(String tab) {
+
+        return wait.isVisible(By.xpath("//section[contains(@class,'wrapper')]//a[normalize-space()="
+                + text(tab) + "][contains(concat(' ', normalize-space(@class), ' '), ' active ')]"), 10);
+    }
+
+    // Waits until the address contains this text
+    public boolean isUrlContaining(String part) {
+
+        try {
+            wait.until(d -> d.getCurrentUrl().contains(part));
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    // Empty-state messages the app shows when a list has nothing in it
+    public static final String[] EMPTY_MESSAGES = {
+            "No Data Found!", "No Details Found!", "Sorry, no data available",
+            "No Active Poll Yet!", "hasn't started yet", "No Slots Available"
+    };
+
+    // True when any of the texts is shown, waiting up to the given seconds
+    public boolean isAnyTextShown(int seconds, String... texts) {
+
+        StringBuilder xpath = new StringBuilder("//section[contains(@class,'wrapper')]//*[");
+
+        for (int i = 0; i < texts.length; i++) {
+            xpath.append(i == 0 ? "" : " or ").append("contains(normalize-space(),").append(text(texts[i])).append(")");
+        }
+
+        return wait.isVisible(By.xpath(xpath.append("]").toString()), seconds);
+    }
+
+    // Which empty-state message is shown, or "" when the page has content
+    public String getEmptyMessage() {
+
+        String page = getPageText();
+
+        for (String message : EMPTY_MESSAGES) {
+            if (page.contains(message)) {
+                return message;
+            }
+        }
+
+        return "";
+    }
+
     public boolean isNoDataShown() {
 
         return wait.isVisible(NO_DATA);

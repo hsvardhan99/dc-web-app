@@ -1,0 +1,1239 @@
+<html>
+<head>
+<title>TestNG:  Automation Tests</title>
+<link href="../testng.css" rel="stylesheet" type="text/css" />
+<link href="../my-testng.css" rel="stylesheet" type="text/css" />
+
+<style type="text/css">
+.log { display: none;} 
+.stack-trace { display: none;} 
+</style>
+<script type="text/javascript">
+<!--
+function flip(e) {
+  current = e.style.display;
+  if (current == 'block') {
+    e.style.display = 'none';
+    return 0;
+  }
+  else {
+    e.style.display = 'block';
+    return 1;
+  }
+}
+
+function toggleBox(szDivId, elem, msg1, msg2)
+{
+  var res = -1;  if (document.getElementById) {
+    res = flip(document.getElementById(szDivId));
+  }
+  else if (document.all) {
+    // this is the way old msie versions work
+    res = flip(document.all[szDivId]);
+  }
+  if(elem) {
+    if(res == 0) elem.innerHTML = msg1; else elem.innerHTML = msg2;
+  }
+
+}
+
+function toggleAllBoxes() {
+  if (document.getElementsByTagName) {
+    d = document.getElementsByTagName('div');
+    for (i = 0; i < d.length; i++) {
+      if (d[i].className == 'log') {
+        flip(d[i]);
+      }
+    }
+  }
+}
+
+// -->
+</script>
+
+</head>
+<body>
+<h2 align='center'>Automation Tests</h2><table border='1' align="center">
+<tr>
+<td>Tests passed/Failed/Skipped:</td><td>83/15/2</td>
+</tr><tr>
+<td>Started on:</td><td>Mon Dec 21 17:39:10 IST 2026</td>
+</tr>
+<tr><td>Total time:</td><td>2553 seconds (2553683 ms)</td>
+</tr><tr>
+<td>Included groups:</td><td></td>
+</tr><tr>
+<td>Excluded groups:</td><td></td>
+</tr>
+</table><p/>
+<small><i>(Hover the method name to see the test class name)</i></small><p/>
+<table width='100%' border='1' class='invocation-failed'>
+<tr><td colspan='4' align='center'><b>FAILED TESTS</b></td></tr>
+<tr><td><b>Test method</b></td>
+<td><b>Attribute(s)</b></td>
+<td width="30%"><b>Exception</b></td>
+<td width="10%"><b>Time (seconds)</b></td>
+<td><b>Instance</b></td>
+</tr>
+<tr>
+<td title='com.Test.Test_029_Downloads.verifyAddSessionToCalendar()'><b>verifyAddSessionToCalendar</b><br>Test class: com.Test.Test_029_Downloads</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	Google did not open Google Calendar: https://workspace.google.com/intl/en-US/products/calendar/ expected [true] but found [false]
+	at com.Test.Test_029_Downloads.verifyAddSessionToCalendar(Test_029_Downloads.java:337)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace2071753108", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace2071753108'><pre>java.lang.AssertionError: The following asserts failed:
+	Google did not open Google Calendar: https://workspace.google.com/intl/en-US/products/calendar/ expected [true] but found [false]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_029_Downloads.verifyAddSessionToCalendar(Test_029_Downloads.java:337)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>10</td>
+<td>com.Test.Test_029_Downloads@4b741d6d</td></tr>
+<tr>
+<td title='com.Test.Test_015_Agenda.verifyAgendaDownloadButtonIsShown()'><b>verifyAgendaDownloadButtonIsShown</b><br>Test class: com.Test.Test_015_Agenda</td>
+<td><div><pre>java.lang.AssertionError: The download button is in the page but has no visible icon (0 x 0 pixels), so users cannot see or click it. expected [true] but found [false]
+	at com.Test.Test_015_Agenda.verifyAgendaDownloadButtonIsShown(Test_015_Agenda.java:77)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 27 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1514730113", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1514730113'><pre>java.lang.AssertionError: The download button is in the page but has no visible icon (0 x 0 pixels), so users cannot see or click it. expected [true] but found [false]
+	at org.testng.Assert.fail(Assert.java:111)
+	at org.testng.Assert.failNotEquals(Assert.java:1590)
+	at org.testng.Assert.assertTrue(Assert.java:57)
+	at com.Test.Test_015_Agenda.verifyAgendaDownloadButtonIsShown(Test_015_Agenda.java:77)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>6</td>
+<td>com.Test.Test_015_Agenda@60099951</td></tr>
+<tr>
+<td title='com.Test.Test_027_ChatLists.verifyActiveChatsListsAndFindsTheConversation()'><b>verifyActiveChatsListsAndFindsTheConversation</b><br>Test class: com.Test.Test_027_ChatLists</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	Avinash Sain&apos;s Active Chats does not list Mukesh Suthar. Page: Chats Total 0 Found Active Chats No Data Found! Sorry, no data available at the moment. To start a chat, click &quot;Let&apos;s Connect&quot; on a representative&apos;s or attendee&apos;s profile. expected [true] but found [false],
+	Mukesh Suthar&apos;s Active Chats does not list Avinash Sain. Page: Chats Total 0 Found Active Chats No Data Found! Sorry, no data available at the moment. To start a chat, click &quot;Let&apos;s Connect&quot; on a representative&apos;s or attendee&apos;s profile. expected [true] but found [false],
+	Searching Active Chats for Mukesh Suthar finds nothing. Page: Chats Total 0 Found Active Chats No Data Found! No chats match your search. expected [true] but found [false]
+	at com.Test.Test_027_ChatLists.verifyActiveChatsListsAndFindsTheConversation(Test_027_ChatLists.java:133)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace647389404", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace647389404'><pre>java.lang.AssertionError: The following asserts failed:
+	Avinash Sain&apos;s Active Chats does not list Mukesh Suthar. Page: Chats Total 0 Found Active Chats No Data Found! Sorry, no data available at the moment. To start a chat, click &quot;Let&apos;s Connect&quot; on a representative&apos;s or attendee&apos;s profile. expected [true] but found [false],
+	Mukesh Suthar&apos;s Active Chats does not list Avinash Sain. Page: Chats Total 0 Found Active Chats No Data Found! Sorry, no data available at the moment. To start a chat, click &quot;Let&apos;s Connect&quot; on a representative&apos;s or attendee&apos;s profile. expected [true] but found [false],
+	Searching Active Chats for Mukesh Suthar finds nothing. Page: Chats Total 0 Found Active Chats No Data Found! No chats match your search. expected [true] but found [false]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_027_ChatLists.verifyActiveChatsListsAndFindsTheConversation(Test_027_ChatLists.java:133)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>17</td>
+<td>com.Test.Test_027_ChatLists@7d0b7e3c</td></tr>
+<tr>
+<td title='com.Test.Test_013_ProfileSettings.verifyMuteNotificationIsSaved()'><b>verifyMuteNotificationIsSaved</b><br>Test class: com.Test.Test_013_ProfileSettings</td>
+<td><div><pre>java.lang.AssertionError: Mute Notification was not saved. expected [true] but found [false]
+	at com.Test.Test_013_ProfileSettings.verifyMuteNotificationIsSaved(Test_013_ProfileSettings.java:44)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 30 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace278199192", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace278199192'><pre>java.lang.AssertionError: Mute Notification was not saved. expected [true] but found [false]
+	at org.testng.Assert.fail(Assert.java:111)
+	at org.testng.Assert.failNotEquals(Assert.java:1590)
+	at org.testng.Assert.assertEqualsImpl(Assert.java:150)
+	at org.testng.Assert.assertEquals(Assert.java:132)
+	at org.testng.Assert.assertEquals(Assert.java:1079)
+	at org.testng.Assert.assertEquals(Assert.java:1043)
+	at com.Test.Test_013_ProfileSettings.verifyMuteNotificationIsSaved(Test_013_ProfileSettings.java:44)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>11</td>
+<td>com.Test.Test_013_ProfileSettings@5a45133e</td></tr>
+<tr>
+<td title='com.Test.Test_022_Helpdesk.verifyFaqOpensAndCloses()'><b>verifyFaqOpensAndCloses</b><br>Test class: com.Test.Test_022_Helpdesk</td>
+<td><div><pre>java.lang.AssertionError: The answer did not close on a second click. expected [false] but found [true]
+	at com.Test.Test_022_Helpdesk.verifyFaqOpensAndCloses(Test_022_Helpdesk.java:67)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 27 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace124337785", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace124337785'><pre>java.lang.AssertionError: The answer did not close on a second click. expected [false] but found [true]
+	at org.testng.Assert.fail(Assert.java:111)
+	at org.testng.Assert.failNotEquals(Assert.java:1590)
+	at org.testng.Assert.assertFalse(Assert.java:79)
+	at com.Test.Test_022_Helpdesk.verifyFaqOpensAndCloses(Test_022_Helpdesk.java:67)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>9</td>
+<td>com.Test.Test_022_Helpdesk@449a4f23</td></tr>
+<tr>
+<td title='com.Test.Test_030_BriefcaseAndExhibitor.verifyExhibitorVideos()'><b>verifyExhibitorVideos</b><br>Test class: com.Test.Test_030_BriefcaseAndExhibitor</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	Video descriptions show raw HTML tags: Videos Session Objective:&lt;br /&gt; To help attendees understand how AI can be practically adopted to improve business processes, customer experience, productivity, and decision-making.&lt;br /&gt; &lt;br /&gt; Target Audience:&lt;br /&gt; Business Leaders, CXOs, Technology Professionals, IT Managers, Product Managers, Entrepreneurs, Developers, and Digital Transformation Professionals. AI &amp; Automation Zone TechNova Solutions Pvt. Ltd. is a technology solutions provider focused on helping organizations accelerate digital transformation. The company delivers cloud solutions, AI-powered applications, business automation, cybersecurity services, data analytics, and enterprise software solutions. With a customer-focused approach and experienced technology professionals, TechNova helps businesses improve operational efficiency and create scalable digital experiences. expected [false] but found [true]
+	at com.Test.Test_030_BriefcaseAndExhibitor.verifyExhibitorVideos(Test_030_BriefcaseAndExhibitor.java:78)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace360440233", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace360440233'><pre>java.lang.AssertionError: The following asserts failed:
+	Video descriptions show raw HTML tags: Videos Session Objective:&lt;br /&gt; To help attendees understand how AI can be practically adopted to improve business processes, customer experience, productivity, and decision-making.&lt;br /&gt; &lt;br /&gt; Target Audience:&lt;br /&gt; Business Leaders, CXOs, Technology Professionals, IT Managers, Product Managers, Entrepreneurs, Developers, and Digital Transformation Professionals. AI &amp; Automation Zone TechNova Solutions Pvt. Ltd. is a technology solutions provider focused on helping organizations accelerate digital transformation. The company delivers cloud solutions, AI-powered applications, business automation, cybersecurity services, data analytics, and enterprise software solutions. With a customer-focused approach and experienced technology professionals, TechNova helps businesses improve operational efficiency and create scalable digital experiences. expected [false] but found [true]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_030_BriefcaseAndExhibitor.verifyExhibitorVideos(Test_030_BriefcaseAndExhibitor.java:78)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>7</td>
+<td>com.Test.Test_030_BriefcaseAndExhibitor@2eae8e6e</td></tr>
+<tr>
+<td title='com.Test.Test_029_Downloads.verifyContactCardHasTheName()'><b>verifyContactCardHasTheName</b><br>Test class: com.Test.Test_029_Downloads</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	The card does not carry the name &apos;Mukesh Suthar&apos;:
+BEGIN:VCARD
+VERSION:3.0
+FN:undefined undefined
+N:undefined;undefined;;;
+TEL;TYPE=WORK,VOICE:911111111111
+EMAIL:mukesh@dreamcast.co
+ORG:Dreamcast
+END:VCARD expected [true] but found [false],
+	The card contains &apos;undefined&apos;:
+BEGIN:VCARD
+VERSION:3.0
+FN:undefined undefined
+N:undefined;undefined;;;
+TEL;TYPE=WORK,VOICE:911111111111
+EMAIL:mukesh@dreamcast.co
+ORG:Dreamcast
+END:VCARD expected [false] but found [true],
+	File name: undefined_undefined.vcf expected [false] but found [true]
+	at com.Test.Test_029_Downloads.verifyContactCardHasTheName(Test_029_Downloads.java:258)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1310990865", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1310990865'><pre>java.lang.AssertionError: The following asserts failed:
+	The card does not carry the name &apos;Mukesh Suthar&apos;:
+BEGIN:VCARD
+VERSION:3.0
+FN:undefined undefined
+N:undefined;undefined;;;
+TEL;TYPE=WORK,VOICE:911111111111
+EMAIL:mukesh@dreamcast.co
+ORG:Dreamcast
+END:VCARD expected [true] but found [false],
+	The card contains &apos;undefined&apos;:
+BEGIN:VCARD
+VERSION:3.0
+FN:undefined undefined
+N:undefined;undefined;;;
+TEL;TYPE=WORK,VOICE:911111111111
+EMAIL:mukesh@dreamcast.co
+ORG:Dreamcast
+END:VCARD expected [false] but found [true],
+	File name: undefined_undefined.vcf expected [false] but found [true]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_029_Downloads.verifyContactCardHasTheName(Test_029_Downloads.java:258)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>7</td>
+<td>com.Test.Test_029_Downloads@4b741d6d</td></tr>
+<tr>
+<td title='com.Test.Test_032_MoreModules.verifyFavouriteSessionsUpcomingLabel()'><b>verifyFavouriteSessionsUpcomingLabel</b><br>Test class: com.Test.Test_032_MoreModules</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	A session on 2026-08-15 is marked Upcoming. expected [false] but found [true],
+	A session on 2026-08-15 is marked Upcoming. expected [false] but found [true]
+	at com.Test.Test_032_MoreModules.verifyFavouriteSessionsUpcomingLabel(Test_032_MoreModules.java:345)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace167024097", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace167024097'><pre>java.lang.AssertionError: The following asserts failed:
+	A session on 2026-08-15 is marked Upcoming. expected [false] but found [true],
+	A session on 2026-08-15 is marked Upcoming. expected [false] but found [true]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_032_MoreModules.verifyFavouriteSessionsUpcomingLabel(Test_032_MoreModules.java:345)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>6</td>
+<td>com.Test.Test_032_MoreModules@470734c3</td></tr>
+<tr>
+<td title='com.Test.Test_019_ModuleTabs.verifyMyBadgeTabs()'><b>verifyMyBadgeTabs</b><br>Test class: com.Test.Test_019_ModuleTabs</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	My Badge &gt; Scan shows neither content nor an empty message. Page: Scan My Code Scan My Contacts Add Manually expected [true] but found [false]
+	at com.Test.Test_019_ModuleTabs.checkTabs(Test_019_ModuleTabs.java:71)
+	at com.Test.Test_019_ModuleTabs.verifyMyBadgeTabs(Test_019_ModuleTabs.java:99)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace827734752", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace827734752'><pre>java.lang.AssertionError: The following asserts failed:
+	My Badge &gt; Scan shows neither content nor an empty message. Page: Scan My Code Scan My Contacts Add Manually expected [true] but found [false]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_019_ModuleTabs.checkTabs(Test_019_ModuleTabs.java:71)
+	at com.Test.Test_019_ModuleTabs.verifyMyBadgeTabs(Test_019_ModuleTabs.java:99)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>23</td>
+<td>com.Test.Test_019_ModuleTabs@6e6f2380</td></tr>
+<tr>
+<td title='com.Test.Test_026_EventWallPosts.verifyEveryReactionOnOwnPost()'><b>verifyEveryReactionOnOwnPost</b><br>Test class: com.Test.Test_026_EventWallPosts</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	Picked &apos;Care&apos; but the button says &apos;Smile&apos;. expected [Care] but found [Smile],
+	Picked &apos;Haha&apos; but the button says &apos;Funny&apos;. expected [Haha] but found [Funny],
+	Picked &apos;Wow&apos; but the button says &apos;Surprise&apos;. expected [Wow] but found [Surprise]
+	at com.Test.Test_026_EventWallPosts.verifyEveryReactionOnOwnPost(Test_026_EventWallPosts.java:179)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1597359522", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1597359522'><pre>java.lang.AssertionError: The following asserts failed:
+	Picked &apos;Care&apos; but the button says &apos;Smile&apos;. expected [Care] but found [Smile],
+	Picked &apos;Haha&apos; but the button says &apos;Funny&apos;. expected [Haha] but found [Funny],
+	Picked &apos;Wow&apos; but the button says &apos;Surprise&apos;. expected [Wow] but found [Surprise]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_026_EventWallPosts.verifyEveryReactionOnOwnPost(Test_026_EventWallPosts.java:179)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>44</td>
+<td>com.Test.Test_026_EventWallPosts@6e9175d8</td></tr>
+<tr>
+<td title='com.Test.Test_032_MoreModules.verifyAddManuallyRejectsEmptyAndUnknownCodes()'><b>verifyAddManuallyRejectsEmptyAndUnknownCodes</b><br>Test class: com.Test.Test_032_MoreModules</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	No message for an empty QR code. expected [false] but found [true],
+	No message for an unknown QR code. expected [false] but found [true]
+	at com.Test.Test_032_MoreModules.verifyAddManuallyRejectsEmptyAndUnknownCodes(Test_032_MoreModules.java:89)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace578251392", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace578251392'><pre>java.lang.AssertionError: The following asserts failed:
+	No message for an empty QR code. expected [false] but found [true],
+	No message for an unknown QR code. expected [false] but found [true]
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_032_MoreModules.verifyAddManuallyRejectsEmptyAndUnknownCodes(Test_032_MoreModules.java:89)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>23</td>
+<td>com.Test.Test_032_MoreModules@470734c3</td></tr>
+<tr>
+<td title='com.Test.Test_016_TwoUserChat.verifyChatListShowsTheConversation()'><b>verifyChatListShowsTheConversation</b><br>Test class: com.Test.Test_016_TwoUserChat</td>
+<td><div><pre>java.lang.AssertionError: Chats list is missing the conversation. Avinash Sain sees Mukesh Suthar: false, Mukesh Suthar sees Avinash Sain: false. Chats page says: Chats Total 0 Found Active Chats No Data Found! Sorry, no data available at the moment. To start a chat, click &quot;Let&apos;s Connect&quot; on a representative&apos;s or attendee&apos;s profile. expected [true] but found [false]
+	at com.Test.Test_016_TwoUserChat.verifyChatListShowsTheConversation(Test_016_TwoUserChat.java:111)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 27 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace627012132", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace627012132'><pre>java.lang.AssertionError: Chats list is missing the conversation. Avinash Sain sees Mukesh Suthar: false, Mukesh Suthar sees Avinash Sain: false. Chats page says: Chats Total 0 Found Active Chats No Data Found! Sorry, no data available at the moment. To start a chat, click &quot;Let&apos;s Connect&quot; on a representative&apos;s or attendee&apos;s profile. expected [true] but found [false]
+	at org.testng.Assert.fail(Assert.java:111)
+	at org.testng.Assert.failNotEquals(Assert.java:1590)
+	at org.testng.Assert.assertTrue(Assert.java:57)
+	at com.Test.Test_016_TwoUserChat.verifyChatListShowsTheConversation(Test_016_TwoUserChat.java:111)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>44</td>
+<td>com.Test.Test_016_TwoUserChat@20140db9</td></tr>
+<tr>
+<td title='com.Test.Test_012_Feedback.verifyEmptyFeedbackIsRejected()'><b>verifyEmptyFeedbackIsRejected</b><br>Test class: com.Test.Test_012_Feedback</td>
+<td><div><pre>java.lang.AssertionError: These required questions show no &quot;The field is required.&quot; message: [5. How satisfied were you with the event?] expected [true] but found [false]
+	at com.Test.Test_012_Feedback.verifyEmptyFeedbackIsRejected(Test_012_Feedback.java:49)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 27 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace1173997380", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace1173997380'><pre>java.lang.AssertionError: These required questions show no &quot;The field is required.&quot; message: [5. How satisfied were you with the event?] expected [true] but found [false]
+	at org.testng.Assert.fail(Assert.java:111)
+	at org.testng.Assert.failNotEquals(Assert.java:1590)
+	at org.testng.Assert.assertTrue(Assert.java:57)
+	at com.Test.Test_012_Feedback.verifyEmptyFeedbackIsRejected(Test_012_Feedback.java:49)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>28</td>
+<td>com.Test.Test_012_Feedback@1ed6388a</td></tr>
+<tr>
+<td title='com.Test.Test_029_Downloads.verifyResourceCenterDocumentsOpenAndDownload()'><b>verifyResourceCenterDocumentsOpenAndDownload</b><br>Test class: com.Test.Test_029_Downloads</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	Sample Pdf: the download button cannot be seen (size 0x0). expected [false] but found [true],
+	Organiser: the document viewer did not open.,
+	Sample Brochure: the document viewer did not open.,
+	5t4t45t: the document viewer did not open.
+	at com.Test.Test_029_Downloads.verifyResourceCenterDocumentsOpenAndDownload(Test_029_Downloads.java:92)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace156929703", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace156929703'><pre>java.lang.AssertionError: The following asserts failed:
+	Sample Pdf: the download button cannot be seen (size 0x0). expected [false] but found [true],
+	Organiser: the document viewer did not open.,
+	Sample Brochure: the document viewer did not open.,
+	5t4t45t: the document viewer did not open.
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_029_Downloads.verifyResourceCenterDocumentsOpenAndDownload(Test_029_Downloads.java:92)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>74</td>
+<td>com.Test.Test_029_Downloads@4b741d6d</td></tr>
+<tr>
+<td title='com.Test.Test_031_Uploads.verifyProfilePhotoUploadAndRemove()'><b>verifyProfilePhotoUploadAndRemove</b><br>Test class: com.Test.Test_031_Uploads</td>
+<td><div><pre>java.lang.AssertionError: The following asserts failed:
+	My Profile does not show the uploaded photo (it shows the initials). expected [https://cdn2.godcstatic.com/eappprod/users/1797857288-6b2920080d51f.webp] but found []
+	at com.Test.Test_031_Uploads.verifyProfilePhotoUploadAndRemove(Test_031_Uploads.java:86)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 26 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace897947768", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace897947768'><pre>java.lang.AssertionError: The following asserts failed:
+	My Profile does not show the uploaded photo (it shows the initials). expected [https://cdn2.godcstatic.com/eappprod/users/1797857288-6b2920080d51f.webp] but found []
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:46)
+	at org.testng.asserts.SoftAssert.assertAll(SoftAssert.java:30)
+	at com.Test.Test_031_Uploads.verifyProfilePhotoUploadAndRemove(Test_031_Uploads.java:86)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>32</td>
+<td>com.Test.Test_031_Uploads@8f2ef19</td></tr>
+</table><p>
+<table width='100%' border='1' class='invocation-passed'>
+<tr><td colspan='4' align='center'><b>PASSED TESTS</b></td></tr>
+<tr><td><b>Test method</b></td>
+<td><b>Attribute(s)</b></td>
+<td width="30%"><b>Exception</b></td>
+<td width="10%"><b>Time (seconds)</b></td>
+<td><b>Instance</b></td>
+</tr>
+<tr>
+<td title='com.Test.Test_017_TwoUserMeeting.verifyScheduleMeetingUser2ToUser1()'><b>verifyScheduleMeetingUser2ToUser1</b><br>Test class: com.Test.Test_017_TwoUserMeeting</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_017_TwoUserMeeting@11392934</td></tr>
+<tr>
+<td title='com.Test.Test_019_ModuleTabs.verifyHelpdeskTabs()'><b>verifyHelpdeskTabs</b><br>Test class: com.Test.Test_019_ModuleTabs</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_019_ModuleTabs@6e6f2380</td></tr>
+<tr>
+<td title='com.Test.Test_011_Search.verifyAIMatchesSearch()'><b>verifyAIMatchesSearch</b><br>Test class: com.Test.Test_011_Search</td>
+<td></td>
+<td>25</td>
+<td>com.Test.Test_011_Search@942a29c</td></tr>
+<tr>
+<td title='com.Test.Test_019_ModuleTabs.verifyTravelDeskTabs()'><b>verifyTravelDeskTabs</b><br>Test class: com.Test.Test_019_ModuleTabs</td>
+<td></td>
+<td>8</td>
+<td>com.Test.Test_019_ModuleTabs@6e6f2380</td></tr>
+<tr>
+<td title='com.Test.Test_019_ModuleTabs.verifyAiMatchesTabs()'><b>verifyAiMatchesTabs</b><br>Test class: com.Test.Test_019_ModuleTabs</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_019_ModuleTabs@6e6f2380</td></tr>
+<tr>
+<td title='com.Test.Test_024_Networking.verifySearchWithSpecialCharacters()'><b>verifySearchWithSpecialCharacters</b><br>Test class: com.Test.Test_024_Networking</td>
+<td></td>
+<td>8</td>
+<td>com.Test.Test_024_Networking@5b1669c0</td></tr>
+<tr>
+<td title='com.Test.Test_032_MoreModules.verifyHelpdeskContactLinks()'><b>verifyHelpdeskContactLinks</b><br>Test class: com.Test.Test_032_MoreModules</td>
+<td></td>
+<td>6</td>
+<td>com.Test.Test_032_MoreModules@470734c3</td></tr>
+<tr>
+<td title='com.Test.Test_011_Search.verifySearchFindsExhibitor()'><b>verifySearchFindsExhibitor</b><br>Test class: com.Test.Test_011_Search</td>
+<td></td>
+<td>1</td>
+<td>com.Test.Test_011_Search@942a29c</td></tr>
+<tr>
+<td title='com.Test.Test_019_ModuleTabs.verifyFavouritesTabs()'><b>verifyFavouritesTabs</b><br>Test class: com.Test.Test_019_ModuleTabs</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_019_ModuleTabs@6e6f2380</td></tr>
+<tr>
+<td title='com.Test.Test_032_MoreModules.verifyMyBadgeShowsQrCode()'><b>verifyMyBadgeShowsQrCode</b><br>Test class: com.Test.Test_032_MoreModules</td>
+<td></td>
+<td>6</td>
+<td>com.Test.Test_032_MoreModules@470734c3</td></tr>
+<tr>
+<td title='com.Test.Test_019_ModuleTabs.verifyLeaderboardTabs()'><b>verifyLeaderboardTabs</b><br>Test class: com.Test.Test_019_ModuleTabs</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_019_ModuleTabs@6e6f2380</td></tr>
+<tr>
+<td title='com.Test.Test_029_Downloads.verifyContactsExportCsv()'><b>verifyContactsExportCsv</b><br>Test class: com.Test.Test_029_Downloads</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_029_Downloads@4b741d6d</td></tr>
+<tr>
+<td title='com.Test.Test_024_Networking.verifyClearSearchShowsEveryone()'><b>verifyClearSearchShowsEveryone</b><br>Test class: com.Test.Test_024_Networking</td>
+<td></td>
+<td>9</td>
+<td>com.Test.Test_024_Networking@5b1669c0</td></tr>
+<tr>
+<td title='com.Test.Test_023_PrivacyAndTimezone.verifyPrivacyOptionsShown()'><b>verifyPrivacyOptionsShown</b><br>Test class: com.Test.Test_023_PrivacyAndTimezone</td>
+<td></td>
+<td>6</td>
+<td>com.Test.Test_023_PrivacyAndTimezone@1530c739</td></tr>
+<tr>
+<td title='com.Test.Test_029_Downloads.verifyAgendaDownloadsAPdf()'><b>verifyAgendaDownloadsAPdf</b><br>Test class: com.Test.Test_029_Downloads</td>
+<td></td>
+<td>27</td>
+<td>com.Test.Test_029_Downloads@4b741d6d</td></tr>
+<tr>
+<td title='com.Test.Test_018_TwoUserNetworking.verifyBothUsersSeeTheSameLeaderboard()'><b>verifyBothUsersSeeTheSameLeaderboard</b><br>Test class: com.Test.Test_018_TwoUserNetworking</td>
+<td></td>
+<td>8</td>
+<td>com.Test.Test_018_TwoUserNetworking@6892b3b6</td></tr>
+<tr>
+<td title='com.Test.Test_023_PrivacyAndTimezone.verifyTimezoneSearchFindsCity()'><b>verifyTimezoneSearchFindsCity</b><br>Test class: com.Test.Test_023_PrivacyAndTimezone</td>
+<td></td>
+<td>9</td>
+<td>com.Test.Test_023_PrivacyAndTimezone@1530c739</td></tr>
+<tr>
+<td title='com.Test.Test_019_ModuleTabs.verifyNotificationsTabs()'><b>verifyNotificationsTabs</b><br>Test class: com.Test.Test_019_ModuleTabs</td>
+<td></td>
+<td>6</td>
+<td>com.Test.Test_019_ModuleTabs@6e6f2380</td></tr>
+<tr>
+<td title='com.Test.Test_001_Login.verifyLogin()'><b>verifyLogin</b><br>Test class: com.Test.Test_001_Login</td>
+<td></td>
+<td>12</td>
+<td>com.Test.Test_001_Login@3e11f9e9</td></tr>
+<tr>
+<td title='com.Test.Test_025_EventWallTwoUsers.verifyPostReactionsAndCommentsBetweenTwoUsers()'><b>verifyPostReactionsAndCommentsBetweenTwoUsers</b><br>Test class: com.Test.Test_025_EventWallTwoUsers</td>
+<td></td>
+<td>103</td>
+<td>com.Test.Test_025_EventWallTwoUsers@78e4deb0</td></tr>
+<tr>
+<td title='com.Test.Test_018_TwoUserNetworking.verifyBothUsersSeeTheSameEventFeed()'><b>verifyBothUsersSeeTheSameEventFeed</b><br>Test class: com.Test.Test_018_TwoUserNetworking</td>
+<td></td>
+<td>3</td>
+<td>com.Test.Test_018_TwoUserNetworking@6892b3b6</td></tr>
+<tr>
+<td title='com.Test.Test_019_ModuleTabs.verifyMyMeetingsTabs()'><b>verifyMyMeetingsTabs</b><br>Test class: com.Test.Test_019_ModuleTabs</td>
+<td></td>
+<td>6</td>
+<td>com.Test.Test_019_ModuleTabs@6e6f2380</td></tr>
+<tr>
+<td title='com.Test.Test_021_Scroll.verifyLongPagesScrollToTheBottom()'><b>verifyLongPagesScrollToTheBottom</b><br>Test class: com.Test.Test_021_Scroll</td>
+<td></td>
+<td>43</td>
+<td>com.Test.Test_021_Scroll@2e8c1c9b</td></tr>
+<tr>
+<td title='com.Test.Test_032_MoreModules.verifyInfodeskSocialLinks()'><b>verifyInfodeskSocialLinks</b><br>Test class: com.Test.Test_032_MoreModules</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_032_MoreModules@470734c3</td></tr>
+<tr>
+<td title='com.Test.Test_024_Networking.verifyFilterOptions()'><b>verifyFilterOptions</b><br>Test class: com.Test.Test_024_Networking</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_024_Networking@5b1669c0</td></tr>
+<tr>
+<td title='com.Test.Test_019_ModuleTabs.verifyInfodeskTabs()'><b>verifyInfodeskTabs</b><br>Test class: com.Test.Test_019_ModuleTabs</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_019_ModuleTabs@6e6f2380</td></tr>
+<tr>
+<td title='com.Test.Test_030_BriefcaseAndExhibitor.verifyAskAQuestionForm()'><b>verifyAskAQuestionForm</b><br>Test class: com.Test.Test_030_BriefcaseAndExhibitor</td>
+<td></td>
+<td>8</td>
+<td>com.Test.Test_030_BriefcaseAndExhibitor@2eae8e6e</td></tr>
+<tr>
+<td title='com.Test.Test_022_Helpdesk.verifyContactUsLinks()'><b>verifyContactUsLinks</b><br>Test class: com.Test.Test_022_Helpdesk</td>
+<td></td>
+<td>9</td>
+<td>com.Test.Test_022_Helpdesk@449a4f23</td></tr>
+<tr>
+<td title='com.Test.Test_024_Networking.verifyPartialNameSearch()'><b>verifyPartialNameSearch</b><br>Test class: com.Test.Test_024_Networking</td>
+<td></td>
+<td>8</td>
+<td>com.Test.Test_024_Networking@5b1669c0</td></tr>
+<tr>
+<td title='com.Test.Test_019_ModuleTabs.verifySessionsTabs()'><b>verifySessionsTabs</b><br>Test class: com.Test.Test_019_ModuleTabs</td>
+<td></td>
+<td>9</td>
+<td>com.Test.Test_019_ModuleTabs@6e6f2380</td></tr>
+<tr>
+<td title='com.Test.Test_030_BriefcaseAndExhibitor.verifySalesforceExhibitorDetails()'><b>verifySalesforceExhibitorDetails</b><br>Test class: com.Test.Test_030_BriefcaseAndExhibitor</td>
+<td></td>
+<td>9</td>
+<td>com.Test.Test_030_BriefcaseAndExhibitor@2eae8e6e</td></tr>
+<tr>
+<td title='com.Test.Test_032_MoreModules.verifyMyCalendarDays()'><b>verifyMyCalendarDays</b><br>Test class: com.Test.Test_032_MoreModules</td>
+<td></td>
+<td>6</td>
+<td>com.Test.Test_032_MoreModules@470734c3</td></tr>
+<tr>
+<td title='com.Test.Test_021_Scroll.verifyNetworkingLoadsMoreOnScroll()'><b>verifyNetworkingLoadsMoreOnScroll</b><br>Test class: com.Test.Test_021_Scroll</td>
+<td></td>
+<td>11</td>
+<td>com.Test.Test_021_Scroll@2e8c1c9b</td></tr>
+<tr>
+<td title='com.Test.Test_028_MeetingsTwoUsers.verifyEveryMeetingListAndFilter()'><b>verifyEveryMeetingListAndFilter</b><br>Test class: com.Test.Test_028_MeetingsTwoUsers</td>
+<td></td>
+<td>35</td>
+<td>com.Test.Test_028_MeetingsTwoUsers@15bb5034</td></tr>
+<tr>
+<td title='com.Test.Test_007_GuestModules.verifyGuestModules()'><b>verifyGuestModules</b><br>Test class: com.Test.Test_007_GuestModules</td>
+<td></td>
+<td>12</td>
+<td>com.Test.Test_007_GuestModules@2d52216b</td></tr>
+<tr>
+<td title='com.Test.Test_016_TwoUserChat.verifyMessageAndReplyBetweenTwoUsers()'><b>verifyMessageAndReplyBetweenTwoUsers</b><br>Test class: com.Test.Test_016_TwoUserChat</td>
+<td></td>
+<td>13</td>
+<td>com.Test.Test_016_TwoUserChat@20140db9</td></tr>
+<tr>
+<td title='com.Test.Test_011_Search.verifySearchWithNoMatch()'><b>verifySearchWithNoMatch</b><br>Test class: com.Test.Test_011_Search</td>
+<td></td>
+<td>1</td>
+<td>com.Test.Test_011_Search@942a29c</td></tr>
+<tr>
+<td title='com.Test.Test_014_EventFeed.verifyEmptyPostIsNotPublished()'><b>verifyEmptyPostIsNotPublished</b><br>Test class: com.Test.Test_014_EventFeed</td>
+<td></td>
+<td>12</td>
+<td>com.Test.Test_014_EventFeed@534a5a98</td></tr>
+<tr>
+<td title='com.Test.Test_018_TwoUserNetworking.verifyUsersFindEachOther()'><b>verifyUsersFindEachOther</b><br>Test class: com.Test.Test_018_TwoUserNetworking</td>
+<td></td>
+<td>11</td>
+<td>com.Test.Test_018_TwoUserNetworking@6892b3b6</td></tr>
+<tr>
+<td title='com.Test.Test_012_Feedback.verifyAnsweringQuestionsClearsErrors()'><b>verifyAnsweringQuestionsClearsErrors</b><br>Test class: com.Test.Test_012_Feedback</td>
+<td></td>
+<td>8</td>
+<td>com.Test.Test_012_Feedback@1ed6388a</td></tr>
+<tr>
+<td title='com.Test.Test_032_MoreModules.verifyNearbyAttractions()'><b>verifyNearbyAttractions</b><br>Test class: com.Test.Test_032_MoreModules</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_032_MoreModules@470734c3</td></tr>
+<tr>
+<td title='com.Test.Test_032_MoreModules.verifyHomePageSections()'><b>verifyHomePageSections</b><br>Test class: com.Test.Test_032_MoreModules</td>
+<td></td>
+<td>25</td>
+<td>com.Test.Test_032_MoreModules@470734c3</td></tr>
+<tr>
+<td title='com.Test.Test_017_TwoUserMeeting.verifyMeetingListsForBothUsers()'><b>verifyMeetingListsForBothUsers</b><br>Test class: com.Test.Test_017_TwoUserMeeting</td>
+<td></td>
+<td>9</td>
+<td>com.Test.Test_017_TwoUserMeeting@11392934</td></tr>
+<tr>
+<td title='com.Test.Test_011_Search.verifySearchTabs()'><b>verifySearchTabs</b><br>Test class: com.Test.Test_011_Search</td>
+<td></td>
+<td>1</td>
+<td>com.Test.Test_011_Search@942a29c</td></tr>
+<tr>
+<td title='com.Test.Test_022_Helpdesk.verifyEveryFaqHasAnAnswer()'><b>verifyEveryFaqHasAnAnswer</b><br>Test class: com.Test.Test_022_Helpdesk</td>
+<td></td>
+<td>9</td>
+<td>com.Test.Test_022_Helpdesk@449a4f23</td></tr>
+<tr>
+<td title='com.Test.Test_002_EditProfile.verifyEditProfile()'><b>verifyEditProfile</b><br>Test class: com.Test.Test_002_EditProfile</td>
+<td></td>
+<td>49</td>
+<td>com.Test.Test_002_EditProfile@7db12bb6</td></tr>
+<tr>
+<td title='com.Test.Test_026_EventWallPosts.verifyTextPostAndSharePost()'><b>verifyTextPostAndSharePost</b><br>Test class: com.Test.Test_026_EventWallPosts</td>
+<td></td>
+<td>34</td>
+<td>com.Test.Test_026_EventWallPosts@6e9175d8</td></tr>
+<tr>
+<td title='com.Test.Test_020_EmptyStates.verifyModulesShowContentOrEmptyMessage()'><b>verifyModulesShowContentOrEmptyMessage</b><br>Test class: com.Test.Test_020_EmptyStates</td>
+<td></td>
+<td>62</td>
+<td>com.Test.Test_020_EmptyStates@76a4ebf2</td></tr>
+<tr>
+<td title='com.Test.Test_020_EmptyStates.verifyEverySessionDay()'><b>verifyEverySessionDay</b><br>Test class: com.Test.Test_020_EmptyStates</td>
+<td></td>
+<td>26</td>
+<td>com.Test.Test_020_EmptyStates@76a4ebf2</td></tr>
+<tr>
+<td title='com.Test.Test_026_EventWallPosts.verifyPhotosCanBeAddedAndRemovedBeforePublishing()'><b>verifyPhotosCanBeAddedAndRemovedBeforePublishing</b><br>Test class: com.Test.Test_026_EventWallPosts</td>
+<td></td>
+<td>10</td>
+<td>com.Test.Test_026_EventWallPosts@6e9175d8</td></tr>
+<tr>
+<td title='com.Test.Test_014_EventFeed.verifyEmptyCommentIsNotSent()'><b>verifyEmptyCommentIsNotSent</b><br>Test class: com.Test.Test_014_EventFeed</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_014_EventFeed@534a5a98</td></tr>
+<tr>
+<td title='com.Test.Test_032_MoreModules.verifyContactFilters()'><b>verifyContactFilters</b><br>Test class: com.Test.Test_032_MoreModules</td>
+<td></td>
+<td>14</td>
+<td>com.Test.Test_032_MoreModules@470734c3</td></tr>
+<tr>
+<td title='com.Test.Test_010_Logout.verifyLogout()'><b>verifyLogout</b><br>Test class: com.Test.Test_010_Logout</td>
+<td></td>
+<td>46</td>
+<td>com.Test.Test_010_Logout@3527942a</td></tr>
+<tr>
+<td title='com.Test.Test_017_TwoUserMeeting.verifyScheduleMeetingUser1ToUser2()'><b>verifyScheduleMeetingUser1ToUser2</b><br>Test class: com.Test.Test_017_TwoUserMeeting</td>
+<td></td>
+<td>6</td>
+<td>com.Test.Test_017_TwoUserMeeting@11392934</td></tr>
+<tr>
+<td title='com.Test.Test_005_ViewModules.verifyViewModules()'><b>verifyViewModules</b><br>Test class: com.Test.Test_005_ViewModules</td>
+<td></td>
+<td>74</td>
+<td>com.Test.Test_005_ViewModules@73e9cf30</td></tr>
+<tr>
+<td title='com.Test.Test_018_TwoUserNetworking.verifySearchForOtherUserByName()'><b>verifySearchForOtherUserByName</b><br>Test class: com.Test.Test_018_TwoUserNetworking</td>
+<td></td>
+<td>8</td>
+<td>com.Test.Test_018_TwoUserNetworking@6892b3b6</td></tr>
+<tr>
+<td title='com.Test.Test_032_MoreModules.verifyPastSessionCannotBeBooked()'><b>verifyPastSessionCannotBeBooked</b><br>Test class: com.Test.Test_032_MoreModules</td>
+<td></td>
+<td>24</td>
+<td>com.Test.Test_032_MoreModules@470734c3</td></tr>
+<tr>
+<td title='com.Test.Test_009_LoginValidation.verifyInvalidEmailIsRejected()'><b>verifyInvalidEmailIsRejected</b><br>Test class: com.Test.Test_009_LoginValidation</td>
+<td></td>
+<td>11</td>
+<td>com.Test.Test_009_LoginValidation@3f6f6701</td></tr>
+<tr>
+<td title='com.Test.Test_026_EventWallPosts.verifyNoMoreThanFivePhotos()'><b>verifyNoMoreThanFivePhotos</b><br>Test class: com.Test.Test_026_EventWallPosts</td>
+<td></td>
+<td>20</td>
+<td>com.Test.Test_026_EventWallPosts@6e9175d8</td></tr>
+<tr>
+<td title='com.Test.Test_014_EventFeed.verifyPostsAreShown()'><b>verifyPostsAreShown</b><br>Test class: com.Test.Test_014_EventFeed</td>
+<td></td>
+<td>7</td>
+<td>com.Test.Test_014_EventFeed@534a5a98</td></tr>
+<tr>
+<td title='com.Test.Test_023_PrivacyAndTimezone.verifyPrivacyChangeIsSaved()'><b>verifyPrivacyChangeIsSaved</b><br>Test class: com.Test.Test_023_PrivacyAndTimezone</td>
+<td></td>
+<td>37</td>
+<td>com.Test.Test_023_PrivacyAndTimezone@1530c739</td></tr>
+<tr>
+<td title='com.Test.Test_009_LoginValidation.verifyEmptyEmailIsRejected()'><b>verifyEmptyEmailIsRejected</b><br>Test class: com.Test.Test_009_LoginValidation</td>
+<td></td>
+<td>10</td>
+<td>com.Test.Test_009_LoginValidation@3f6f6701</td></tr>
+<tr>
+<td title='com.Test.Test_013_ProfileSettings.verifySettingsPagesOpen()'><b>verifySettingsPagesOpen</b><br>Test class: com.Test.Test_013_ProfileSettings</td>
+<td></td>
+<td>9</td>
+<td>com.Test.Test_013_ProfileSettings@5a45133e</td></tr>
+<tr>
+<td title='com.Test.Test_008_ExhibitorSearch.verifyExhibitorSearch()'><b>verifyExhibitorSearch</b><br>Test class: com.Test.Test_008_ExhibitorSearch</td>
+<td></td>
+<td>1</td>
+<td>com.Test.Test_008_ExhibitorSearch@242b836</td></tr>
+<tr>
+<td title='com.Test.Test_023_PrivacyAndTimezone.verifyTimezoneSearchNoMatch()'><b>verifyTimezoneSearchNoMatch</b><br>Test class: com.Test.Test_023_PrivacyAndTimezone</td>
+<td></td>
+<td>8</td>
+<td>com.Test.Test_023_PrivacyAndTimezone@1530c739</td></tr>
+<tr>
+<td title='com.Test.Test_009_LoginValidation.verifyWrongOtpIsRejected()'><b>verifyWrongOtpIsRejected</b><br>Test class: com.Test.Test_009_LoginValidation</td>
+<td></td>
+<td>3</td>
+<td>com.Test.Test_009_LoginValidation@3f6f6701</td></tr>
+<tr>
+<td title='com.Test.Test_021_Scroll.verifyInnerListsScroll()'><b>verifyInnerListsScroll</b><br>Test class: com.Test.Test_021_Scroll</td>
+<td></td>
+<td>31</td>
+<td>com.Test.Test_021_Scroll@2e8c1c9b</td></tr>
+<tr>
+<td title='com.Test.Test_003_Speakers.verifySpeakerSearch()'><b>verifySpeakerSearch</b><br>Test class: com.Test.Test_003_Speakers</td>
+<td></td>
+<td>2</td>
+<td>com.Test.Test_003_Speakers@783a467b</td></tr>
+<tr>
+<td title='com.Test.Test_022_Helpdesk.verifySupportChatEmptyMessageNotSent()'><b>verifySupportChatEmptyMessageNotSent</b><br>Test class: com.Test.Test_022_Helpdesk</td>
+<td></td>
+<td>12</td>
+<td>com.Test.Test_022_Helpdesk@449a4f23</td></tr>
+<tr>
+<td title='com.Test.Test_030_BriefcaseAndExhibitor.verifyExhibitorDocumentsInBriefcase()'><b>verifyExhibitorDocumentsInBriefcase</b><br>Test class: com.Test.Test_030_BriefcaseAndExhibitor</td>
+<td></td>
+<td>35</td>
+<td>com.Test.Test_030_BriefcaseAndExhibitor@2eae8e6e</td></tr>
+<tr>
+<td title='com.Test.Test_006_Favourites.verifyAddAndRemoveFavourite()'><b>verifyAddAndRemoveFavourite</b><br>Test class: com.Test.Test_006_Favourites</td>
+<td></td>
+<td>57</td>
+<td>com.Test.Test_006_Favourites@771a660</td></tr>
+<tr>
+<td title='com.Test.Test_008_ExhibitorSearch.verifyExhibitorSearchWithNoMatch()'><b>verifyExhibitorSearchWithNoMatch</b><br>Test class: com.Test.Test_008_ExhibitorSearch</td>
+<td></td>
+<td>2</td>
+<td>com.Test.Test_008_ExhibitorSearch@242b836</td></tr>
+<tr>
+<td title='com.Test.Test_016_TwoUserChat.verifyEmptyMessageIsNotSent()'><b>verifyEmptyMessageIsNotSent</b><br>Test class: com.Test.Test_016_TwoUserChat</td>
+<td></td>
+<td>15</td>
+<td>com.Test.Test_016_TwoUserChat@20140db9</td></tr>
+<tr>
+<td title='com.Test.Test_010_Logout.verifyLogoutCanBeCancelled()'><b>verifyLogoutCanBeCancelled</b><br>Test class: com.Test.Test_010_Logout</td>
+<td></td>
+<td>37</td>
+<td>com.Test.Test_010_Logout@3527942a</td></tr>
+<tr>
+<td title='com.Test.Test_003_Speakers.verifySpeakerSearchWithNoMatch()'><b>verifySpeakerSearchWithNoMatch</b><br>Test class: com.Test.Test_003_Speakers</td>
+<td></td>
+<td>1</td>
+<td>com.Test.Test_003_Speakers@783a467b</td></tr>
+<tr>
+<td title='com.Test.Test_015_Agenda.verifyAgendaCloses()'><b>verifyAgendaCloses</b><br>Test class: com.Test.Test_015_Agenda</td>
+<td></td>
+<td>1</td>
+<td>com.Test.Test_015_Agenda@60099951</td></tr>
+<tr>
+<td title='com.Test.Test_027_ChatLists.verifyEveryChatListForBothUsers()'><b>verifyEveryChatListForBothUsers</b><br>Test class: com.Test.Test_027_ChatLists</td>
+<td></td>
+<td>20</td>
+<td>com.Test.Test_027_ChatLists@7d0b7e3c</td></tr>
+<tr>
+<td title='com.Test.Test_015_Agenda.verifyAgendaOpens()'><b>verifyAgendaOpens</b><br>Test class: com.Test.Test_015_Agenda</td>
+<td></td>
+<td>1</td>
+<td>com.Test.Test_015_Agenda@60099951</td></tr>
+<tr>
+<td title='com.Test.Test_004_LoginRequired.verifyGuestIsAskedToLogin()'><b>verifyGuestIsAskedToLogin</b><br>Test class: com.Test.Test_004_LoginRequired</td>
+<td></td>
+<td>17</td>
+<td>com.Test.Test_004_LoginRequired@272113c4</td></tr>
+<tr>
+<td title='com.Test.Test_027_ChatLists.verifyChatListChoices()'><b>verifyChatListChoices</b><br>Test class: com.Test.Test_027_ChatLists</td>
+<td></td>
+<td>5</td>
+<td>com.Test.Test_027_ChatLists@7d0b7e3c</td></tr>
+<tr>
+<td title='com.Test.Test_031_Uploads.verifyTravelDetailsFormAndTicketUpload()'><b>verifyTravelDetailsFormAndTicketUpload</b><br>Test class: com.Test.Test_031_Uploads</td>
+<td></td>
+<td>11</td>
+<td>com.Test.Test_031_Uploads@8f2ef19</td></tr>
+<tr>
+<td title='com.Test.Test_024_Networking.verifySearchWithNoMatch()'><b>verifySearchWithNoMatch</b><br>Test class: com.Test.Test_024_Networking</td>
+<td></td>
+<td>8</td>
+<td>com.Test.Test_024_Networking@5b1669c0</td></tr>
+<tr>
+<td title='com.Test.Test_024_Networking.verifySortByName()'><b>verifySortByName</b><br>Test class: com.Test.Test_024_Networking</td>
+<td></td>
+<td>11</td>
+<td>com.Test.Test_024_Networking@5b1669c0</td></tr>
+</table><p>
+<table width='100%' border='1' class='invocation-skipped'>
+<tr><td colspan='4' align='center'><b>SKIPPED TESTS</b></td></tr>
+<tr><td><b>Test method</b></td>
+<td><b>Attribute(s)</b></td>
+<td width="30%"><b>Exception</b></td>
+<td width="10%"><b>Time (seconds)</b></td>
+<td><b>Instance</b></td>
+</tr>
+<tr>
+<td title='com.Test.Test_028_MeetingsTwoUsers.verifyMeetingRequestAcceptAndCancel()'><b>verifyMeetingRequestAcceptAndCancel</b><br>Test class: com.Test.Test_028_MeetingsTwoUsers</td>
+<td><div><pre>org.testng.SkipException: No meeting slots are set up for Mukesh Suthar, so a meeting cannot be requested. Ask the organiser to add slots to run this test.
+	at com.Test.Test_028_MeetingsTwoUsers.verifyMeetingRequestAcceptAndCancel(Test_028_MeetingsTwoUsers.java:98)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace2046756250", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace2046756250'><pre>org.testng.SkipException: No meeting slots are set up for Mukesh Suthar, so a meeting cannot be requested. Ask the organiser to add slots to run this test.
+	at com.Test.Test_028_MeetingsTwoUsers.verifyMeetingRequestAcceptAndCancel(Test_028_MeetingsTwoUsers.java:98)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>5</td>
+<td>com.Test.Test_028_MeetingsTwoUsers@15bb5034</td></tr>
+<tr>
+<td title='com.Test.Test_029_Downloads.verifyTravelTicketDownloads()'><b>verifyTravelTicketDownloads</b><br>Test class: com.Test.Test_029_Downloads</td>
+<td><div><pre>org.testng.SkipException: This user has no flight ticket in Travel Desk.
+	at com.Test.Test_029_Downloads.verifyTravelTicketDownloads(Test_029_Downloads.java:136)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+... Removed 24 stack frames</pre></div><a href='#' onClick='toggleBox("stack-trace2139527530", this, "Click to show all stack frames", "Click to hide stack frames")'>Click to show all stack frames</a>
+<div class='stack-trace' id='stack-trace2139527530'><pre>org.testng.SkipException: This user has no flight ticket in Travel Desk.
+	at com.Test.Test_029_Downloads.verifyTravelTicketDownloads(Test_029_Downloads.java:136)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565)
+	at org.testng.internal.invokers.MethodInvocationHelper.invokeMethod(MethodInvocationHelper.java:141)
+	at org.testng.internal.invokers.TestInvoker.invokeMethod(TestInvoker.java:687)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethod(TestInvoker.java:230)
+	at org.testng.internal.invokers.MethodRunner.runInSequence(MethodRunner.java:63)
+	at org.testng.internal.invokers.TestInvoker$MethodInvocationAgent.invoke(TestInvoker.java:995)
+	at org.testng.internal.invokers.TestInvoker.invokeTestMethods(TestInvoker.java:203)
+	at org.testng.internal.invokers.TestMethodWorker.invokeTestMethods(TestMethodWorker.java:154)
+	at org.testng.internal.invokers.TestMethodWorker.run(TestMethodWorker.java:134)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1604)
+	at org.testng.TestRunner.privateRun(TestRunner.java:741)
+	at org.testng.TestRunner.run(TestRunner.java:616)
+	at org.testng.SuiteRunner.runTest(SuiteRunner.java:421)
+	at org.testng.SuiteRunner.runSequentially(SuiteRunner.java:413)
+	at org.testng.SuiteRunner.privateRun(SuiteRunner.java:373)
+	at org.testng.SuiteRunner.run(SuiteRunner.java:312)
+	at org.testng.SuiteRunnerWorker.runSuite(SuiteRunnerWorker.java:52)
+	at org.testng.SuiteRunnerWorker.run(SuiteRunnerWorker.java:95)
+	at org.testng.TestNG.runSuitesSequentially(TestNG.java:1274)
+	at org.testng.TestNG.runSuitesLocally(TestNG.java:1208)
+	at org.testng.TestNG.runSuites(TestNG.java:1112)
+	at org.testng.TestNG.run(TestNG.java:1079)
+	at org.testng.TestNG.privateMain(TestNG.java:1430)
+	at org.testng.TestNG.main(TestNG.java:1394)
+</pre></div></td>
+<td>6</td>
+<td>com.Test.Test_029_Downloads@4b741d6d</td></tr>
+</table><p>
+</body>
+</html>

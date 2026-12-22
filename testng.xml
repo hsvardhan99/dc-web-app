@@ -1,29 +1,292 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
 
-<suite name="CMS Automation Suite">
+<!--
+    Event App test suite, arranged in the order a user moves through the app.
+    Each <test> block is one module. Run one module with:
+        bash run-test.sh "07 Chats"
+-->
+<suite name="Event App Automation Suite">
 
     <listeners>
         <listener class-name="com.Listeners.TestListener"/>
     </listeners>
 
-    <test name="Automation Tests">
+    <!-- Log in with OTP, wrong inputs, guest access, log out -->
+    <test name="01 Login and Access">
         <classes>
-            <class name="com.Test.Test_001_Login"/>
-            <class name="com.Test.Test_002_EditProfile"/>
-            <class name="com.Test.Test_003_Speakers"/>
-            <class name="com.Test.Test_004_LoginRequired"/>
-            <class name="com.Test.Test_005_ViewModules"/>
-            <class name="com.Test.Test_006_Favourites"/>
-            <class name="com.Test.Test_007_GuestModules"/>
-            <class name="com.Test.Test_008_ExhibitorSearch"/>
-            <class name="com.Test.Test_009_LoginValidation"/>
-            <class name="com.Test.Test_010_Logout"/>
-            <class name="com.Test.Test_011_Search"/>
-            <class name="com.Test.Test_012_Feedback"/>
-            <class name="com.Test.Test_013_ProfileSettings"/>
-            <class name="com.Test.Test_014_EventFeed"/>
-            <class name="com.Test.Test_015_Agenda"/>
+            <class name="com.Test.login.Test_001_Login"/>
+            <class name="com.Test.login.Test_009_LoginValidation"/>
+            <class name="com.Test.login.Test_004_LoginRequired"/>
+            <class name="com.Test.login.Test_007_GuestModules"/>
+            <class name="com.Test.login.Test_010_Logout"/>
+        </classes>
+    </test>
+
+    <!-- Home sections and links, every module opens, global search, scrolling, empty states -->
+    <test name="02 Home and Navigation">
+        <classes>
+            <class name="com.Test.home.Test_005_ViewModules"/>
+            <class name="com.Test.crossmodule.Test_032_MoreModules">
+                <methods>
+                    <include name="verifyHomePageSections"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
+                <methods>
+                    <include name="verifyHomeLinksOpenTheirPages"/>
+                    <include name="verifyHomeKnowMoreOpensTheSession"/>
+                </methods>
+            </class>
+            <class name="com.Test.home.Test_011_Search"/>
+            <class name="com.Test.crossmodule.Test_020_EmptyStates"/>
+            <class name="com.Test.crossmodule.Test_021_Scroll">
+                <methods>
+                    <include name="verifyLongPagesScrollToTheBottom"/>
+                    <include name="verifyInnerListsScroll"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+    <!-- Edit profile, photo upload, settings, privacy, timezone, profile shortcuts -->
+    <test name="03 My Profile and Settings">
+        <classes>
+            <class name="com.Test.profile.Test_002_EditProfile"/>
+            <class name="com.Test.crossmodule.Test_031_Uploads">
+                <methods>
+                    <include name="verifyProfilePhotoUploadAndRemove"/>
+                </methods>
+            </class>
+            <class name="com.Test.profile.Test_013_ProfileSettings"/>
+            <class name="com.Test.profile.Test_023_PrivacyAndTimezone"/>
+            <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
+                <methods>
+                    <include name="verifyMyProfileShortcutsAndInfo"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+    <!-- Agenda, session days and tabs, details, bookmark, search, calendar -->
+    <test name="04 Agenda and Sessions">
+        <classes>
+            <class name="com.Test.agenda.Test_015_Agenda"/>
+            <class name="com.Test.crossmodule.Test_019_ModuleTabs">
+                <methods>
+                    <include name="verifySessionsTabs"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
+                <methods>
+                    <include name="verifySessionTabs"/>
+                    <include name="verifySessionDetailsPanel"/>
+                    <include name="verifySessionFavouriteAddAndRemove"/>
+                    <include name="verifySessionSearch"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_032_MoreModules">
+                <methods>
+                    <include name="verifyPastSessionCannotBeBooked"/>
+                    <include name="verifyMyCalendarDays"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+    <!-- Search, filters, profiles, load more, exhibitor pages, videos, briefcase, partners -->
+    <test name="05 Speakers, Exhibitors and Partners">
+        <classes>
+            <class name="com.Test.directories.Test_003_Speakers"/>
+            <class name="com.Test.directories.Test_008_ExhibitorSearch"/>
+            <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
+                <methods>
+                    <include name="verifySpeakerAndExhibitorFilterOptions"/>
+                    <include name="verifySpeakerProfilePanel"/>
+                    <include name="verifyExhibitorLoadMore"/>
+                    <include name="verifyExhibitorFeedbackFormOpens"/>
+                    <include name="verifyPartnerTiersAndSearch"/>
+                    <include name="verifyEveryPartnerDetailPage"/>
+                </methods>
+            </class>
+            <class name="com.Test.directories.Test_030_BriefcaseAndExhibitor"/>
+        </classes>
+    </test>
+
+    <!-- Find attendees, filters, sort, AI matches, block, privacy, favourites (two users) -->
+    <test name="06 Networking and AI Matches">
+        <classes>
+            <class name="com.Test.networking.Test_024_Networking"/>
+            <class name="com.Test.crossmodule.Test_021_Scroll">
+                <methods>
+                    <include name="verifyNetworkingLoadsMoreOnScroll"/>
+                </methods>
+            </class>
+            <class name="com.Test.networking.Test_018_TwoUserNetworking"/>
+            <class name="com.Test.crossmodule.Test_019_ModuleTabs">
+                <methods>
+                    <include name="verifyAiMatchesTabs"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
+                <methods>
+                    <include name="verifyAiMatchesLists"/>
+                </methods>
+            </class>
+            <class name="com.Test.networking.Test_035_TwoUserPrivacy"/>
+        </classes>
+    </test>
+
+    <!-- Message and reply, Active Chats, Request Received, Requested (two users) -->
+    <test name="07 Chats">
+        <classes>
+            <class name="com.Test.chats.Test_016_TwoUserChat"/>
+            <class name="com.Test.chats.Test_027_ChatLists"/>
+        </classes>
+    </test>
+
+    <!-- Schedule, accept, cancel, every meeting list and filter (two users) -->
+    <test name="08 Meetings">
+        <classes>
+            <class name="com.Test.crossmodule.Test_019_ModuleTabs">
+                <methods>
+                    <include name="verifyMyMeetingsTabs"/>
+                </methods>
+            </class>
+            <class name="com.Test.meetings.Test_017_TwoUserMeeting"/>
+            <class name="com.Test.meetings.Test_028_MeetingsTwoUsers"/>
+        </classes>
+    </test>
+
+    <!-- Posts, photos, reactions, comments, share, report (posts are deleted afterwards) -->
+    <test name="09 Event Wall">
+        <classes>
+            <class name="com.Test.eventwall.Test_014_EventFeed"/>
+            <class name="com.Test.eventwall.Test_026_EventWallPosts"/>
+            <class name="com.Test.eventwall.Test_025_EventWallTwoUsers"/>
+            <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
+                <methods>
+                    <include name="verifyReportPostPanelOpensAndCloses"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+    <!-- Notification tabs and filter, mark all as read, chat badge, reaction alerts -->
+    <test name="10 Notifications">
+        <classes>
+            <class name="com.Test.crossmodule.Test_019_ModuleTabs">
+                <methods>
+                    <include name="verifyNotificationsTabs"/>
+                </methods>
+            </class>
+            <class name="com.Test.notifications.Test_033_Notifications"/>
+        </classes>
+    </test>
+
+    <!-- Add and remove favourites, favourite tabs, upcoming label -->
+    <test name="11 Favourites">
+        <classes>
+            <class name="com.Test.favourites.Test_006_Favourites"/>
+            <class name="com.Test.crossmodule.Test_019_ModuleTabs">
+                <methods>
+                    <include name="verifyFavouritesTabs"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_032_MoreModules">
+                <methods>
+                    <include name="verifyFavouriteSessionsUpcomingLabel"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+    <!-- QR code, scan tabs, add manually, contact filters -->
+    <test name="12 My Badge and Contacts">
+        <classes>
+            <class name="com.Test.crossmodule.Test_019_ModuleTabs">
+                <methods>
+                    <include name="verifyMyBadgeTabs"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_032_MoreModules">
+                <methods>
+                    <include name="verifyMyBadgeShowsQrCode"/>
+                    <include name="verifyAddManuallyRejectsEmptyAndUnknownCodes"/>
+                    <include name="verifyContactFilters"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+    <!-- Travel tabs, travel documents, travel details form and ticket upload -->
+    <test name="13 Travel Desk">
+        <classes>
+            <class name="com.Test.crossmodule.Test_019_ModuleTabs">
+                <methods>
+                    <include name="verifyTravelDeskTabs"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
+                <methods>
+                    <include name="verifyTravelDeskTabsAndDocuments"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_031_Uploads">
+                <methods>
+                    <include name="verifyTravelDetailsFormAndTicketUpload"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+    <!-- Leaderboard tabs, criteria, my points -->
+    <test name="14 Leaderboard">
+        <classes>
+            <class name="com.Test.crossmodule.Test_019_ModuleTabs">
+                <methods>
+                    <include name="verifyLeaderboardTabs"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
+                <methods>
+                    <include name="verifyLeaderboardCriteriaAndMyPoints"/>
+                </methods>
+            </class>
+        </classes>
+    </test>
+
+    <!-- Helpdesk, FAQs, Infodesk, nearby attractions, floor plan, photobooth, feedback -->
+    <test name="15 Event Info and Help">
+        <classes>
+            <class name="com.Test.crossmodule.Test_019_ModuleTabs">
+                <methods>
+                    <include name="verifyHelpdeskTabs"/>
+                    <include name="verifyInfodeskTabs"/>
+                </methods>
+            </class>
+            <class name="com.Test.eventinfo.Test_022_Helpdesk"/>
+            <class name="com.Test.crossmodule.Test_032_MoreModules">
+                <methods>
+                    <include name="verifyHelpdeskContactLinks"/>
+                    <include name="verifyInfodeskSocialLinks"/>
+                    <include name="verifyNearbyAttractions"/>
+                </methods>
+            </class>
+            <class name="com.Test.crossmodule.Test_034_PartnersSessionsAndPages">
+                <methods>
+                    <include name="verifyFloorPlanShowsAndDownloads"/>
+                    <include name="verifyPhotoboothSocialWallAndAiGallery"/>
+                </methods>
+            </class>
+            <class name="com.Test.eventinfo.Test_012_Feedback"/>
+        </classes>
+    </test>
+
+    <!-- Resource Center, agenda PDF, travel tickets, contacts CSV, contact card, add to calendar -->
+    <test name="16 Downloads">
+        <classes>
+            <class name="com.Test.downloads.Test_029_Downloads"/>
         </classes>
     </test>
 
