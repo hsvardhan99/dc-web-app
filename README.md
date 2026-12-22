@@ -2,7 +2,7 @@
 
 Automated end-to-end tests for the Dreamcast event app (`https://eventapp.dreamcast.in/eapp`).
 The tests are written in Java 25 with Selenium 4.35 and TestNG 7.11, and use the Page Object Model.
-There are 176 tests in 16 modules, run in the order a user moves through the app.
+There are 180 tests in 16 modules, run in the order a user moves through the app.
 [COVERAGE.md](COVERAGE.md) maps every module, sub-module and sub-sub-module of the app to the tests that check it, positive and negative.
 
 ## Test flow
@@ -11,12 +11,12 @@ There are 176 tests in 16 modules, run in the order a user moves through the app
 
 | # | Module | Tests | Covers |
 |---|--------|------:|--------|
-| 01 | Login and Access | 8 | OTP login, wrong email and OTP, guest access, log out |
-| 02 | Home and Navigation | 22 | Side menu, header icons, banner slides, shortcuts and tiles, Home sections and links, every module opens, global search, scrolling, empty states |
+| 01 | Login and Access | 9 | OTP login, wrong email and OTP, guest access, log out |
+| 02 | Home and Navigation | 23 | Side menu, header icons, banner slides, shortcuts and tiles, Home sections and links, every module opens, global search, scrolling, empty states |
 | 03 | My Profile and Settings | 15 | Edit profile, photo upload, profile sections and links, settings, privacy, timezone, profile shortcuts |
 | 04 | Agenda and Sessions | 18 | Agenda, session days and tabs, details panel (Ask A Question, Feedback, Polls, calendar), Watch, bookmark, search, calendar |
 | 05 | Speakers, Exhibitors and Partners | 20 | Featured rows, search, filters, profiles, load more, exhibitor pages, videos, briefcase, partners |
-| 06 | Networking and AI Matches | 27 | Find attendees, sort, randomize, reset, notes and category filters, shortcuts, profile panel, AI matches, block, privacy, favourites |
+| 06 | Networking and AI Matches | 29 | Find attendees, sort, randomize, reset, notes and category filters, shortcuts, profile panel, AI matches, block, privacy, favourites |
 | 07 | Chats | 7 | Message and reply, Active Chats, Request Received, Requested |
 | 08 | Meetings | 7 | Schedule, accept, decline, cancel, every meeting list and filter |
 | 09 | Event Wall | 11 | Posts, photos, reactions, comments, read more, share, report |
