@@ -18,6 +18,7 @@ import com.Page.App_Page;
 import com.Page.Login_Page;
 import com.Page.Module_Page;
 import com.Page.Travel_Page;
+import com.Utils.AppNames;
 import com.Utils.ConfigReader;
 
 /*
@@ -128,7 +129,7 @@ public class Test_047_MoreNegatives extends Base {
     private List<String> listNames() {
 
         return (List<String>) js("const h=[...document.querySelectorAll('section.wrapper h3, section.wrapper h4')]"
-                + ".find(e => /^(Speakers|Exhibitors) \\(\\d+\\)$/.test(e.textContent.trim()));"
+                + ".find(e => /^(Speakers|" + AppNames.EXHIBITORS + ") \\(\\d+\\)$/.test(e.textContent.trim()));"
                 + " if (!h) return [];"
                 + " const all=[...document.querySelectorAll('section.wrapper h4, section.wrapper h5')]"
                 + ".filter(e => !e.closest('.offcanvas') && (h.compareDocumentPosition(e) & 4));"
@@ -138,7 +139,7 @@ public class Test_047_MoreNegatives extends Base {
     private int listTotal() {
 
         Object n = js("const h=[...document.querySelectorAll('section.wrapper h3, section.wrapper h4')]"
-                + ".find(e => /^(Speakers|Exhibitors) \\(\\d+\\)$/.test(e.textContent.trim()));"
+                + ".find(e => /^(Speakers|" + AppNames.EXHIBITORS + ") \\(\\d+\\)$/.test(e.textContent.trim()));"
                 + " return h ? parseInt(h.textContent.replace(/\\D/g,'')) : -1;");
 
         return ((Number) n).intValue();

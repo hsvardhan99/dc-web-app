@@ -9,6 +9,11 @@ and the pages that no menu links to.
 Sections follow the suite's flow (`testng.xml`, modules 01 to 16).
 Test names are `Class.method`; the class files are under `src/test/java/com/Test/<module folder>/`.
 
+**Staging and production:** since 23 Dec 2026 the suite runs on staging. Staging calls Exhibitors "Partners" and Partners
+"Sponsors", opens Agenda as its own page, and shows a guest two Sessions tabs instead of four. The `url` in `config.properties`
+decides which of these the tests expect (`Utils/AppNames.java`). So far only the tests that need no login have run on staging;
+for the others, ✅ and ❌ come from production runs on 22 and 23 Dec, and the two personal page layout tests have not run yet.
+
 Legend: ✅ covered · ⚠️ covered as far as the event allows today (see [Limits](#limits)) · ❌ the test finds an app bug
 
 Each part is checked both ways where the app allows it: **positive** (it works with good input) and
@@ -30,7 +35,7 @@ Negative checks are marked **(−)**.
 | | (−) Symbols, script (XSS), SQL, 300 characters, spaces only: no crash, no error, nothing runs | ✅ `Test_045_SearchNegatives.verifyGlobalSearchOddInput` |
 | Login wall | Guest sees modules; (−) is asked to log in for personal ones | ✅ `Test_004_LoginRequired`, `Test_007_GuestModules` |
 | Scrolling | Long pages, inner lists, endless lists; (−) the endless attendee list stops at the total and never restarts (`Test_048.verifyEndlessAttendeeListStopsAtTheTotal`) | ✅ `Test_021_Scroll` (3 tests) |
-| Layout | Desktop, tablet, phone: page not wider than the screen, in the middle; (−) no broken pictures, no "undefined" text | ❌ `Test_056_PageLayout` (3 tests; phone fails, see [Known app issues](#known-app-issues-found-by-the-suite)) |
+| Layout | Desktop, tablet, phone: page not wider than the screen, in the middle; (−) no broken pictures, no "undefined" text | ❌ `Test_056_PageLayout` (5 tests, 17 open pages and 18 personal pages; phone and tablet fail, see [Known app issues](#known-app-issues-found-by-the-suite)) |
 | Empty states | (−) "No Data Found!" and status messages on every empty list | ✅ `Test_020_EmptyStates` |
 
 ## 01 Login and Access
@@ -105,7 +110,7 @@ Negative checks are marked **(−)**.
 
 | Sub-module | Sub-sub-module | Test |
 |---|---|---|
-| Agenda (menu) | Opens, download button, closes; (−) the download is a real PDF | ✅ `Test_015_Agenda` (3 tests); PDF download in `Test_029` |
+| Agenda (menu) | Opens its page, PDF drawn, download button, Back shows Home; (−) the download is a real PDF | ✅ `Test_015_Agenda` (3 tests); PDF download in `Test_029` |
 | Sessions tabs | All Sessions, AI Recommended, My Bookings, My Favourites | ✅ `Test_019_ModuleTabs.verifySessionsTabs`, `Test_034.verifySessionTabs` |
 | | (−) My Bookings lists no unbooked session | ✅ `Test_047.verifyMyBookingsHasNoUnbookedSession` |
 | Days | Every event day: sessions or (−) "No Data Found!" | ✅ `Test_020.verifyEverySessionDay` |
@@ -315,7 +320,8 @@ These parts depend on the state of the live event or on the suite's safety rules
 
 ## Known app issues found by the suite
 
-- **On a phone, Home and Sessions are wider than the screen.** The bottom menu bar is wider than the 430 pixel screen (Home about 440 to 510, Sessions 472), so the page can slide left and right. `Test_056_PageLayout.verifyLayoutOnPhone` fails on this.
+- **Production only: Agenda opened from the side menu has no visible download button.** Its icon is not drawn (0 x 0 pixels), so nobody can see or click it (seen 23 Dec). Staging opens Agenda as its own page, where the button is visible.
+- **On a phone and a tablet, some pages are wider than the screen.** On staging: phone (430 wide) Home, Sessions and Speakers up to about 473; tablet (768 wide) Home and Speakers up to about 796. The page can then slide left and right. It does not happen on every load. On Home the cause seen on a phone is the bottom menu bar. `Test_056_PageLayout.verifyLayoutOnPhone` and `verifyLayoutOnTablet` fail on this.
 - **A session that does not exist is shown with a made-up time.** `/session/99999999` opens "Session Details" with today's date and the current time instead of "not found". `Test_055_DirectPages.verifyUnknownSessionIsNotShownAsReal` fails on this.
 - **The side menu never marks "Sessions" as active.** This happens on `/sessions` and on its sub-pages (`/sessions/ai`, `/sessions/my-bookings`, `/sessions/mine`); every other menu item is marked active on its own pages. `Test_036_NavigationShell.verifyEverySideMenuItemOpensItsPage` fails on this until it is fixed.
 - **Edit Profile saves a website that is not a web address.** "not a web address" is saved as the website with no error, although the LinkedIn field refuses the same kind of value ("The linkedin must be a valid URL."). `Test_043_EditProfileNegative.verifyInvalidLinksAreRefused` fails on this. The test puts the original website back afterwards.

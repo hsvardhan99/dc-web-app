@@ -6,6 +6,7 @@ import org.testng.asserts.SoftAssert;
 import com.Base.Base;
 import com.Listeners.RetryAnalizer;
 import com.Page.Module_Page;
+import com.Utils.AppNames;
 
 // Opens the modules that a guest can use. No login needed.
 public class Test_007_GuestModules extends Base {
@@ -13,10 +14,9 @@ public class Test_007_GuestModules extends Base {
     // Each line: page address, page title, then the tabs on that page.
     // To add a module, just add a line.
     private final String[][] MODULES = {
-            {"directory/exhibitors", "Exhibitors", "AI Matches"},
-            {"sessions", "Sessions", "All Sessions", "AI Recommended",
-                    "My Bookings", "My Favourites"},
-            {"sponsors", "Partners"},
+            {"directory/exhibitors", AppNames.EXHIBITORS, "AI Matches"},
+            {"sessions", "Sessions", "All Sessions", "AI Recommended"},
+            {"sponsors", AppNames.PARTNERS},
             {"faqs", "Helpdesk", "FAQs", "Contact Us", "Support Chat"},
             {"directory/networking", "Networking", "AI Matches"},
             {"resourceCenter", "Resource Center"},
@@ -24,6 +24,7 @@ public class Test_007_GuestModules extends Base {
             {"pages/social-wall", "Social Wall"},
             {"pages/floor-plan", "Floor Plan"},
             {"near-by-attractions", "Nearby Attractions"},
+            {"agenda", "Agenda"},
             {"info/info", "Infodesk", "About", "User Guide", "Do's & Don'ts"}
     };
 
@@ -56,6 +57,13 @@ public class Test_007_GuestModules extends Base {
             }
 
             System.out.println("Checked: " + title);
+        }
+
+        // Production also shows a guest these two tabs; staging does not
+        if (!AppNames.STAGING) {
+            modulePage.openModule("sessions");
+            softAssert.assertTrue(modulePage.isTabShown("My Bookings"), "Sessions is missing the tab: My Bookings");
+            softAssert.assertTrue(modulePage.isTabShown("My Favourites"), "Sessions is missing the tab: My Favourites");
         }
 
         softAssert.assertAll();

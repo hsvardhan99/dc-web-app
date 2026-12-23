@@ -1,8 +1,8 @@
 # Event App Test Automation
 
-Automated end-to-end tests for the Dreamcast event app (`https://eventapp.dreamcast.in/eapp`).
+Automated end-to-end tests for the Dreamcast event app (staging: `https://staging-eventapp.dreamcast.in/eapp`).
 The tests are written in Java 25 with Selenium 4.35 and TestNG 7.11, and use the Page Object Model.
-There are 230 tests in 16 modules, run in the order a user moves through the app.
+There are 232 tests in 16 modules, run in the order a user moves through the app.
 [COVERAGE.md](COVERAGE.md) maps every module, sub-module and sub-sub-module of the app to the tests that check it, positive and negative.
 
 ## Test flow
@@ -12,7 +12,7 @@ There are 230 tests in 16 modules, run in the order a user moves through the app
 | # | Module | Tests | Covers |
 |---|--------|------:|--------|
 | 01 | Login and Access | 24 | OTP login, wrong email and OTP, password login, magic link, forgot and reset password, guest access, log out, same user on several devices and browsers |
-| 02 | Home and Navigation | 31 | Side menu, header icons, banner slides, shortcuts and tiles, Home sections and links, every module opens, global search, scrolling, empty states, layout on desktop, tablet and phone, Gallery, Certificate, deep links |
+| 02 | Home and Navigation | 33 | Side menu, header icons, banner slides, shortcuts and tiles, Home sections and links, every module opens, global search, scrolling, empty states, layout on desktop, tablet and phone, Gallery, Certificate, deep links |
 | 03 | My Profile and Settings | 15 | Edit profile, photo upload, profile sections and links, settings, privacy, timezone, profile shortcuts |
 | 04 | Agenda and Sessions | 18 | Agenda, session days and tabs, details panel (Ask A Question, Feedback, Polls, calendar), Watch, bookmark, search, calendar |
 | 05 | Speakers, Exhibitors and Partners | 20 | Featured rows, search, filters, profiles, load more, exhibitor pages, videos, briefcase, partners |
@@ -71,10 +71,11 @@ Reports are written to `test-output/`. `ExtentReport_<date>.html` shows each mod
 
 ## Test users and safety rules
 
-The tests run against the live event with two test attendees: user 1 and user 2, set in `config.properties`.
+The tests run against the staging event, not production, with two test attendees: user 1 and user 2, set in `config.properties`.
 
 - The app allows one session per user: a fresh login signs the user out of every other browser (`Test_053_MultiDeviceLogin` checks this). Don't run two suites at the same time; they sign each other out and change each other's leaderboard points.
 - The OTP can be requested about once every 30 seconds per email.
+- If the app refuses an OTP, that user is not tried again in the same run, so a wrong OTP cannot lock the account.
 - Event Wall posts start with `[Automation test]`, and the test deletes them afterwards.
 - Chats, meetings, blocking and favourites happen only between the two test users. The tests undo their changes.
 - Uploads are removed afterwards.

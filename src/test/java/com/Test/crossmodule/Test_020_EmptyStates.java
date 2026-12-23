@@ -9,6 +9,7 @@ import com.Base.Base;
 import com.Page.Login_Page;
 import com.Page.Module_Page;
 import com.Page.Sessions_Page;
+import com.Utils.AppNames;
 import com.Utils.ConfigReader;
 
 /*
@@ -39,7 +40,7 @@ public class Test_020_EmptyStates extends Base {
             {"resourceCenter", "Resource Center", "Sample", "pdf", "Pdf"},
             {"pages/photo-booth", "Photobooth", "Photo"},
             {"feedback/event", "Feedback", "already submitted", "Submit"},
-            {"sponsors", "Partners", "Platinum", "Gold", "Silver"}
+            {"sponsors", AppNames.PARTNERS, "Platinum", "Gold", "Silver"}
     };
 
     @Test

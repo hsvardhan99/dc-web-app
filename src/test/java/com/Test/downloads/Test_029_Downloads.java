@@ -103,7 +103,7 @@ public class Test_029_Downloads extends Base {
 
         WaitUtils wait = new WaitUtils(driver);
 
-        wait.jsClick(By.xpath("//a[starts-with(@href,'/eapp/navigation/pdf/')][normalize-space()='Agenda']"));
+        wait.jsClick(By.xpath("//aside//a[normalize-space()='Agenda']"));
 
         Documents_Page docs = new Documents_Page(driver);
 

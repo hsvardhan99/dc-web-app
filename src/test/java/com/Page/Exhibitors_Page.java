@@ -9,6 +9,7 @@ import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 
+import com.Utils.AppNames;
 import com.Utils.WaitUtils;
 
 public class Exhibitors_Page {
@@ -23,10 +24,13 @@ public class Exhibitors_Page {
     private final @NonNull By SEARCH_BOX =
             By.xpath("//main//input[@name='text']");
 
-    // Names below the "Exhibitors (44)" heading (Featured are not included)
+    // The heading with the total, for example "Partners (29)"
+    private static final String HEADING =
+            "//main//h3[starts-with(normalize-space(),'" + AppNames.EXHIBITORS + " (')]";
+
+    // Names below that heading (Featured are not included)
     private final @NonNull By EXHIBITOR_NAMES =
-            By.xpath("//main//h3[starts-with(normalize-space(),'Exhibitors (')]"
-                    + "/following::h5[contains(@class,'text-capitalize')]");
+            By.xpath(HEADING + "/following::h5[contains(@class,'text-capitalize')]");
 
     private final @NonNull By NO_DATA =
             By.xpath("//section[contains(@class,'wrapper')]//h3[normalize-space()='No Data Found!']");
@@ -78,10 +82,10 @@ public class Exhibitors_Page {
         return wait.isVisible(NO_DATA);
     }
 
-    // The number in the "Exhibitors (44)" heading (-1 when not shown)
+    // The number in the heading, for example 29 in "Partners (29)" (-1 when not shown)
     public int getTotalCount() {
 
-        String heading = wait.waitForVisible(By.xpath("//main//h3[starts-with(normalize-space(),'Exhibitors (')]")).getText();
+        String heading = wait.waitForVisible(By.xpath(HEADING)).getText();
 
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\((\\d+)\\)").matcher(heading);
 

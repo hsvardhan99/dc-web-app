@@ -60,6 +60,9 @@ public class ProfileSettings_Page {
         wait.safeClick(MUTE_SWITCH);
 
         wait.until(d -> isMuted() != before);
+
+        // The switch changes at once; give the app time to save it
+        App_Page.sleep(3000);
     }
 
     public void setMuted(boolean muted) {

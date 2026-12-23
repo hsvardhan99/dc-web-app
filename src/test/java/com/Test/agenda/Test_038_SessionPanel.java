@@ -48,35 +48,66 @@ public class Test_038_SessionPanel extends Base {
         return ((JavascriptExecutor) driver).executeScript(script, args);
     }
 
-    // Opens the first AI Recommended session; when that list is empty
-    // (it changes from day to day), the first session on any event day
-    private String openFirstSession() {
+    // How many sessions are opened, at most, to find one with a button
+    private static final int SESSIONS_TO_TRY = 15;
+
+    private int sessionsTried;
+
+    /*
+     * Opens a session whose panel has this button and returns its title.
+     * Not every session has every button, so AI Recommended is tried first,
+     * then each day of the event. Skips the test when none has it.
+     */
+    private String openSessionWith(String button) {
+
+        sessionsTried = 0;
 
         app.open("sessions/ai");
 
-        List<String> titles = app.getSessionTitles();
+        String title = openShownSessionWith(button);
 
-        if (titles.isEmpty()) {
+        if (title.isEmpty()) {
 
             Sessions_Page sessions = new Sessions_Page(driver);
             sessions.open();
 
             for (String day : sessions.getDayLabels()) {
+
                 app.selectSessionDay(day);
-                titles = app.getSessionTitles();
-                if (!titles.isEmpty()) {
+                title = openShownSessionWith(button);
+
+                if (!title.isEmpty() || sessionsTried >= SESSIONS_TO_TRY) {
                     break;
                 }
             }
         }
 
-        if (titles.isEmpty()) {
-            throw new SkipException("No day of the event has a session to open.");
+        if (title.isEmpty()) {
+            throw new SkipException("None of the " + sessionsTried + " sessions opened has '" + button + "'.");
         }
 
-        app.openSessionDetails(titles.get(0));
+        return title;
+    }
 
-        return titles.get(0);
+    // The same, for the sessions listed now. Returns "" when none has the button.
+    private String openShownSessionWith(String button) {
+
+        for (String title : app.getSessionTitles()) {
+
+            if (sessionsTried++ >= SESSIONS_TO_TRY) {
+                break;
+            }
+
+            app.openSessionDetails(title);
+
+            if (app.waitForPanelText(button, 3)) {
+                return title;
+            }
+
+            app.closePanel();
+        }
+
+        return "";
     }
 
     // Clicks the tab in the open panel whose text is exactly this
@@ -106,7 +137,7 @@ public class Test_038_SessionPanel extends Base {
 
         login();
 
-        String title = openFirstSession();
+        String title = openSessionWith("Ask A Question");
 
         String panel = app.openPanelText();
 
@@ -164,7 +195,7 @@ public class Test_038_SessionPanel extends Base {
 
         login();
 
-        openFirstSession();
+        openSessionWith("Add");
 
         List<String> choices = new ArrayList<>();
         List<String> links = new ArrayList<>();
@@ -252,10 +283,10 @@ public class Test_038_SessionPanel extends Base {
                 + " return p ? p.innerText.replace(/\\s+/g,' ').trim() : '';"));
     }
 
-    // Opens the first session, its Ask A Question list, then the question form
+    // Opens a session, its Ask A Question list, then the question form
     private String openQuestionForm() {
 
-        openFirstSession();
+        openSessionWith("Ask A Question");
 
         Assert.assertTrue(clickPanelTab("Ask A Question") && app.waitForPanelText("Ask Question", 10),
                 "'Ask A Question' did not open.");

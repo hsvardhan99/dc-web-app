@@ -5,7 +5,7 @@
 # APPLICATION
 # ==========================================
 
-url=https://eventapp.dreamcast.in/eapp/home
+url=https://staging-eventapp.dreamcast.in/eapp/home
 browser=chrome
 
 # ------------------------------------------

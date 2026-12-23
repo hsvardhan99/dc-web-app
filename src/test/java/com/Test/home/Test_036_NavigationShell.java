@@ -15,6 +15,7 @@ import org.testng.asserts.SoftAssert;
 import com.Base.Base;
 import com.Page.App_Page;
 import com.Page.Login_Page;
+import com.Utils.AppNames;
 import com.Utils.ConfigReader;
 import com.Utils.WaitUtils;
 
@@ -105,8 +106,8 @@ public class Test_036_NavigationShell extends Base {
 
         SoftAssert softAssert = new SoftAssert();
 
-        String[] expected = {"Home", "Leaderboard", "Travel Desk", "Quiz", "My Badge", "Networking", "Exhibitors",
-                "Speakers", "Agenda", "Helpdesk", "Partners", "Sessions", "Event Feed", "Briefcase", "Social Wall",
+        String[] expected = {"Home", "Leaderboard", "Travel Desk", "Quiz", "My Badge", "Networking", AppNames.EXHIBITORS,
+                "Speakers", "Agenda", "Helpdesk", AppNames.PARTNERS, "Sessions", "Event Feed", "Briefcase", "Social Wall",
                 "My Meetings", "AI Gallery", "AI Matches", "Floor Plan", "PhotoBooth", "Nearby Attractions", "Poll",
                 "Resource Center", "Infodesk", "My Profile", "Feedback"};
 
@@ -238,7 +239,7 @@ public class Test_036_NavigationShell extends Base {
                 {"My Profile", "/profile/mine"},
                 {"Favourites", "/favourite"},
                 // feature tiles
-                {"Exhibitors", "/directory/exhibitors"},
+                {AppNames.EXHIBITORS, "/directory/exhibitors"},
                 {"AI Gallery", "/pages/picbot-ai"},
                 {"Speakers", "/directory/speakers"},
                 {"Floor Plan", "/pages/floor-plan"}

@@ -8,36 +8,36 @@ import org.testng.annotations.Test;
 
 import com.Base.Base;
 import com.Listeners.RetryAnalizer;
+import com.Page.Module_Page;
+import com.Utils.AppNames;
 import com.Utils.WaitUtils;
 
-// Agenda, from the side menu. No login needed.
-// It opens a full-screen panel that shows the agenda PDF on the same page.
+// Agenda in the side menu. No login needed.
+// It shows the agenda PDF: staging on its own page (/agenda), production in a
+// panel on top of the page.
 public class Test_015_Agenda extends Base {
 
-    private final @NonNull By AGENDA_MENU =
-            By.xpath("//aside//a[normalize-space()='Agenda']");
-
-    // The open panel with the title "Agenda"
-    private static final String PANEL =
-            "//div[contains(concat(' ', normalize-space(@class), ' '), ' offcanvas ')"
-            + " and contains(concat(' ', normalize-space(@class), ' '), ' show ')]"
-            + "[.//h2[normalize-space()='Agenda']]";
-
-    private final @NonNull By AGENDA_PANEL = By.xpath(PANEL);
+    private final @NonNull By AGENDA_MENU = By.xpath("//aside//a[normalize-space()='Agenda']");
 
     // The PDF is drawn on a canvas inside this box
-    private final @NonNull By PDF_PAGE = By.xpath(PANEL + "//div[@id='pdfViewerContainer']//canvas");
+    private final @NonNull By PDF_PAGE = By.xpath("//div[@id='pdfViewerContainer']//canvas");
 
-    private final @NonNull By DOWNLOAD = By.xpath(PANEL + "//icon[@src='download']/parent::a");
+    // "Agenda" at the top of the page or panel
+    private final @NonNull By TITLE = By.xpath("//*[self::h1 or self::h2][normalize-space()='Agenda']");
 
-    private final @NonNull By CLOSE = By.xpath(PANEL + "//a[@aria-label='Close']");
+    // The download button, just above the PDF
+    private final @NonNull By DOWNLOAD = By.xpath("//div[@id='pdfViewerContainer']"
+            + "/preceding-sibling::div[contains(@class,'justify-content-end')]//a");
+
+    // Production only: the back arrow of the panel
+    private final @NonNull By CLOSE_PANEL =
+            By.xpath("//div[contains(@class,'offcanvas') and contains(@class,'show')]//a[@aria-label='Close']");
 
     // The PDF is sometimes slow to download and draw
     private static final int PDF_WAIT_SECONDS = 45;
 
-    // Positive: Agenda opens the panel and the PDF is drawn
-    @Test(retryAnalyzer = RetryAnalizer.class)
-    public void verifyAgendaOpens() {
+    // Clicks Agenda in the side menu and waits for it
+    private WaitUtils openAgenda() {
 
         WaitUtils wait = new WaitUtils(driver);
 
@@ -45,7 +45,16 @@ public class Test_015_Agenda extends Base {
 
         wait.safeClick(AGENDA_MENU);
 
-        Assert.assertTrue(wait.isVisible(AGENDA_PANEL), "The Agenda panel did not open.");
+        Assert.assertTrue(wait.isVisible(TITLE), "Agenda did not open.");
+
+        return wait;
+    }
+
+    // Positive: Agenda opens and the PDF is drawn
+    @Test(retryAnalyzer = RetryAnalizer.class)
+    public void verifyAgendaOpens() {
+
+        WaitUtils wait = openAgenda();
 
         Assert.assertTrue(
                 wait.isVisible(PDF_PAGE, PDF_WAIT_SECONDS),
@@ -64,41 +73,30 @@ public class Test_015_Agenda extends Base {
     @Test(retryAnalyzer = RetryAnalizer.class)
     public void verifyAgendaDownloadButtonIsShown() {
 
-        WaitUtils wait = new WaitUtils(driver);
-
-        wait.waitForPageLoad();
-
-        wait.safeClick(AGENDA_MENU);
+        WaitUtils wait = openAgenda();
 
         Assert.assertTrue(
                 wait.isVisible(PDF_PAGE, PDF_WAIT_SECONDS),
                 "The agenda PDF did not appear within " + PDF_WAIT_SECONDS + " seconds."
         );
 
-        Assert.assertTrue(
-                wait.isVisible(DOWNLOAD, 5),
-                "The download button is in the page but has no visible icon (0 x 0 pixels), "
-                        + "so users cannot see or click it."
-        );
+        Assert.assertTrue(wait.isVisible(DOWNLOAD, 5), "The download button is not visible.");
     }
 
-    // Positive: the back arrow closes the Agenda panel
+    // Positive: closing Agenda (staging: the browser's Back button) shows Home again
     @Test(retryAnalyzer = RetryAnalizer.class)
     public void verifyAgendaCloses() {
 
-        WaitUtils wait = new WaitUtils(driver);
+        WaitUtils wait = openAgenda();
 
-        wait.waitForPageLoad();
+        if (AppNames.STAGING) {
+            driver.navigate().back();
+        } else {
+            wait.safeClick(CLOSE_PANEL);
+        }
 
-        wait.safeClick(AGENDA_MENU);
+        Assert.assertTrue(new Module_Page(driver).isUrlContaining("/home"), "Home is not shown after closing Agenda.");
 
-        wait.waitForVisible(AGENDA_PANEL);
-
-        wait.safeClick(CLOSE);
-
-        Assert.assertTrue(
-                wait.waitForInvisible(AGENDA_PANEL),
-                "The Agenda panel did not close."
-        );
+        Assert.assertTrue(wait.waitForInvisible(PDF_PAGE), "The agenda PDF is still shown on Home.");
     }
 }

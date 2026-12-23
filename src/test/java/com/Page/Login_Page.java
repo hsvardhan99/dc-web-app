@@ -1,6 +1,7 @@
 package com.Page;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -37,7 +38,14 @@ public class Login_Page {
     // One is saved per email, so two users can each reuse their own.
     public record Session(Map<String, String> storage, Set<Cookie> cookies) {}
 
+    private static final String OTP_REFUSED = "The app refused the OTP in config.properties"
+            + " (wrong OTP, or the user is not registered on this site): ";
+
     private static final Map<String, Session> savedLogins = new HashMap<>();
+
+    // Emails whose OTP the app refused in this run. They are not tried again,
+    // so a wrong OTP in config.properties cannot lock the account.
+    private static final Set<String> refusedLogins = new HashSet<>();
 
     // How long to keep asking for an OTP while the server says "wait"
     private static final int OTP_REQUEST_TIMEOUT_SECONDS = 90;
@@ -232,6 +240,12 @@ public class Login_Page {
                 : "";
     }
 
+    private boolean isOtpRefused() {
+
+        return driver.findElements(TOAST).stream()
+                .anyMatch(toast -> toast.getText().contains("Invalid or expired OTP"));
+    }
+
     // ============================================================
     // LOGIN STATE
     // ============================================================
@@ -306,6 +320,10 @@ public class Login_Page {
      */
     public void loginWithOtp(String email, String otp) {
 
+        if (refusedLogins.contains(email)) {
+            throw new IllegalStateException(OTP_REFUSED + email);
+        }
+
         openLoginScreen();
 
         requestOtp(email);
@@ -313,6 +331,13 @@ public class Login_Page {
         enterOTP(otp);
 
         clickSignIn();
+
+        wait.until(d -> hasLoginToken() || isOtpRefused());
+
+        if (!hasLoginToken()) {
+            refusedLogins.add(email);
+            throw new IllegalStateException(OTP_REFUSED + email);
+        }
 
         waitForLoginCompletion();
 
