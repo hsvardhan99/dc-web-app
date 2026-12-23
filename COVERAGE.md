@@ -3,6 +3,8 @@
 Every module, sub-module and sub-sub-module of the event app (`/eapp`), and the test that checks it.
 The tree was taken from a read-only crawl of the live app on 22 Dec 2026, logged in as test user 1:
 the 28 items of the side menu, the header icons, about 50 pages, and the panels, tabs, filters and buttons on each.
+On 23 Dec 2026 it was compared with the list of page addresses inside the app itself, which added the login screens
+and the pages that no menu links to.
 
 Sections follow the suite's flow (`testng.xml`, modules 01 to 16).
 Test names are `Class.method`; the class files are under `src/test/java/com/Test/<module folder>/`.
@@ -28,6 +30,7 @@ Negative checks are marked **(−)**.
 | | (−) Symbols, script (XSS), SQL, 300 characters, spaces only: no crash, no error, nothing runs | ✅ `Test_045_SearchNegatives.verifyGlobalSearchOddInput` |
 | Login wall | Guest sees modules; (−) is asked to log in for personal ones | ✅ `Test_004_LoginRequired`, `Test_007_GuestModules` |
 | Scrolling | Long pages, inner lists, endless lists; (−) the endless attendee list stops at the total and never restarts (`Test_048.verifyEndlessAttendeeListStopsAtTheTotal`) | ✅ `Test_021_Scroll` (3 tests) |
+| Layout | Desktop, tablet, phone: page not wider than the screen, in the middle; (−) no broken pictures, no "undefined" text | ❌ `Test_056_PageLayout` (3 tests; phone fails, see [Known app issues](#known-app-issues-found-by-the-suite)) |
 | Empty states | (−) "No Data Found!" and status messages on every empty list | ✅ `Test_020_EmptyStates` |
 
 ## 01 Login and Access
@@ -37,7 +40,7 @@ Negative checks are marked **(−)**.
 | Log in | Email → OTP → Sign in; (−) refusals in the next row | ✅ `Test_001_Login.verifyLogin` |
 | | (−) Empty email, wrong email, wrong OTP | ✅ `Test_009_LoginValidation` (3 tests) |
 | Guest | Modules open to guests; (−) Login Required pop-up on every personal module page | ✅ `Test_004_LoginRequired`, `Test_007_GuestModules` |
-| | (−) Login Required on every personal sub-page too (My Calendar, My Bookings, Privacy, Time Zone, Scan, Contacts, Invites, Personal notifications, Favourites tabs, Travel tabs, AI Matches tabs) | ✅ `Test_048_AccessAndListNegatives.verifyGuestCannotOpenPersonalSubPages` |
+| | (−) Login Required on every personal sub-page too (My Calendar, My Bookings, Privacy, Time Zone, Scan, Contacts, Invites, Personal notifications, Favourites tabs, Travel tabs, AI Matches tabs, Edit Profile, AI Profile, Certificate, Gallery, Support Chat, a meeting, a deep link) | ✅ `Test_048_AccessAndListNegatives.verifyGuestCannotOpenPersonalSubPages` |
 | Log out | Log out; (−) Cancel on the confirmation keeps you logged in | ✅ `Test_010_Logout` (2 tests) |
 | Same user, several devices | The same email logs in on a second device (desktop → iPhone) and opens the same account | ✅ `Test_053_MultiDeviceLogin.verifySameEmailCanLogInOnASecondDevice` |
 | | Two different users stay logged in at the same time | ✅ `Test_053.verifyDifferentUsersStayLoggedInTogether` |
@@ -49,6 +52,11 @@ Negative checks are marked **(−)**.
 | | (−) A wrong OTP on a second device keeps the first one logged in | ✅ `Test_053.verifyWrongOtpOnSecondDeviceKeepsFirstLoggedIn` |
 | | (−) Asking for an OTP on a second device and not finishing keeps the first one logged in | ✅ `Test_053.verifyUnfinishedLoginOnSecondDeviceKeepsFirstLoggedIn` |
 | | (−) An email with spaces around it is refused with a message (or trimmed to the same account) | ✅ `Test_053.verifyEmailWithSpacesOnSecondDevice` |
+| Other login screens | Password login: boxes, hidden password, links to SignUp, Forgot Password, OTP and Magic Link | ✅ `Test_054_LoginOptions.verifyPasswordLoginScreenAndLinks` |
+| | (−) Password login: empty boxes, wrong email, short password refused | ✅ `Test_054.verifyPasswordLoginRefusesWrongInput` |
+| | (−) Magic Link and Forgot Password: empty and wrong email refused | ✅ `Test_054.verifyMagicLinkAndForgotPasswordRefuseWrongEmail` |
+| | (−) Reset password: empty and different passwords refused | ✅ `Test_054.verifyResetPasswordRefusesWrongInput` |
+| | (−) Made-up login links do not log anyone in | ✅ `Test_054.verifyMadeUpLoginLinksDoNotLogIn` |
 
 ## 02 Home and Navigation
 
@@ -67,6 +75,11 @@ Negative checks are marked **(−)**.
 | External links (−) | No empty, "undefined" or plain-http link on Home, Infodesk, Nearby Attractions, My Profile, Helpdesk | ✅ `Test_047_MoreNegatives.verifyNoBrokenOrInsecureExternalLinks` |
 | Every module | Each module page opens with its title and tabs; (−) a guest is asked to log in (`Test_004`) | ✅ `Test_005_ViewModules` |
 | Global search | Exhibitors, Speakers, Networking, Sessions tabs; match; (−) no match; AI Matches search | ✅ `Test_011_Search` (4 tests) |
+| Pages outside the menu | Gallery: Images and Videos tabs, or (−) empty state | ✅ `Test_055_DirectPages.verifyGalleryTabs` |
+| | Certificate, AI Profile Preview (never saved), AI Matches > Speakers, Picbot | ✅ `Test_055.verifyPagesOutsideTheMenuOpen` |
+| Deep links | `/dl?page=...` opens the named page; (−) an unknown page does not break the app | ✅ `Test_055.verifyDeepLinks` |
+| Unknown ids (−) | Meeting goes back to My Meetings; speaker and partner show no "undefined" | ✅ `Test_055.verifyUnknownIdsDoNotBreakThePage` |
+| | Session that does not exist is not shown as a real one | ❌ `Test_055.verifyUnknownSessionIsNotShownAsReal` (see [Known app issues](#known-app-issues-found-by-the-suite)) |
 
 ## 03 My Profile and Settings
 
@@ -302,6 +315,8 @@ These parts depend on the state of the live event or on the suite's safety rules
 
 ## Known app issues found by the suite
 
+- **On a phone, Home and Sessions are wider than the screen.** The bottom menu bar is wider than the 430 pixel screen (Home about 440 to 510, Sessions 472), so the page can slide left and right. `Test_056_PageLayout.verifyLayoutOnPhone` fails on this.
+- **A session that does not exist is shown with a made-up time.** `/session/99999999` opens "Session Details" with today's date and the current time instead of "not found". `Test_055_DirectPages.verifyUnknownSessionIsNotShownAsReal` fails on this.
 - **The side menu never marks "Sessions" as active.** This happens on `/sessions` and on its sub-pages (`/sessions/ai`, `/sessions/my-bookings`, `/sessions/mine`); every other menu item is marked active on its own pages. `Test_036_NavigationShell.verifyEverySideMenuItemOpensItsPage` fails on this until it is fixed.
 - **Edit Profile saves a website that is not a web address.** "not a web address" is saved as the website with no error, although the LinkedIn field refuses the same kind of value ("The linkedin must be a valid URL."). `Test_043_EditProfileNegative.verifyInvalidLinksAreRefused` fails on this. The test puts the original website back afterwards.
 - **"Open to networking" off does not hide the user (to be confirmed).** With the switch off, the other test user still finds the user in Networking. If the switch is meant to do something else, `Test_049_OpenToNetworkingTwoUsers` should be changed. The test puts the switch back afterwards.
@@ -311,5 +326,7 @@ These parts depend on the state of the live event or on the suite's safety rules
 
 ## Not tested on purpose
 
+- **A real password login, magic link or password reset.** The test users log in by OTP, and these would send emails or change a password. Wrong input is tested instead.
+- **Pages that open blank in this event**: Venue Information and `navigation/pdf`. No menu links to them. Exhibitor Products and Services, `pages/contact-us`, `pages/md-message`, Favourites > Representatives and Ask A Question for the event did not finish loading in the check of 23 Dec, so whether this event uses them is to be confirmed.
 - **Spaces-only post, comment or support message.** If the app accepted one, a blank message would really be published to other attendees or to the organisers. Empty input is tested instead, and spaces-only is tested for chat between the two test users.
 - **Wrong input in the exhibitor Ask A Question and Feedback forms.** These forms are never submitted, by rule.

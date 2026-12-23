@@ -8,8 +8,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.openqa.selenium.Dimension;
-import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Point;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
@@ -33,6 +31,12 @@ import com.aventstack.extentreports.MediaEntityBuilder;
 // are started from the editor without testng.xml (TestNG keeps one per class).
 @Listeners(TestListener.class)
 public class Base {
+
+    // Window sizes in pixels. The app's page is 700 wide, so it fits in half a screen.
+    protected static final int HALF_WIDTH = 735;
+    private static final int PHONE_WIDTH = 500;
+    private static final int TABLET_WIDTH = 800;
+    private static final int WINDOW_HEIGHT = 890;
 
     protected WebDriver driver;
     protected ExtentReports extent;
@@ -79,9 +83,18 @@ public class Base {
 
         extent = ExtentReportManager.getReportInstance();
 
-        driver = openBrowser();
+        driver = openBrowser(null, firstWindowCorner());
 
         openApplication(driver);
+    }
+
+    /*
+     * Where the first window opens. null = full screen.
+     * TwoUserBase changes this, so its windows open side by side.
+     */
+    protected Point firstWindowCorner() {
+
+        return null;
     }
 
     /*
@@ -90,7 +103,7 @@ public class Base {
      */
     protected WebDriver openBrowser() {
 
-        return openBrowser(null);
+        return openBrowser(null, null);
     }
 
     /*
@@ -99,6 +112,19 @@ public class Base {
      * Pass null for a normal desktop Chrome. Used by the multi-device login tests.
      */
     protected WebDriver openBrowser(String phoneOrTablet) {
+
+        return openBrowser(phoneOrTablet, null);
+    }
+
+    /*
+     * Opens the window at its final size and place straight away. Moving or
+     * resizing a window after it opened makes the page jump on the screen.
+     *
+     *   corner given   half-screen window with its top left corner there
+     *   phone, tablet  narrow window, so the page fills it
+     *   otherwise      full screen
+     */
+    protected WebDriver openBrowser(String phoneOrTablet, Point corner) {
 
         ChromeOptions options = new ChromeOptions();
 
@@ -122,6 +148,12 @@ public class Base {
         if (isHeadless()) {
             options.addArguments("--headless=new");
             options.addArguments("--window-size=1920,1080");
+        } else if (corner != null) {
+            options.addArguments("--window-size=" + HALF_WIDTH + "," + WINDOW_HEIGHT);
+            options.addArguments("--window-position=" + corner.getX() + "," + corner.getY());
+        } else if (phoneOrTablet != null) {
+            int width = phoneOrTablet.startsWith("iPad") ? TABLET_WIDTH : PHONE_WIDTH;
+            options.addArguments("--window-size=" + width + "," + WINDOW_HEIGHT);
         } else {
             options.addArguments("--start-maximized");
         }
@@ -169,29 +201,6 @@ public class Base {
         System.out.println("Current URL: " + browser.getCurrentUrl());
         System.out.println("Page Title: " + browser.getTitle());
         System.out.println("========================================");
-    }
-
-    /*
-     * Puts two browsers side by side: the first on the left half of the
-     * screen, the second on the right half. Does nothing when headless.
-     */
-    protected void placeSideBySide(WebDriver left, WebDriver right) {
-
-        if (isHeadless()) {
-            return;
-        }
-
-        JavascriptExecutor js = (JavascriptExecutor) left;
-
-        int width = ((Number) Objects.requireNonNull(js.executeScript("return screen.availWidth"), "No screen width")).intValue();
-        int height = ((Number) Objects.requireNonNull(js.executeScript("return screen.availHeight"), "No screen height")).intValue();
-        int top = ((Number) Objects.requireNonNull(js.executeScript("return screen.availTop || 0"), "No screen top")).intValue();
-
-        left.manage().window().setPosition(new Point(0, top));
-        left.manage().window().setSize(new Dimension(width / 2, height));
-
-        right.manage().window().setPosition(new Point(width / 2, top));
-        right.manage().window().setSize(new Dimension(width - width / 2, height));
     }
 
     @AfterMethod

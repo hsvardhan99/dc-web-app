@@ -45,7 +45,15 @@ public class Test_048_AccessAndListNegatives extends Base {
             "travel/visa-informations",
             "travel/passport-informations",
             "recommendations/exhibitors",
-            "recommendations/sessions"
+            "recommendations/sessions",
+            "profile/edit-profile",
+            "profile/ai-profile",
+            "certificate",
+            "gallery/images",
+            "gallery/videos",
+            "support",
+            "meeting/99999999",
+            "dl?page=leaderboard"
     };
 
     /*

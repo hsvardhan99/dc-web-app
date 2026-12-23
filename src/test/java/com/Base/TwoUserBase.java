@@ -1,6 +1,7 @@
 package com.Base;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.Point;
 import org.openqa.selenium.WebDriver;
 import org.testng.annotations.BeforeMethod;
 
@@ -27,13 +28,18 @@ public class TwoUserBase extends Base {
     protected String user1Name;
     protected String user2Name;
 
+    // User 1's window opens on the left half of the screen
+    @Override
+    protected Point firstWindowCorner() {
+
+        return new Point(0, 0);
+    }
+
     // Runs after Base.setUp(), which opened the first browser
     @BeforeMethod
     public void setUpSecondUser() {
 
-        driver2 = openBrowser();
-
-        placeSideBySide(driver, driver2);
+        driver2 = openBrowser(null, new Point(HALF_WIDTH, 0));
 
         openApplication(driver2);
 

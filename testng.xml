@@ -12,7 +12,7 @@
         <listener class-name="com.Listeners.TestListener"/>
     </listeners>
 
-    <!-- Log in with OTP, wrong inputs, guest access, log out, same user on several devices -->
+    <!-- Log in with OTP, wrong inputs, guest access, log out, same user on several devices, password / magic link / reset screens -->
     <test name="01 Login and Access">
         <classes>
             <class name="com.Test.login.Test_001_Login"/>
@@ -21,6 +21,7 @@
             <class name="com.Test.login.Test_007_GuestModules"/>
             <class name="com.Test.login.Test_010_Logout"/>
             <class name="com.Test.login.Test_053_MultiDeviceLogin"/>
+            <class name="com.Test.login.Test_054_LoginOptions"/>
             <class name="com.Test.crossmodule.Test_048_AccessAndListNegatives">
                 <methods>
                     <include name="verifyGuestCannotOpenPersonalSubPages"/>
@@ -29,11 +30,13 @@
         </classes>
     </test>
 
-    <!-- Side menu, header icons, banner, shortcuts, Home sections and links, every module opens, global search, scrolling, empty states -->
+    <!-- Side menu, header icons, banner, shortcuts, Home sections and links, every module opens, global search, scrolling, empty states, layout on desktop / tablet / phone, pages outside the menu -->
     <test name="02 Home and Navigation">
         <classes>
             <class name="com.Test.home.Test_005_ViewModules"/>
             <class name="com.Test.home.Test_036_NavigationShell"/>
+            <class name="com.Test.home.Test_056_PageLayout"/>
+            <class name="com.Test.crossmodule.Test_055_DirectPages"/>
             <class name="com.Test.crossmodule.Test_032_MoreModules">
                 <methods>
                     <include name="verifyHomePageSections"/>
