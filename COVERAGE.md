@@ -12,7 +12,7 @@ Test names are `Class.method`; the class files are under `src/test/java/com/Test
 **Staging and production:** since 23 Dec 2026 the suite runs on staging. Staging calls Exhibitors "Partners" and Partners
 "Sponsors", opens Agenda as its own page, and shows a guest two Sessions tabs instead of four. The `url` in `config.properties`
 decides which of these the tests expect (`Utils/AppNames.java`). The tests refuse to run on production.
-✅ and ❌ below are the results on staging of 23 and 24 Dec 2026.
+✅ and ❌ below are the results on staging of the complete run of 24 Dec 2026 and its reruns.
 
 Legend: ✅ covered · ⚠️ covered as far as the event allows today (see [Limits](#limits)) · ❌ the test finds an app bug
 
@@ -99,7 +99,7 @@ Negative checks are marked **(−)**.
 | | (−) LinkedIn that is not a web address refused; website the same | ❌ `Test_043.verifyInvalidLinksAreRefused`: the website is not checked (see [Known app issues](#known-app-issues-found-by-the-suite)) |
 | | Photo upload and remove | ❌ `Test_031_Uploads.verifyProfilePhotoUploadAndRemove` |
 | | (−) A PDF is refused as photo ("Only PNG and JPEG images are allowed") | ✅ `Test_043.verifyNonImageFileIsNotUsedAsPhoto` |
-| Profile Settings | Settings pages open; Mute notifications saved; (−) a guest is asked to log in | ❌ `Test_013_ProfileSettings` (2 tests; the mute setting is not kept) |
+| Profile Settings | Settings pages open; Mute notifications saved; (−) a guest is asked to log in | ❌ `Test_013_ProfileSettings` (2 tests; the switch shows off although mute is saved) |
 | Privacy Preferences | 1-on-1 Chat, 1-2-1 Meeting, Make profile public | ✅ `Test_023_PrivacyAndTimezone.verifyPrivacyOptionsShown`, `verifyPrivacyChangeIsSaved` |
 | | (−) 1-on-1 Chat off: the other user has no Chat button | ✅ `Test_044_PrivacyBlocksOthers.verifyChatOffRemovesChatForOthers` |
 | | (−) 1-2-1 Meeting off: the other user has no Schedule 1-2-1 | ✅ `Test_044.verifyMeetingOffRemovesScheduleForOthers` |
@@ -346,7 +346,7 @@ These parts depend on the state of the live event or on the suite's safety rules
 - **Load More on Partners repeats partners and leaves others out.** Every page comes in a new random order, so 30 cards show only 22 or 23 different names. `Test_061_OrganiserSetup.verifyLoadMoreShowsEveryExhibitorOnce` fails on this.
 - **Two of the three active FAQs are missing in the web app.** The panel lists three with status Active; the server sends the web app one. `Test_061.verifyFaqsMatch` fails on this.
 - **Points for an accepted meeting go to the wrong person and rule.** The one who accepts is paid under "Meeting Requests accepted" instead of "accepting", and the one who asked gets nothing. `Test_052.verifyMeetingAcceptRewards` fails on this.
-- **Mute Notifications is not kept after a reload**, although the server answers without an error. `Test_013.verifyMuteNotificationIsSaved` fails on this.
+- **Mute Notifications always shows off after a reload**, although it is saved: the server stores 1, and the switch only shows on for `true`. A user who muted notifications cannot see it. `Test_013.verifyMuteNotificationIsSaved` fails on this.
 - **My Profile shows the initials instead of a newly uploaded photo.** `Test_031.verifyProfilePhotoUploadAndRemove` fails on this.
 - **My Badge > Add Manually does nothing on Submit**, even with a valid code. `Test_032.verifyAddManuallyRejectsEmptyAndUnknownCodes` fails on this.
 - **A downloaded contact card can say "undefined undefined" as the name.** `Test_029.verifyContactCardHasTheName` fails on this.

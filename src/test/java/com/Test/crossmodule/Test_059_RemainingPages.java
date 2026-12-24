@@ -31,6 +31,7 @@ public class Test_059_RemainingPages extends Base {
             {"comming-soon", "Coming Soon"},
             {"favourite/representatives", "Favourites"},
             {"embed-speakers", "Speakers"},
+            {"embed-sessions", "Sessions"},
             {"help-desk", "FAQs"},
             {"support", "Your query will be resolved"},
             {"certificate", "Certificate"},

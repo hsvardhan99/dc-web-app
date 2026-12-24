@@ -370,10 +370,13 @@ public class EditProfile_Page {
         wait.safeClick(saveChangesButton);
 
         // After a successful save, the app goes back to the first step,
-        // where the Next button is shown again.
-        wait.waitForVisible(
-                By.xpath("//button[normalize-space()='Next']")
-        );
+        // where the Next button is shown again. Staging sometimes needs
+        // more than 20 seconds to save.
+        By next = By.xpath("//button[normalize-space()='Next']");
+
+        if (!wait.isVisible(next, 60)) {
+            throw new org.openqa.selenium.TimeoutException("The profile was not saved within 60 seconds.");
+        }
     }
 
     // ============================================================

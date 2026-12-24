@@ -65,11 +65,18 @@ public class ProfileSettings_Page {
         App_Page.sleep(3000);
     }
 
+    /*
+     * Saves the wanted value. After a reload the switch always shows "off",
+     * even when "on" is saved, so it cannot be trusted: when it already shows
+     * the wanted value, it is clicked twice, so that the value really is sent.
+     */
     public void setMuted(boolean muted) {
 
-        if (isMuted() != muted) {
+        if (isMuted() == muted) {
             toggleMute();
         }
+
+        toggleMute();
     }
 
     public void openPrivacyPreference() {
