@@ -1,10 +1,12 @@
 package com.Test.eventinfo;
 
 import org.testng.Assert;
+import org.testng.SkipException;
 import org.testng.annotations.Test;
 
 import com.Base.Base;
 import com.Listeners.RetryAnalizer;
+import com.Page.App_Page;
 import com.Page.Feedback_Page;
 import com.Page.Login_Page;
 import com.Utils.ConfigReader;
@@ -17,14 +19,23 @@ import com.Utils.ConfigReader;
  */
 public class Test_012_Feedback extends Base {
 
+    // As user 2: user 1 has already given feedback on staging, so has no form any more
     private Feedback_Page openFeedback() {
 
         new Login_Page(driver).login(
-                ConfigReader.getProperty("username"),
-                ConfigReader.getProperty("otp")
+                ConfigReader.getProperty("username2"),
+                ConfigReader.getProperty("otp2")
         );
 
         Feedback_Page feedbackPage = new Feedback_Page(driver);
+
+        // Test_058 gives the feedback once, for its reward. After that there is no form to check.
+        App_Page app = new App_Page(driver);
+        app.open("feedback/event");
+
+        if (app.waitForPageText("already submitted your feedback", 5)) {
+            throw new SkipException("Both test users have given their feedback, so the form is no longer offered.");
+        }
 
         feedbackPage.openFeedback();
 

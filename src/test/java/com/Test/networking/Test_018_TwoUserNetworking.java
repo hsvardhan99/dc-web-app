@@ -57,7 +57,7 @@ public class Test_018_TwoUserNetworking extends TwoUserBase {
         Assert.assertEquals(networking.getResultCount(), 1,
                 "Searching '" + user2Name + "' did not return exactly one person.");
 
-        Assert.assertTrue(networking.getVisibleNames().contains(user2Name),
+        Assert.assertTrue(networking.isPersonShown(user2Name),
                 "Search result does not show " + user2Name + ": " + networking.getVisibleNames());
     }
 
@@ -68,7 +68,10 @@ public class Test_018_TwoUserNetworking extends TwoUserBase {
         List<WebElement> rows = new WaitUtils(browser).waitForVisibleCount(
                 By.xpath("//div[@id='ranking']//li[contains(@class,'border-bottom')]"), 3);
 
-        return rows.stream().limit(5).map(e -> e.getText().replaceAll("\\s+", " ")).toList();
+        // Your own row looks different ("You"), so the two test users are left out
+        return rows.stream().map(e -> e.getText().replaceAll("\\s+", " "))
+                .filter(row -> !row.contains(user1Name) && !row.contains(user2Name) && !row.contains(" You "))
+                .limit(5).toList();
     }
 
     // Both users see the same leaderboard

@@ -1,6 +1,7 @@
 package com.Test.agenda;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Set;
 
@@ -71,7 +72,11 @@ public class Test_038_SessionPanel extends Base {
             Sessions_Page sessions = new Sessions_Page(driver);
             sessions.open();
 
-            for (String day : sessions.getDayLabels()) {
+            // From the last day back: on staging the sessions with all their buttons are the late ones
+            List<String> days = new ArrayList<>(sessions.getDayLabels());
+            Collections.reverse(days);
+
+            for (String day : days) {
 
                 app.selectSessionDay(day);
                 title = openShownSessionWith(button);
@@ -146,7 +151,7 @@ public class Test_038_SessionPanel extends Base {
         SoftAssert softAssert = new SoftAssert();
 
         String[][] tabs = {
-                {"Ask A Question", "Ask Question"},
+                {"Ask A Question", "Question"},
                 {"Feedback", "Session Feedback"},
                 {"Polls", "Session Poll"}
         };
@@ -170,7 +175,7 @@ public class Test_038_SessionPanel extends Base {
             softAssert.assertTrue(opened && app.openPanelCount() >= 2, "'" + tab[0] + "' did not open its panel.");
             if (tab[0].equals("Ask A Question")) {
                 softAssert.assertTrue(top.contains(title), "'Ask A Question' does not name the session: " + top);
-                softAssert.assertTrue(top.contains("No Question Found!") || top.matches(".*\\?.*"),
+                softAssert.assertTrue(top.contains("No Question Found!") || top.matches(".*Total \\d+ questions.*") || top.contains("?"),
                         "'Ask A Question' shows neither questions nor 'No Question Found!': " + top);
             }
 
@@ -283,17 +288,21 @@ public class Test_038_SessionPanel extends Base {
                 + " return p ? p.innerText.replace(/\\s+/g,' ').trim() : '';"));
     }
 
+    // "Ask Question" while the list is empty, "Add New" when it has questions
+    private static final By NEW_QUESTION = By.xpath("(" + PANEL
+            + "//*[self::a or self::button][normalize-space()='Ask Question' or normalize-space()='Add New'])[last()]");
+
     // Opens a session, its Ask A Question list, then the question form
     private String openQuestionForm() {
 
         openSessionWith("Ask A Question");
 
-        Assert.assertTrue(clickPanelTab("Ask A Question") && app.waitForPanelText("Ask Question", 10),
+        Assert.assertTrue(clickPanelTab("Ask A Question") && wait.isVisible(NEW_QUESTION, 10),
                 "'Ask A Question' did not open.");
 
         String list = topPanel();
 
-        wait.jsClick(By.xpath("(" + PANEL + "//a[normalize-space()='Ask Question'])[last()]"));
+        wait.jsClick(NEW_QUESTION);
 
         Assert.assertTrue(app.waitForPanelText("Submit Question", 10), "The question form did not open.");
 
@@ -415,43 +424,37 @@ public class Test_038_SessionPanel extends Base {
 
         login();
 
-        app.open("sessions/ai");
+        // An upcoming session with these buttons. Past days are left out, since the
+        // app also labels some past sessions Upcoming.
+        Sessions_Page sessions = new Sessions_Page(driver);
+        sessions.open();
 
-        // An upcoming session
-        String upcoming = String.valueOf(js("const c=[...document.querySelectorAll('section.wrapper .timeline-event')]"
-                + ".find(c => !c.closest('.offcanvas') && c.innerText.includes('Upcoming'));"
-                + " return c ? c.querySelector('h4').textContent.trim() : '';"));
+        String upcoming = "";
+        sessionsTried = 0;
 
-        // AI Recommended changes from day to day: look on the event days from today on.
-        // Past days are left out, since the app also labels some past sessions Upcoming.
-        if (upcoming.isBlank()) {
+        for (String day : sessions.getDayLabels()) {
 
-            Sessions_Page sessions = new Sessions_Page(driver);
-            sessions.open();
+            if (isBeforeToday(day)) {
+                continue;
+            }
 
-            for (String day : sessions.getDayLabels()) {
+            app.selectSessionDay(day);
 
-                if (isBeforeToday(day)) {
-                    continue;
-                }
+            upcoming = openShownSessionWith("Feedback");
 
-                app.selectSessionDay(day);
+            if (!upcoming.isEmpty() && app.openPanelText().contains("Upcoming")) {
+                break;
+            }
 
-                upcoming = String.valueOf(js("const c=[...document.querySelectorAll('section.wrapper .timeline-event')]"
-                        + ".find(c => !c.closest('.offcanvas') && c.innerText.includes('Upcoming'));"
-                        + " return c ? c.querySelector('h4').textContent.trim() : '';"));
-
-                if (!upcoming.isBlank()) {
-                    break;
-                }
+            if (!upcoming.isEmpty()) {
+                app.closePanel();
+                upcoming = "";
             }
         }
 
         if (upcoming.isBlank()) {
-            throw new SkipException("No upcoming session to check.");
+            throw new SkipException("No upcoming session with a Feedback button to check.");
         }
-
-        app.openSessionDetails(upcoming);
 
         SoftAssert softAssert = new SoftAssert();
 
@@ -459,8 +462,7 @@ public class Test_038_SessionPanel extends Base {
 
         for (String[] tab : tabs) {
 
-            clickPanelTab(tab[0]);
-            app.waitForPanelText(tab[1], 10);
+            Assert.assertTrue(clickPanelTab(tab[0]) && app.waitForPanelText(tab[1], 10), "'" + tab[0] + "' did not open.");
 
             Object controls = js("const p=[...document.querySelectorAll('.offcanvas.show')].pop();"
                     + " return [...p.querySelectorAll('input[type=radio], input[type=checkbox], textarea, button, a.btn')]"

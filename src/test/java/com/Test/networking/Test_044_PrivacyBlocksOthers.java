@@ -66,7 +66,7 @@ public class Test_044_PrivacyBlocksOthers extends TwoUserBase {
         net2.open();
         net2.search(user1Name);
 
-        new WaitUtils(driver2).jsClick(By.xpath(App_Page.PAGE + "//h4[normalize-space()='" + user1Name + "']"));
+        net2.clickPerson(user1Name);
 
         Assert.assertTrue(app2.waitForPanelText(" Profile", 15), "User 2 could not open user 1's profile.");
         App_Page.sleep(1500);

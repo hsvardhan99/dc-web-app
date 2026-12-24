@@ -119,7 +119,7 @@ public class Module_Page {
     // Empty-state messages the app shows when a list has nothing in it
     public static final String[] EMPTY_MESSAGES = {
             "No Data Found!", "No Details Found!", "Sorry, no data available",
-            "No Active Poll Yet!", "hasn't started yet", "No Slots Available"
+            "No Active Poll Yet!", "already submitted your answer", "hasn't started yet", "No Slots Available"
     };
 
     // True when any of the texts is shown, waiting up to the given seconds

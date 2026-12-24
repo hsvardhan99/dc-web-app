@@ -10,6 +10,7 @@ import com.Base.Base;
 import com.Page.App_Page;
 import com.Page.Login_Page;
 import com.Utils.WaitUtils;
+import com.Utils.AppNames;
 import com.Utils.ConfigReader;
 
 /*
@@ -87,7 +88,7 @@ public class Test_042_FeaturedSections extends Base {
         SoftAssert softAssert = new SoftAssert();
 
         checkFeatured(app, "directory/speakers", "Featured Speakers", softAssert);
-        checkFeatured(app, "directory/exhibitors", "Featured Exhibitors", softAssert);
+        checkFeatured(app, "directory/exhibitors", AppNames.FEATURED_EXHIBITORS, softAssert);
 
         softAssert.assertAll();
     }

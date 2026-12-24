@@ -10,6 +10,7 @@ import org.openqa.selenium.JavascriptExecutor;
 import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import com.Utils.AppNames;
 
 import com.Utils.ConfigReader;
 import com.Utils.WaitUtils;
@@ -81,10 +82,40 @@ public class App_Page {
     // All the text of the page, spaces squeezed
     public String pageText() {
 
-        Object text = js("const s=document.querySelector('section.wrapper');"
+        Object text = js("const s=document.querySelector('section.wrapper') || document.querySelector('main section');"
                 + " return s ? s.innerText.replace(/\\s+/g,' ').trim() : '';");
 
         return text == null ? "" : text.toString();
+    }
+
+    /*
+     * Text inside the page's embedded frame (Social Wall, AI Gallery), which
+     * pageText() cannot see. Waits until there is some; "" when there is none.
+     */
+    public String frameText(int seconds) {
+
+        for (int i = 0; i < seconds; i++) {
+
+            List<WebElement> frames = driver.findElements(By.xpath(PAGE + "//iframe"));
+
+            if (!frames.isEmpty()) {
+                try {
+                    driver.switchTo().frame(frames.get(0));
+                    String text = driver.findElement(By.tagName("body")).getText().replaceAll("\\s+", " ").trim();
+                    if (!text.isEmpty()) {
+                        return text;
+                    }
+                } catch (org.openqa.selenium.WebDriverException e) {
+                    // the frame is still loading
+                } finally {
+                    driver.switchTo().defaultContent();
+                }
+            }
+
+            sleep(1000);
+        }
+
+        return "";
     }
 
     // Waits until the page shows this text (true) or the time runs out (false)
@@ -397,7 +428,7 @@ public class App_Page {
                 + "]/ancestor::div[contains(@class,'col-4')][1]"));
 
         wait.until(d -> WaitUtils.currentUrl(d).contains("/sponsor/detail/"));
-        wait.waitForVisible(By.xpath(PAGE + "//h1[normalize-space()='Partner Details']"));
+        wait.waitForVisible(By.xpath(PAGE + "//h1[normalize-space()='" + AppNames.PARTNER_DETAILS + "']"));
         waitForContent(20);
     }
 

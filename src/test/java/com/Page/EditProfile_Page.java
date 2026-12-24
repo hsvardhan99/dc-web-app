@@ -2,7 +2,9 @@ package com.Page;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
@@ -13,6 +15,7 @@ import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.Select;
 import org.testng.Assert;
+import org.testng.SkipException;
 
 import com.Utils.ConfigReader;
 import com.Utils.WaitUtils;
@@ -458,6 +461,72 @@ public class EditProfile_Page {
         chosenInterests = getSelectedInterests();
 
         saveChanges();
+    }
+
+    // ============================================================
+    // KEEP AND PUT BACK THE USER'S OWN DETAILS
+    // ============================================================
+
+    private static final @NonNull String[] TEXT_FIELDS =
+            {"position", "company", "mobile", "website", "twitter", "facebook", "linkedin"};
+
+    // Everything the Edit Profile test changes
+    public record Details(Map<String, String> texts, String countryCode, String bio, List<String> interests) {
+    }
+
+    // The details that are saved now
+    public Details readDetails() {
+
+        openEditProfile();
+
+        Map<String, String> texts = new LinkedHashMap<>();
+
+        for (@NonNull String field : TEXT_FIELDS) {
+            texts.put(field, getFieldValue(field));
+        }
+
+        String code = getFieldValue("country_code");
+        String bio = getFieldValue("description");
+
+        clickNext();
+
+        return new Details(texts, code, bio, getSelectedInterests());
+    }
+
+    public void restoreDetails(Details details) {
+
+        openEditProfile();
+
+        for (@NonNull String field : TEXT_FIELDS) {
+            wait.clearAndType(By.id(field), details.texts().get(field));
+        }
+
+        if (details.countryCode() != null && !details.countryCode().isBlank()) {
+            selectCountryCode(details.countryCode());
+        }
+
+        enterBio(details.bio());
+
+        clickNext();
+
+        for (WebElement checkbox : waitForInterestCheckboxes()) {
+
+            if (checkbox.isSelected() != details.interests().contains(checkbox.getAttribute("value"))) {
+                wait.scrollIntoView(checkbox);
+                wait.waitForClickable(checkbox);
+                checkbox.click();
+            }
+        }
+
+        saveChanges();
+    }
+
+    // The app cannot give a removed photo back, so the photo tests must not touch a user's own photo
+    public void skipIfUserHasPhoto() {
+
+        if (!getPhotoInEditProfile().isEmpty()) {
+            throw new SkipException("The test user has a profile photo of their own. It is not replaced.");
+        }
     }
 
     // ============================================================

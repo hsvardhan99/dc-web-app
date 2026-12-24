@@ -6,6 +6,7 @@ import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 
 import com.Base.Base;
+import com.Page.App_Page;
 import com.Page.Login_Page;
 import com.Page.Module_Page;
 import com.Page.Sessions_Page;
@@ -65,7 +66,8 @@ public class Test_020_EmptyStates extends Base {
             System.arraycopy(module, 2, expected, 0, module.length - 2);
             System.arraycopy(Module_Page.EMPTY_MESSAGES, 0, expected, module.length - 2, Module_Page.EMPTY_MESSAGES.length);
 
-            boolean ok = page.isAnyTextShown(15, expected);
+            // Social Wall and AI Gallery show their content in an embedded frame
+            boolean ok = page.isAnyTextShown(15, expected) || !new App_Page(driver).frameText(10).isEmpty();
 
             String empty = page.getEmptyMessage();
 

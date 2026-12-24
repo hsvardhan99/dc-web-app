@@ -90,7 +90,8 @@ public class Test_040_ProfileDetails extends Base {
         Object editable = ((org.openqa.selenium.JavascriptExecutor) driver).executeScript(
                 "const p=[...document.querySelectorAll('.offcanvas.show')].pop();"
                 + " return [...p.querySelectorAll('a,button,input[type=text],input[type=email],textarea')]"
-                + ".filter(e => e.offsetParent)"
+                // Edit next to "Notes" is for the user's own notes about this person
+                + ".filter(e => e.offsetParent && !/^Notes/.test(e.parentElement.innerText.trim()))"
                 + ".map(e => (e.innerText || e.placeholder || e.getAttribute('href') || e.tagName).trim())"
                 + ".filter(t => /edit|save|settings|update/i.test(t) || t === 'INPUT' || t === 'TEXTAREA');");
 

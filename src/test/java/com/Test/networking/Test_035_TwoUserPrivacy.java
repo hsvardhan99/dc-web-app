@@ -55,23 +55,23 @@ public class Test_035_TwoUserPrivacy extends TwoUserBase {
             net1.open();
             net1.search(user2Name);
 
-            softAssert.assertFalse(net1.getVisibleNames().contains(user2Name),
+            softAssert.assertFalse(net1.isPersonShown(user2Name),
                     "User 1 still finds the user they blocked.");
 
             net2.open();
             net2.search(user1Name);
 
-            softAssert.assertFalse(net2.getVisibleNames().contains(user1Name),
+            softAssert.assertFalse(net2.isPersonShown(user1Name),
                     "The blocked user still finds the user who blocked them.");
 
             net1.open();
             app1.applyNetworkingFilter("Show Blocked Users");
 
-            softAssert.assertTrue(net1.getVisibleNames().contains(user2Name),
+            softAssert.assertTrue(net1.isPersonShown(user2Name),
                     "'Show Blocked Users' does not list the blocked user: " + net1.getVisibleNames());
 
             // the blocked user's panel has no Chat button, so open it directly
-            new WaitUtils(driver).jsClick(By.xpath(App_Page.PAGE + "//h4[normalize-space()='" + user2Name + "']"));
+            net1.clickPerson(user2Name);
 
             softAssert.assertTrue(app1.isPanelButtonShown("Unblock"), "The blocked user's profile has no Unblock.");
             softAssert.assertFalse(app1.openPanelText().contains("Schedule 1-2-1"),
@@ -84,12 +84,12 @@ public class Test_035_TwoUserPrivacy extends TwoUserBase {
         net1.open();
         net1.search(user2Name);
 
-        softAssert.assertTrue(net1.getVisibleNames().contains(user2Name), "After Unblock, user 2 is still hidden.");
+        softAssert.assertTrue(net1.isPersonShown(user2Name), "After Unblock, user 2 is still hidden.");
 
         net2.open();
         net2.search(user1Name);
 
-        softAssert.assertTrue(net2.getVisibleNames().contains(user1Name), "After Unblock, user 2 still cannot find user 1.");
+        softAssert.assertTrue(net2.isPersonShown(user1Name), "After Unblock, user 2 still cannot find user 1.");
 
         softAssert.assertAll();
     }
@@ -100,18 +100,18 @@ public class Test_035_TwoUserPrivacy extends TwoUserBase {
         net1.open();
         net1.search(user2Name);
 
-        if (net1.getVisibleNames().contains(user2Name)) {
+        if (net1.isPersonShown(user2Name)) {
             return; // not blocked
         }
 
         net1.open();
         app1.applyNetworkingFilter("Show Blocked Users");
 
-        if (!net1.getVisibleNames().contains(user2Name)) {
+        if (!net1.isPersonShown(user2Name)) {
             return;
         }
 
-        new WaitUtils(driver).jsClick(By.xpath(App_Page.PAGE + "//h4[normalize-space()='" + user2Name + "']"));
+        net1.clickPerson(user2Name);
 
         App_Page.sleep(2000);
 
@@ -150,7 +150,7 @@ public class Test_035_TwoUserPrivacy extends TwoUserBase {
                 net2.search(user1Name);
 
                 System.out.println("With 'Open to networking' off, user 2 still finds user 1: "
-                        + net2.getVisibleNames().contains(user1Name));
+                        + net2.isPersonShown(user1Name));
             }
 
         } finally {

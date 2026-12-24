@@ -19,6 +19,7 @@ credentials*.json
 *secret*
 *cookies*.json
 *storage*state*.json
+/.saved-logins/
 
 # --- OS / IDE noise ---
 .DS_Store

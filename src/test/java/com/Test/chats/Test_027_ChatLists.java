@@ -98,7 +98,7 @@ public class Test_027_ChatLists extends TwoUserBase {
 
         String stamp = LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd MMM HH:mm:ss"));
 
-        Chat_Panel chat = new Networking_Page(driver).openChatWith(user2Name);
+        Chat_Panel chat = openChat(driver);
 
         String message = "[Automation test] Salesforce Agentforce demo at booth 09? - " + stamp;
 

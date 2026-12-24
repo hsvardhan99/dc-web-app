@@ -280,6 +280,9 @@ public class Test_037_NetworkingDetails extends Base {
         String ownName = new WaitUtils(driver).waitForVisible(
                 By.xpath(App_Page.PAGE + "//h3[contains(@class,'ellipsis-1')]")).getText().trim();
 
+        Networking_Page.rememberJobTitle(ownName, new WaitUtils(driver).waitForVisible(
+                By.xpath(App_Page.PAGE + "//h3[contains(@class,'ellipsis-1')]/following-sibling::div[1]/p")).getText().trim());
+
         networking.open();
         networking.search(ownName);
 
@@ -289,7 +292,7 @@ public class Test_037_NetworkingDetails extends Base {
 
         SoftAssert softAssert = new SoftAssert();
 
-        softAssert.assertFalse(found.contains(ownName), "The user is listed among their own networking attendees.");
+        softAssert.assertFalse(networking.isPersonShown(ownName), "The user is listed among their own networking attendees.");
         softAssert.assertTrue(found.isEmpty() ? networking.isNoDataShown(10) : true,
                 "Searching the own name shows neither people nor 'No Data Found!'.");
 

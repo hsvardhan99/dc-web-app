@@ -8,17 +8,20 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import org.openqa.selenium.Point;
+import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.support.events.EventFiringDecorator;
 import org.testng.ITestResult;
 import org.testng.annotations.AfterMethod;
+import org.testng.annotations.AfterSuite;
 import org.testng.annotations.BeforeMethod;
 import org.testng.annotations.Listeners;
 
 import com.Listeners.TestListener;
+import com.Page.Login_Page;
+import com.Utils.AppNames;
 import com.Utils.ConfigReader;
 import com.Utils.DownloadUtils;
 import com.Utils.ExtentReportManager;
@@ -32,14 +35,21 @@ import com.aventstack.extentreports.MediaEntityBuilder;
 @Listeners(TestListener.class)
 public class Base {
 
-    // Window sizes in pixels. The app's page is 700 wide, so it fits in half a screen.
-    protected static final int HALF_WIDTH = 735;
-    private static final int PHONE_WIDTH = 500;
-    private static final int TABLET_WIDTH = 800;
-    private static final int WINDOW_HEIGHT = 890;
+    // This Mac's screen in pixels, without the menu bar
+    private static final int SCREEN_WIDTH = 1470;
+    private static final int SCREEN_HEIGHT = 923;
+
+    // Two windows side by side are two equal halves that cover the whole
+    // screen (the app's page is 700 wide, so it fits in a half)
+    protected static final Rectangle LEFT_HALF = area(0, SCREEN_WIDTH / 2);
+    protected static final Rectangle RIGHT_HALF = area(SCREEN_WIDTH / 2, SCREEN_WIDTH / 2);
 
     protected WebDriver driver;
     protected ExtentReports extent;
+
+    // The last test's browsers. They stay on the screen until the next test's
+    // window shows the app, so the desktop does not flash up between tests.
+    private static final List<WebDriver> previousBrowsers = new ArrayList<>();
 
     // Every browser this test opened, with the recorder that watches it
     private final List<WebDriver> browsers = new ArrayList<>();
@@ -83,54 +93,75 @@ public class Base {
 
         extent = ExtentReportManager.getReportInstance();
 
-        driver = openBrowser(null, firstWindowCorner());
+        // The tests post, chat and edit profiles, so they never run on production
+        if (!AppNames.STAGING) {
+            throw new IllegalStateException("The tests run on staging only. Check url in config.properties: "
+                    + ConfigReader.getProperty("url"));
+        }
 
-        openApplication(driver);
+        try {
+
+            driver = openBrowser(firstWindowArea());
+
+            openApplication(driver);
+
+        } finally {
+
+            closePreviousBrowsers();
+        }
+    }
+
+    // Also closes the last test's browsers when the whole run is over
+    @AfterSuite(alwaysRun = true)
+    public void closePreviousBrowsers() {
+
+        for (WebDriver browser : previousBrowsers) {
+
+            try {
+                browser.quit();
+            } catch (Exception e) {
+                // Already closed
+            }
+        }
+
+        previousBrowsers.clear();
     }
 
     /*
-     * Where the first window opens. null = full screen.
-     * TwoUserBase changes this, so its windows open side by side.
+     * Where the first window opens. null = maximised.
+     * Tests that use two windows at once return LEFT_HALF, and open the
+     * second one on the RIGHT_HALF.
      */
-    protected Point firstWindowCorner() {
+    protected Rectangle firstWindowArea() {
 
         return null;
     }
 
-    /*
-     * Opens a new Chrome. Tests between two users call this a second time.
-     * Each browser is recorded, and closed after the test.
-     */
-    protected WebDriver openBrowser() {
+    // More Chrome settings for one test class, e.g. a simulated camera
+    protected List<String> extraChromeArguments() {
 
-        return openBrowser(null, null);
+        return List.of();
     }
 
     /*
-     * Opens a new Chrome that behaves like a phone or tablet, for example
-     * "iPhone 14 Pro Max" or "iPad Pro" (any device in Chrome DevTools).
-     * Pass null for a normal desktop Chrome. Used by the multi-device login tests.
+     * Opens a new Chrome. Tests between two users call this a second time.
+     * Each browser is recorded, and closed once the next test has started.
      */
-    protected WebDriver openBrowser(String phoneOrTablet) {
+    protected WebDriver openBrowser() {
 
-        return openBrowser(phoneOrTablet, null);
+        return openBrowser(null);
     }
 
     /*
      * Opens the window at its final size and place straight away. Moving or
      * resizing a window after it opened makes the page jump on the screen.
      *
-     *   corner given   half-screen window with its top left corner there
-     *   phone, tablet  narrow window, so the page fills it
-     *   otherwise      full screen
+     *   area given     exactly that part of the screen
+     *   otherwise      maximised
      */
-    protected WebDriver openBrowser(String phoneOrTablet, Point corner) {
+    protected WebDriver openBrowser(Rectangle area) {
 
         ChromeOptions options = new ChromeOptions();
-
-        if (phoneOrTablet != null) {
-            options.setExperimentalOption("mobileEmulation", Map.of("deviceName", phoneOrTablet));
-        }
 
         options.addArguments("--disable-notifications");
         options.addArguments("--disable-popup-blocking");
@@ -143,17 +174,17 @@ public class Base {
         prefs.put("download.default_directory", downloads.toString());
         prefs.put("download.prompt_for_download", false);
         prefs.put("plugins.always_open_pdf_externally", true);
+
         options.setExperimentalOption("prefs", prefs);
+
+        options.addArguments(extraChromeArguments());
 
         if (isHeadless()) {
             options.addArguments("--headless=new");
             options.addArguments("--window-size=1920,1080");
-        } else if (corner != null) {
-            options.addArguments("--window-size=" + HALF_WIDTH + "," + WINDOW_HEIGHT);
-            options.addArguments("--window-position=" + corner.getX() + "," + corner.getY());
-        } else if (phoneOrTablet != null) {
-            int width = phoneOrTablet.startsWith("iPad") ? TABLET_WIDTH : PHONE_WIDTH;
-            options.addArguments("--window-size=" + width + "," + WINDOW_HEIGHT);
+        } else if (area != null) {
+            options.addArguments("--window-size=" + area.getWidth() + "," + area.getHeight());
+            options.addArguments("--window-position=" + area.getX() + "," + area.getY());
         } else {
             options.addArguments("--start-maximized");
         }
@@ -183,6 +214,12 @@ public class Base {
         return watched;
     }
 
+    // A part of the screen, over its full height
+    private static Rectangle area(int left, int width) {
+
+        return new Rectangle(left, 0, SCREEN_HEIGHT, width);
+    }
+
     // Where this browser saves the files it downloads
     protected Path downloadFolder(WebDriver browser) {
 
@@ -203,7 +240,7 @@ public class Base {
         System.out.println("========================================");
     }
 
-    @AfterMethod
+    @AfterMethod(alwaysRun = true)
     public void tearDown(ITestResult result) {
 
         // Save screenshots and recordings before the browsers close
@@ -214,14 +251,10 @@ public class Base {
             }
         }
 
-        for (WebDriver browser : browsers) {
+        browsers.forEach(Login_Page::keepRenewedLogins);
 
-            try {
-                browser.quit();
-            } catch (Exception e) {
-                // Already closed
-            }
-        }
+        // Closed when the next test's window is ready, see setUp()
+        previousBrowsers.addAll(browsers);
 
         browsers.clear();
         recorders.clear();

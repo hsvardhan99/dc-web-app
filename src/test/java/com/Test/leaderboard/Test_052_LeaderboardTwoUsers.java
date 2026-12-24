@@ -315,27 +315,25 @@ public class Test_052_LeaderboardTwoUsers extends TwoUserBase {
         Rule accepting = find(criteria, MEETING_ACCEPTING);
         Rule accepted = find(criteria, MEETING_ACCEPTED_BY_OTHER);
 
+        Meetings_Page meetings1 = new Meetings_Page(driver);
+        Meetings_Page meetings2 = new Meetings_Page(driver2);
+
+        meetings1.clearMeetingsWith(user2Name);
+
         Networking_Page networking = new Networking_Page(driver);
 
         networking.openScheduleMeetingWith(user2Name);
 
-        if (networking.isNoSlotsShown()) {
-            throw new SkipException("No meeting slots are set up between the test users, so a meeting cannot be"
-                    + " requested and the meeting rewards cannot be earned. Criteria: '" + accepting.text()
-                    + "' and '" + accepted.text() + "'.");
+        if (meetings1.getSlots().isEmpty()) {
+            throw new SkipException("No meeting slots are set up between the test users, so the meeting rewards cannot be earned.");
         }
 
-        int user1Before = earned(driver, MEETING_ACCEPTED_BY_OTHER);
-        int user2Before = earned(driver2, MEETING_ACCEPTING);
+        Map<String, Integer> user1Before = new Leaderboard_Page(driver).getMyPoints();
+        Map<String, Integer> user2Before = new Leaderboard_Page(driver2).getMyPoints();
 
+        networking.open();
         networking.openScheduleMeetingWith(user2Name);
-
-        Meetings_Page booking = new Meetings_Page(driver);
-
-        System.out.println("Meeting request: " + booking.requestFirstSlot("[Automation test] Salesforce Data Cloud demo - " + stamp()));
-
-        Meetings_Page meetings1 = new Meetings_Page(driver);
-        Meetings_Page meetings2 = new Meetings_Page(driver2);
+        meetings1.requestFirstSlot("[Automation test] Salesforce Data Cloud demo - " + stamp());
 
         SoftAssert softAssert = new SoftAssert();
 
@@ -344,30 +342,32 @@ public class Test_052_LeaderboardTwoUsers extends TwoUserBase {
             meetings2.chooseFilter("Invitation Received");
             meetings2.clickOnMeetingWith(user1Name, "Accept");
 
-            int user1Expected = afterOneMore(accepted, user1Before);
-            int user2Expected = afterOneMore(accepting, user2Before);
+            int user1Expected = afterOneMore(accepted, earnedFrom(user1Before, MEETING_ACCEPTED_BY_OTHER));
+            int user2Expected = afterOneMore(accepting, earnedFrom(user2Before, MEETING_ACCEPTING));
 
-            softAssert.assertEquals(readAfter(driver, MEETING_ACCEPTED_BY_OTHER, user1Before, user1Expected), user1Expected,
-                    "User 1's points when user 2 accepted the meeting (" + accepted.text() + ").");
-            softAssert.assertEquals(readAfter(driver2, MEETING_ACCEPTING, user2Before, user2Expected), user2Expected,
-                    "User 2's points for accepting the meeting (" + accepting.text() + ").");
+            int user1Now = readAfter(driver, MEETING_ACCEPTED_BY_OTHER, earnedFrom(user1Before, MEETING_ACCEPTED_BY_OTHER), user1Expected);
+            int user2Now = readAfter(driver2, MEETING_ACCEPTING, earnedFrom(user2Before, MEETING_ACCEPTING), user2Expected);
+
+            String all = " | user 1 before " + meetingPoints(user1Before) + ", now " + meetingPoints(new Leaderboard_Page(driver).getMyPoints())
+                    + " | user 2 before " + meetingPoints(user2Before) + ", now " + meetingPoints(new Leaderboard_Page(driver2).getMyPoints());
+
+            System.out.println("Meeting rewards (accepting / accepted by the other)" + all);
+
+            softAssert.assertEquals(user1Now, user1Expected,
+                    "User 1's points when user 2 accepted the meeting (" + accepted.text() + ")." + all);
+            softAssert.assertEquals(user2Now, user2Expected,
+                    "User 2's points for accepting the meeting (" + accepting.text() + ")." + all);
 
         } finally {
-            for (String tab : new String[]{"confirmed", "invites"}) {
-
-                meetings1.open(tab);
-
-                if (tab.equals("invites")) {
-                    meetings1.chooseFilter("Invitation Sent");
-                }
-
-                if (meetings1.getPageText().contains(user2Name)) {
-                    meetings1.clickOnMeetingWith(user2Name, "Cancel");
-                }
-            }
+            meetings1.clearMeetingsWith(user2Name);
         }
 
         softAssert.assertAll();
+    }
+
+    private static String meetingPoints(Map<String, Integer> points) {
+
+        return earnedFrom(points, MEETING_ACCEPTING) + " / " + earnedFrom(points, MEETING_ACCEPTED_BY_OTHER);
     }
 
     // ============================================================
@@ -375,17 +375,19 @@ public class Test_052_LeaderboardTwoUsers extends TwoUserBase {
     // ============================================================
 
     /*
-     * Negative: in this event "Chat" opens a conversation straight away,
-     * with no request to accept. Sending a message is therefore not a
+     * Negative: once two people are connected, sending a message is not a
      * chat request: neither user may be paid the chat-request rewards for it.
      */
     @Test
     public void verifyChatMessageEarnsNoChatRequestPoints() {
 
+        // Connected before the points are read: a first request does earn points
+        openChat(driver).close();
+
         Map<String, Integer> user1Before = new Leaderboard_Page(driver).getMyPoints();
         Map<String, Integer> user2Before = new Leaderboard_Page(driver2).getMyPoints();
 
-        Chat_Panel chat = new Networking_Page(driver).openChatWith(user2Name);
+        Chat_Panel chat = openChat(driver);
 
         String message = "[Automation test] Leaderboard check, Salesforce Einstein Copilot - " + stamp();
 

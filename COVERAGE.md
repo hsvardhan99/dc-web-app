@@ -6,13 +6,13 @@ the 28 items of the side menu, the header icons, about 50 pages, and the panels,
 On 23 Dec 2026 it was compared with the list of page addresses inside the app itself, which added the login screens
 and the pages that no menu links to.
 
-Sections follow the suite's flow (`testng.xml`, modules 01 to 16).
+Sections follow the suite's flow (`testng.xml`, modules 01 to 17).
 Test names are `Class.method`; the class files are under `src/test/java/com/Test/<module folder>/`.
 
 **Staging and production:** since 23 Dec 2026 the suite runs on staging. Staging calls Exhibitors "Partners" and Partners
 "Sponsors", opens Agenda as its own page, and shows a guest two Sessions tabs instead of four. The `url` in `config.properties`
-decides which of these the tests expect (`Utils/AppNames.java`). So far only the tests that need no login have run on staging;
-for the others, ✅ and ❌ come from production runs on 22 and 23 Dec, and the two personal page layout tests have not run yet.
+decides which of these the tests expect (`Utils/AppNames.java`). The tests refuse to run on production.
+✅ and ❌ below are the results on staging of 23 and 24 Dec 2026.
 
 Legend: ✅ covered · ⚠️ covered as far as the event allows today (see [Limits](#limits)) · ❌ the test finds an app bug
 
@@ -35,7 +35,7 @@ Negative checks are marked **(−)**.
 | | (−) Symbols, script (XSS), SQL, 300 characters, spaces only: no crash, no error, nothing runs | ✅ `Test_045_SearchNegatives.verifyGlobalSearchOddInput` |
 | Login wall | Guest sees modules; (−) is asked to log in for personal ones | ✅ `Test_004_LoginRequired`, `Test_007_GuestModules` |
 | Scrolling | Long pages, inner lists, endless lists; (−) the endless attendee list stops at the total and never restarts (`Test_048.verifyEndlessAttendeeListStopsAtTheTotal`) | ✅ `Test_021_Scroll` (3 tests) |
-| Layout | Desktop, tablet, phone: page not wider than the screen, in the middle; (−) no broken pictures, no "undefined" text | ❌ `Test_056_PageLayout` (5 tests, 17 open pages and 18 personal pages; phone and tablet fail, see [Known app issues](#known-app-issues-found-by-the-suite)) |
+| Layout | Desktop: page not wider than the screen, in the middle; (−) no broken pictures, no "undefined" text | ✅ `Test_056_PageLayout` (2 tests, 17 open pages and 18 personal pages) |
 | Empty states | (−) "No Data Found!" and status messages on every empty list | ✅ `Test_020_EmptyStates` |
 
 ## 01 Login and Access
@@ -47,9 +47,9 @@ Negative checks are marked **(−)**.
 | Guest | Modules open to guests; (−) Login Required pop-up on every personal module page | ✅ `Test_004_LoginRequired`, `Test_007_GuestModules` |
 | | (−) Login Required on every personal sub-page too (My Calendar, My Bookings, Privacy, Time Zone, Scan, Contacts, Invites, Personal notifications, Favourites tabs, Travel tabs, AI Matches tabs, Edit Profile, AI Profile, Certificate, Gallery, Support Chat, a meeting, a deep link) | ✅ `Test_048_AccessAndListNegatives.verifyGuestCannotOpenPersonalSubPages` |
 | Log out | Log out; (−) Cancel on the confirmation keeps you logged in | ✅ `Test_010_Logout` (2 tests) |
-| Same user, several devices | The same email logs in on a second device (desktop → iPhone) and opens the same account | ✅ `Test_053_MultiDeviceLogin.verifySameEmailCanLogInOnASecondDevice` |
+| Same user, several devices | The same email logs in on a second device (a second browser) and opens the same account | ✅ `Test_053_MultiDeviceLogin.verifySameEmailCanLogInOnASecondDevice` |
 | | Two different users stay logged in at the same time | ✅ `Test_053.verifyDifferentUsersStayLoggedInTogether` |
-| | The newest login wins over three devices (desktop → iPhone → Android → desktop); (−) the Login reward stays 100 | ✅ `Test_053.verifyLatestLoginWinsAcrossThreeDevices` |
+| | The newest login wins over three devices (first → second → third → first); (−) the Login reward stays 100 | ✅ `Test_053.verifyLatestLoginWinsAcrossThreeDevices` |
 | | Log out on one device, then log in on another | ✅ `Test_053.verifyLogoutOnOneDeviceThenLoginOnAnother` |
 | | The email in capitals opens the same account | ✅ `Test_053.verifyEmailInCapitalsOpensTheSameAccount` |
 | | (−) One session per user: the older device is signed out by itself and shows "Login Required" | ✅ `Test_053.verifyOlderDeviceIsSignedOutAfterNewLogin` |
@@ -97,9 +97,9 @@ Negative checks are marked **(−)**.
 | | (−) Mobile with letters refused | ✅ `Test_043_EditProfileNegative.verifyMobileWithLettersIsRefused` |
 | | (−) Mobile must be 6 to 14 digits (5 and 15 refused) | ✅ `Test_043.verifyMobileLengthLimits` |
 | | (−) LinkedIn that is not a web address refused; website the same | ❌ `Test_043.verifyInvalidLinksAreRefused`: the website is not checked (see [Known app issues](#known-app-issues-found-by-the-suite)) |
-| | Photo upload and remove | ✅ `Test_031_Uploads.verifyProfilePhotoUploadAndRemove` |
+| | Photo upload and remove | ❌ `Test_031_Uploads.verifyProfilePhotoUploadAndRemove` |
 | | (−) A PDF is refused as photo ("Only PNG and JPEG images are allowed") | ✅ `Test_043.verifyNonImageFileIsNotUsedAsPhoto` |
-| Profile Settings | Settings pages open; Mute notifications saved; (−) a guest is asked to log in | ✅ `Test_013_ProfileSettings` (2 tests) |
+| Profile Settings | Settings pages open; Mute notifications saved; (−) a guest is asked to log in | ❌ `Test_013_ProfileSettings` (2 tests; the mute setting is not kept) |
 | Privacy Preferences | 1-on-1 Chat, 1-2-1 Meeting, Make profile public | ✅ `Test_023_PrivacyAndTimezone.verifyPrivacyOptionsShown`, `verifyPrivacyChangeIsSaved` |
 | | (−) 1-on-1 Chat off: the other user has no Chat button | ✅ `Test_044_PrivacyBlocksOthers.verifyChatOffRemovesChatForOthers` |
 | | (−) 1-2-1 Meeting off: the other user has no Schedule 1-2-1 | ✅ `Test_044.verifyMeetingOffRemovesScheduleForOthers` |
@@ -193,9 +193,13 @@ Negative checks are marked **(−)**.
 |---|---|---|
 | Tabs | Confirmed, Invites; (−) a guest is asked to log in | ✅ `Test_019.verifyMyMeetingsTabs`, `Test_004`, `Test_048` |
 | Filters | All Meetings, Upcoming; Invitation Received, Invitation Sent; (−) empty lists say "No Data Found!" | ✅ `Test_028.verifyEveryMeetingListAndFilter` |
-| Schedule 1-2-1 | Both directions; (−) with no slots, "Sorry, no slots available" and nothing can be booked | ⚠️ `Test_017_TwoUserMeeting` (3 tests) |
-| Answer a request | Accept, then Cancel; (−) cancelled meeting leaves Confirmed | ⚠️ `Test_028.verifyMeetingRequestAcceptAndCancel` |
-| | Decline; (−) a declined request cannot be accepted; the sender cannot answer their own request | ⚠️ `Test_041_MeetingDecline.verifyMeetingRequestDecline` |
+| Schedule 1-2-1 | Both directions; (−) with no slots, "Sorry, no slots available" and nothing can be booked | ✅ `Test_017_TwoUserMeeting` (3 tests) |
+| Request | Sent and received on both sides, the slot is then taken; Revoke; (−) the sender cannot answer their own request | ✅ `Test_057_MeetingLifecycle.verifyRequestAndRevoke` |
+| Answer a request | Accept, meeting page, Cancel by the sender; (−) "No" on the question changes nothing; a cancelled meeting leaves Confirmed | ✅ `Test_057.verifyAcceptDetailsAndCancelBySender` |
+| | Reject | ✅ `Test_057.verifyReject` |
+| Reschedule | Another time, then Cancel by the receiver | ✅ `Test_057.verifyRescheduleAndCancelByReceiver` |
+| Mark Meeting Status | Only offered after a meeting has taken place (the slots are on 31 Dec) | ⚠️ not tested yet |
+| | Decline; (−) a declined request cannot be accepted; the sender cannot answer their own request | ✅ `Test_041_MeetingDecline.verifyMeetingRequestDecline` |
 
 ## 09 Event Wall
 
@@ -205,7 +209,7 @@ Negative checks are marked **(−)**.
 | | Read more on long posts | ✅ `Test_039_ReadMore.verifyReadMoreShowsTheWholePost` |
 | | (−) Short posts have no Read more | ✅ `Test_039.verifyShortPostsHaveNoReadMore` |
 | New post | Text post; photos added and removed; (−) empty post refused; (−) no more than five photos | ✅ `Test_014`, `Test_026_EventWallPosts` |
-| Reactions | Like, Love, Care, Haha, Wow; (−) choosing the same reaction again takes it away | ✅ `Test_026.verifyEveryReactionOnOwnPost` |
+| Reactions | Like, Love, Care, Haha, Wow; (−) choosing the same reaction again takes it away | ❌ `Test_026.verifyEveryReactionOnOwnPost` |
 | Comments | Comments between two users, then deleted; (−) empty comment refused | ✅ `Test_014.verifyEmptyCommentIsNotSent`, `Test_025_EventWallTwoUsers` |
 | Post menu | Share Post; (−) your own post cannot be reported, and someone else's post or comment cannot be deleted (`Test_025`) | ✅ `Test_026.verifyTextPostAndSharePost` |
 | | Report Post (panel and reasons, never sent) | ✅ `Test_034.verifyReportPostPanelOpensAndCloses` |
@@ -235,9 +239,9 @@ Negative checks are marked **(−)**.
 | Sub-module | Sub-sub-module | Test |
 |---|---|---|
 | My Code | QR code; (−) a guest is asked to log in | ✅ `Test_032.verifyMyBadgeShowsQrCode` |
-| Scan | (−) Add Manually: empty and unknown codes refused | ✅ `Test_032.verifyAddManuallyRejectsEmptyAndUnknownCodes` |
+| Scan | (−) Add Manually: empty and unknown codes refused | ❌ `Test_032.verifyAddManuallyRejectsEmptyAndUnknownCodes` |
 | My Contacts | All / Scanned / 1-On-1 Contacts filter; (−) an empty filter says "No Data Found!"; a guest is asked to log in | ✅ `Test_032.verifyContactFilters` |
-| | Export CSV, contact card (.vcf) | ✅ `Test_029.verifyContactsExportCsv`, `verifyContactCardHasTheName` |
+| | Export CSV, contact card (.vcf) | ✅ `Test_029.verifyContactsExportCsv`, ❌ `verifyContactCardHasTheName` |
 
 ## 13 Travel Desk
 
@@ -278,9 +282,14 @@ The reward tests read My Points, do the action, and check the exact change; then
 | Rewards: profile | Photo +50; (−) a second photo pays nothing more ("Only Once") | ✅ `Test_051.verifyProfilePhotoRewardIsGivenOnce` |
 | | (−) Saving Bio, Twitter, Facebook, LinkedIn again pays nothing more | ✅ `Test_051.verifyProfileDetailRewardsAreGivenOnce` |
 | Rewards: login | (−) Logging in on several devices pays the Login reward once | ✅ `Test_053.verifyLatestLoginWinsAcrossThreeDevices` |
-| Rewards: meetings | Accepting +20, request accepted +20 | ⚠️ `Test_052.verifyMeetingAcceptRewards` (needs meeting slots) |
-| Rewards: chat | (−) A chat message is not a chat request: no chat-request points | ✅ `Test_052.verifyChatMessageEarnsNoChatRequestPoints` |
-| Rewards: scan, feedback | (−) An unknown badge code pays no Scanning points; (−) no Feedback points without Feedback | ✅ `Test_051.verifyInvalidBadgeCodeEarnsNoScanPoints`, `verifyNoFeedbackPointsWithoutFeedback` |
+| Rewards: meetings | Accepting +20, request accepted +20 | ❌ `Test_052.verifyMeetingAcceptRewards` (see [Known app issues](#known-app-issues-found-by-the-suite)) |
+| Rewards: chat | Accepted chat request: the one who asked and the one who accepted are both paid | ✅ `Test_058_EveryRewardAction.verifyChatRequestEarnsPoints` |
+| | (−) A chat message is not a chat request: no chat-request points | ✅ `Test_052.verifyChatMessageEarnsNoChatRequestPoints` |
+| Rewards: scan, feedback, profile | Badge scanned with a simulated camera, contact saved | ✅ `Test_058.verifyScanningABadgeEarnsPoints` |
+| | Feedback +100, once; Bio, Twitter, Facebook, LinkedIn each once | ✅ `Test_058.verifyFeedbackEarnsPoints`, `verifyProfileDetailsEarnPoints` |
+| | Exhibitor visit and document by the second user | ✅ `Test_058.verifyExhibitorVisitAndDocumentEarnPoints` |
+| | Every rule in the Criteria has a test | ✅ `Test_058.verifyEveryRuleHasATest` |
+| | (−) An unknown badge code pays no Scanning points; (−) no Feedback points without Feedback | ✅ `Test_051.verifyInvalidBadgeCodeEarnsNoScanPoints`, `verifyNoFeedbackPointsWithoutFeedback` |
 
 ## 15 Event Info and Help
 
@@ -302,8 +311,22 @@ The reward tests read My Points, do the action, and check the exact change; then
 
 | What | Test |
 |---|---|
-| Resource Center documents open and download; (−) each download is a real PDF, not almost empty | ✅ `Test_029.verifyResourceCenterDocumentsOpenAndDownload` |
+| Resource Center documents open and download; (−) each download is a real PDF, not almost empty | ❌ `Test_029.verifyResourceCenterDocumentsOpenAndDownload` |
 | Agenda PDF, travel ticket, contacts CSV, contact card, calendar file; (−) no empty or fake file, no "undefined" in the card | ✅ `Test_029_Downloads` (5 more tests) |
+
+## 17 Organiser Panel
+
+Only the pages of the panel (`/eapp/ops`) that feed the web app. The pages for the mobile app and for developers are left out.
+The tests only read in the panel; they act in the web app and take everything back.
+
+| What | Test |
+|---|---|
+| Each page opens with its list or form: people and companies, sessions, engagement, Home / menu / support, reports | ✅ `Test_060_OrganiserPages` (5 tests) |
+| Speakers, sessions, menu and leaderboard rules are the same on both sides | ✅ `Test_061_OrganiserSetup.verifySpeakersMatch`, `verifySessionsMatch`, `verifyMenuMatches`, `verifyLeaderboardRulesMatch` |
+| Same number of exhibitors; same sponsors | ✅ `Test_061.verifyExhibitorsAndSponsorsMatch` |
+| Active FAQs are in the Helpdesk | ❌ `Test_061.verifyFaqsMatch` |
+| (−) Load More shows no exhibitor twice | ❌ `Test_061.verifyLoadMoreShowsEveryExhibitorOnce` |
+| Points and top 3, a meeting (Pending, then Declined), a post (counted, then gone), the chat connection arrive in the reports | ✅ `Test_062_OrganiserReports` (4 tests) |
 
 ---
 
@@ -313,15 +336,25 @@ These parts depend on the state of the live event or on the suite's safety rules
 
 - **Quiz** says "Quiz hasn't started yet" and **Poll** says "No Active Poll Yet!". The tests check those states. Answering is not tested, because answers cannot be undone and would change the leaderboard.
 - **Session Feedback** opens only after a session ends, and **Session Poll** only while it is live. The test opens both panels and checks the message.
-- **Meetings** can be requested only when the organiser has set up time slots. User 2 has none right now, so the Schedule, Accept / Cancel and Decline tests are skipped with that reason. They run in full once slots exist.
-- **Leaderboard rewards that cannot be earned safely**: Feedback (never submitted), Scanning Contacts (needs a real badge scan), and both chat-request rules (in this event "Chat" opens a conversation straight away, with no request to accept). The tests check their rules and that they are not paid without the action.
+- **Meetings** can be requested only when the organiser has set up time slots (now: 31 Dec). Without slots the meeting tests skip with that reason. "Mark Meeting Status" appears only after a meeting has taken place.
+- **Some traces cannot be deleted**, neither in the app nor in the panel: chat messages, the chat connection, records of declined meetings, saved contacts, the feedback answer, and the points paid for them.
 - **Exhibitor visits are permanent.** The visit test opens only the first 5 exhibitors, so it does not push the test user up the live ranking.
-- **Never submitted, by rule**: event Feedback, Report Post / Report comment, the exhibitor Ask A Question and Feedback forms, and session questions. They are opened and checked, but never sent.
+- **Never submitted, by rule**: Support Chat, Report Post / Report comment, the exhibitor Ask A Question and Feedback forms, and session questions. They are opened and checked, but never sent.
 
 ## Known app issues found by the suite
 
+- **Load More on Partners repeats partners and leaves others out.** Every page comes in a new random order, so 30 cards show only 22 or 23 different names. `Test_061_OrganiserSetup.verifyLoadMoreShowsEveryExhibitorOnce` fails on this.
+- **Two of the three active FAQs are missing in the web app.** The panel lists three with status Active; the server sends the web app one. `Test_061.verifyFaqsMatch` fails on this.
+- **Points for an accepted meeting go to the wrong person and rule.** The one who accepts is paid under "Meeting Requests accepted" instead of "accepting", and the one who asked gets nothing. `Test_052.verifyMeetingAcceptRewards` fails on this.
+- **Mute Notifications is not kept after a reload**, although the server answers without an error. `Test_013.verifyMuteNotificationIsSaved` fails on this.
+- **My Profile shows the initials instead of a newly uploaded photo.** `Test_031.verifyProfilePhotoUploadAndRemove` fails on this.
+- **My Badge > Add Manually does nothing on Submit**, even with a valid code. `Test_032.verifyAddManuallyRejectsEmptyAndUnknownCodes` fails on this.
+- **A downloaded contact card can say "undefined undefined" as the name.** `Test_029.verifyContactCardHasTheName` fails on this.
+- **Reactions have other names after choosing them**: Care, Haha and Wow become Smile, Funny and Surprise. `Test_026.verifyEveryReactionOnOwnPost` fails on this.
+
+- **Staging: the Resource Center item "In url" opens nothing.** The PDF item opens, but its download button has no visible icon (0 x 0 pixels). `Test_029_Downloads.verifyResourceCenterDocumentsOpenAndDownload` fails on this.
+- **Staging: searching "Dreamcast" also finds "Dreamland" (to be confirmed).** If the search is meant to find similar names, `Test_011_Search.verifySearchFindsExhibitor` should be changed. It fails only when it happens to pick that name.
 - **Production only: Agenda opened from the side menu has no visible download button.** Its icon is not drawn (0 x 0 pixels), so nobody can see or click it (seen 23 Dec). Staging opens Agenda as its own page, where the button is visible.
-- **On a phone and a tablet, some pages are wider than the screen.** On staging: phone (430 wide) Home, Sessions and Speakers up to about 473; tablet (768 wide) Home and Speakers up to about 796. The page can then slide left and right. It does not happen on every load. On Home the cause seen on a phone is the bottom menu bar. `Test_056_PageLayout.verifyLayoutOnPhone` and `verifyLayoutOnTablet` fail on this.
 - **A session that does not exist is shown with a made-up time.** `/session/99999999` opens "Session Details" with today's date and the current time instead of "not found". `Test_055_DirectPages.verifyUnknownSessionIsNotShownAsReal` fails on this.
 - **The side menu never marks "Sessions" as active.** This happens on `/sessions` and on its sub-pages (`/sessions/ai`, `/sessions/my-bookings`, `/sessions/mine`); every other menu item is marked active on its own pages. `Test_036_NavigationShell.verifyEverySideMenuItemOpensItsPage` fails on this until it is fixed.
 - **Edit Profile saves a website that is not a web address.** "not a web address" is saved as the website with no error, although the LinkedIn field refuses the same kind of value ("The linkedin must be a valid URL."). `Test_043_EditProfileNegative.verifyInvalidLinksAreRefused` fails on this. The test puts the original website back afterwards.

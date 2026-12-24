@@ -717,6 +717,7 @@ public class Test_051_LeaderboardRewards extends Base {
         EditProfile_Page profile = new EditProfile_Page(driver);
 
         profile.openEditProfile();
+        profile.skipIfUserHasPhoto();
 
         String photoBefore = profile.getPhotoInEditProfile();
 
@@ -853,7 +854,13 @@ public class Test_051_LeaderboardRewards extends Base {
 
         login();
 
-        Assert.assertEquals(earned(FEEDBACK), 0,
-                "The user has Feedback points, but this suite never submits Feedback for them.");
+        // Somebody may have given feedback for this user by hand: then it pays once
+        App_Page app = new App_Page(driver);
+        app.open("feedback/event");
+
+        boolean given = app.waitForPageText("already submitted your feedback", 8);
+
+        Assert.assertEquals(earned(FEEDBACK), given ? rule(FEEDBACK).perAction() : 0,
+                given ? "Feedback was given once, but its points do not match." : "The user has Feedback points without giving feedback.");
     }
 }

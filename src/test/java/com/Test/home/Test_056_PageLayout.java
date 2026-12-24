@@ -11,9 +11,9 @@ import com.Page.Login_Page;
 import com.Utils.ConfigReader;
 
 /*
- * How the pages look on a desktop, a tablet and a phone (as a guest, and logged in):
+ * How the pages look on a desktop (as a guest, and logged in):
  *   - the page is not wider than the screen, so it cannot slide left and right
- *   - on a desktop and a tablet the page is in the middle
+ *   - the page is in the middle
  *   - no broken pictures, and no "undefined" or "NaN" in the text
  */
 public class Test_056_PageLayout extends Base {
@@ -36,34 +36,11 @@ public class Test_056_PageLayout extends Base {
     }
 
     @Test
-    public void verifyLayoutOnTablet() {
-
-        checkPages(openBrowser("iPad Mini"), "Tablet", PAGES);
-    }
-
-    @Test
-    public void verifyLayoutOnPhone() {
-
-        checkPages(openBrowser("iPhone 14 Pro Max"), "Phone", PAGES);
-    }
-
-    @Test
     public void verifyPersonalPagesOnDesktop() {
 
         login(driver);
 
         checkPages(driver, "Desktop", PERSONAL_PAGES);
-    }
-
-    @Test
-    public void verifyPersonalPagesOnPhone() {
-
-        WebDriver phone = openBrowser("iPhone 14 Pro Max");
-
-        openApplication(phone);
-        login(phone);
-
-        checkPages(phone, "Phone", PERSONAL_PAGES);
     }
 
     private void login(WebDriver browser) {

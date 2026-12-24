@@ -54,6 +54,11 @@ public class Chats_Page {
         driver.get(ConfigReader.getPageUrl("/chat/users"));
 
         wait.waitForVisible(TOTAL);
+
+        // The page says "Total 0 Found" while the list is still loading
+        for (int i = 0; i < 16 && getTotal() == 0; i++) {
+            App_Page.sleep(500);
+        }
     }
 
     // The name on the drop-down button, e.g. "Active Chats"
@@ -112,6 +117,22 @@ public class Chats_Page {
                 .map(e -> e.getText().trim())
                 .filter(n -> !n.startsWith("Total ") && !n.equals("No Data Found!"))
                 .toList();
+    }
+
+    // Accepts this person's chat request
+    public void acceptRequestFrom(String name) {
+
+        open();
+        showList("Request Received");
+
+        wait.jsClick(By.xpath(PAGE + "//h4[normalize-space()=" + Module_Page.text(name) + "]"));
+
+        By accept = By.xpath(Networking_Page.OPEN_PANEL + "//button[normalize-space()='Accept']");
+
+        wait.safeClick(accept);
+
+        wait.until(d -> d.findElements(By.xpath(Networking_Page.OPEN_PANEL
+                + "//*[contains(text(),'please accept request')]")).isEmpty());
     }
 
     public void search(String text) {

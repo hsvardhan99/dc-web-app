@@ -15,15 +15,14 @@ public class Test_010_Logout extends Base {
      * Positive: Logout removes the login.
      * Negative: after logging out, private pages ask to log in again.
      *
-     * This test logs in with its own OTP, so logging out does not
-     * affect the login that other tests reuse.
+     * Logging out ends the saved login, so the next test logs in with a new OTP.
      */
     @Test(retryAnalyzer = RetryAnalizer.class)
     public void verifyLogout() {
 
         Login_Page loginPage = new Login_Page(driver);
 
-        loginPage.loginWithOtp(
+        loginPage.login(
                 ConfigReader.getProperty("username"),
                 ConfigReader.getProperty("otp")
         );

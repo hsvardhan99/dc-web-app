@@ -1,6 +1,8 @@
 package com.Page;
 
 import java.util.List;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -22,7 +24,7 @@ public class Networking_Page {
 
     // An open side panel. Matches the class "show" exactly, not "showing".
     public static final String OPEN_PANEL =
-            "//div[contains(concat(' ', normalize-space(@class), ' '), ' offcanvas ')"
+            "//*[contains(concat(' ', normalize-space(@class), ' '), ' offcanvas ')"
             + " and contains(concat(' ', normalize-space(@class), ' '), ' show ')]";
 
     // ============================================================
@@ -84,6 +86,13 @@ public class Networking_Page {
         // the app the text changed, so the old search would be sent again
         box.sendKeys(Keys.chord(Keys.COMMAND, "a"), Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
         box.sendKeys(text);
+
+        // Keys pressed on the real keyboard also land in a visible window: type again if so
+        for (int i = 0; i < 3 && !text.equals(box.getDomProperty("value")); i++) {
+            box.sendKeys(Keys.chord(Keys.COMMAND, "a"), Keys.chord(Keys.CONTROL, "a"), Keys.BACK_SPACE);
+            box.sendKeys(text);
+        }
+
         box.sendKeys(Keys.ENTER);
 
         // Wait for the list to refresh (the count changes, or "No Data Found!")
@@ -118,6 +127,37 @@ public class Networking_Page {
                 .filter(el -> el.isDisplayed())
                 .map(e -> e.getText().trim())
                 .toList();
+    }
+
+    /*
+     * Job titles of the test users, by name. The event can have two people with
+     * the same name (staging has two called Yash Chaturvedi), so a test user is
+     * recognised by name and job title together.
+     */
+    private static final Map<String, String> JOB_TITLES = new HashMap<>();
+
+    public static void rememberJobTitle(String name, String jobTitle) {
+
+        JOB_TITLES.put(name, jobTitle);
+    }
+
+    private By personCard(String name) {
+
+        String jobTitle = JOB_TITLES.getOrDefault(name, "");
+
+        return By.xpath("//section[contains(@class,'wrapper')]//h4[normalize-space()=" + Module_Page.text(name) + "]"
+                + (jobTitle.isEmpty() ? "" : "[following-sibling::p[normalize-space()=" + Module_Page.text(jobTitle) + "]]"));
+    }
+
+    // True when exactly this person is in the list now, not somebody with the same name
+    public boolean isPersonShown(String name) {
+
+        return driver.findElements(personCard(name)).stream().anyMatch(el -> el.isDisplayed());
+    }
+
+    public void clickPerson(String name) {
+
+        wait.jsClick(personCard(name));
     }
 
     public boolean isNoDataShown(int seconds) {
@@ -189,8 +229,7 @@ public class Networking_Page {
 
         search(name);
 
-        wait.jsClick(By.xpath("//section[contains(@class,'wrapper')]//h4[normalize-space()="
-                + Module_Page.text(name) + "]"));
+        clickPerson(name);
 
         wait.waitForVisible(PROFILE_PANEL);
     }
@@ -214,6 +253,37 @@ public class Networking_Page {
     private @NonNull By profileButton(String label) {
 
         return By.xpath(OPEN_PANEL + "//*[self::a or self::button][normalize-space()=" + Module_Page.text(label) + "]");
+    }
+
+    private static final String CONNECT_DIALOG = "//div[contains(@class,'modal') and contains(@class,'show')]"
+            + "[.//button[normalize-space()='Connect']]";
+
+    /*
+     * Two people who never chatted must connect first: Chat asks for a message,
+     * and the other person has to accept it (Chats_Page.acceptRequestFrom).
+     * Sends that request when it is needed. False when they are connected already.
+     */
+    public boolean requestChatIfNeeded(String name, String message) {
+
+        openProfile(name);
+
+        if (wait.isVisible(By.xpath(OPEN_PANEL + "//*[contains(normalize-space(),'Request Pending')]"), 2)) {
+            return true;
+        }
+
+        clickProfileButton("Chat");
+
+        By box = By.xpath(CONNECT_DIALOG + "//textarea");
+
+        if (!wait.isVisible(box, 4)) {
+            return false;
+        }
+
+        wait.waitForVisible(box).sendKeys(message);
+        wait.safeClick(By.xpath(CONNECT_DIALOG + "//button[normalize-space()='Connect']"));
+        wait.waitForInvisible(By.xpath(CONNECT_DIALOG));
+
+        return true;
     }
 
     // Opens the chat with this person

@@ -29,7 +29,7 @@ public class Test_016_TwoUserChat extends TwoUserBase {
     @Test
     public void verifyMessageAndReplyBetweenTwoUsers() {
 
-        Chat_Panel chat1 = new Networking_Page(driver).openChatWith(user2Name);
+        Chat_Panel chat1 = openChat(driver);
 
         String message = "[Automation test] Hello " + user2Name + " - " + stamp();
 
@@ -42,7 +42,7 @@ public class Test_016_TwoUserChat extends TwoUserBase {
                 "The message box was not cleared after sending.");
 
         // User 2 opens the chat with user 1
-        Chat_Panel chat2 = new Networking_Page(driver2).openChatWith(user1Name);
+        Chat_Panel chat2 = openChat(driver2);
 
         Assert.assertTrue(chat2.isMessageShown(message, 20),
                 "User 2 did not receive the message from user 1.");
@@ -61,7 +61,7 @@ public class Test_016_TwoUserChat extends TwoUserBase {
         System.out.println("Reply appeared without reopening the chat: " + shownLive);
 
         if (!shownLive) {
-            chat1 = new Networking_Page(driver).openChatWith(user2Name);
+            chat1 = openChat(driver);
         }
 
         Assert.assertTrue(chat1.isMessageShown(reply, 20),
@@ -72,7 +72,7 @@ public class Test_016_TwoUserChat extends TwoUserBase {
     @Test
     public void verifyEmptyMessageIsNotSent() throws InterruptedException {
 
-        Chat_Panel chat = new Networking_Page(driver).openChatWith(user2Name);
+        Chat_Panel chat = openChat(driver);
 
         Thread.sleep(3000); // let the old messages load before counting
 
@@ -95,7 +95,7 @@ public class Test_016_TwoUserChat extends TwoUserBase {
     @Test
     public void verifyChatListShowsTheConversation() {
 
-        Chat_Panel chat = new Networking_Page(driver).openChatWith(user2Name);
+        Chat_Panel chat = openChat(driver);
 
         chat.sendMessage("[Automation test] Chat list check - " + stamp());
 

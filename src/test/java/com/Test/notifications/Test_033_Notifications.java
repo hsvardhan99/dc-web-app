@@ -121,13 +121,13 @@ public class Test_033_Notifications extends TwoUserBase {
         App_Page app2 = new App_Page(driver2);
 
         // start from no unread messages for user 2
-        new Networking_Page(driver2).openChatWith(user1Name).close();
+        openChat(driver2).close();
 
         app2.open("home");
 
         int before = app2.getChatBadge();
 
-        Chat_Panel chat1 = new Networking_Page(driver).openChatWith(user2Name);
+        Chat_Panel chat1 = openChat(driver);
 
         String message = "[Automation test] " + TestFiles.SALESFORCE_COMMENTS[2] + " - " + stamp();
 
@@ -149,7 +149,7 @@ public class Test_033_Notifications extends TwoUserBase {
                 "The chat icon shows an unread message, but the Chats page does not list " + user1Name
                         + ": " + app2.pageText());
 
-        Chat_Panel chat2 = new Networking_Page(driver2).openChatWith(user1Name);
+        Chat_Panel chat2 = openChat(driver2);
 
         softAssert.assertTrue(chat2.isMessageShown(message, 20), "User 2 did not get the message.");
 

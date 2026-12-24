@@ -22,7 +22,7 @@ public class Test_049_OpenToNetworkingTwoUsers extends TwoUserBase {
         net2.open();
         net2.search(user1Name);
 
-        return net2.getVisibleNames().contains(user1Name);
+        return net2.isPersonShown(user1Name);
     }
 
     private void setOpen(App_Page app1, Networking_Page net1, boolean on) {

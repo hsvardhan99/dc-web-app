@@ -35,16 +35,22 @@ public class Test_024_Networking extends Base {
 
         int total = networking.getResultCount();
 
-        networking.search("Amit");
+        // Part of the name of somebody in the list, e.g. "Alexa" from "Alexander"
+        String person = networking.getVisibleNames().stream()
+                .filter(n -> n.matches("[A-Za-z]{6,} .*")).findFirst()
+                .orElseThrow(() -> new AssertionError("No suitable name in the list: " + networking.getVisibleNames()));
+        String part = person.substring(0, 5);
+
+        networking.search(part);
 
         int found = networking.getResultCount();
 
-        Assert.assertTrue(found > 0 && found < total, "Searching 'Amit' found " + found + " of " + total);
+        Assert.assertTrue(found > 0 && found < total, "Searching '" + part + "' found " + found + " of " + total);
 
-        // Search also looks at company and job title, so check that the
-        // names found include people called Amit
-        Assert.assertTrue(networking.getVisibleNames().stream().anyMatch(n -> n.toLowerCase().contains("amit")),
-                "No one called Amit in the results: " + networking.getVisibleNames());
+        // Search also looks at company and job title, so only check that
+        // the person is among the results
+        Assert.assertTrue(networking.getVisibleNames().contains(person),
+                "Searching '" + part + "' does not find " + person + ": " + networking.getVisibleNames());
     }
 
     // Negative: a search with no match shows "No Data Found!"
@@ -112,7 +118,8 @@ public class Test_024_Networking extends Base {
 
         for (String name : networking.getVisibleNames()) {
             if (!name.isBlank()) {
-                names.add(name.trim());
+                // People whose names differ only by Mr. / Mrs. / Ms. come in no fixed order
+                names.add(name.trim().replaceFirst("^(Mrs|Ms)\\. ", "Mr. "));
             }
         }
 

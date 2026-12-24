@@ -1,12 +1,16 @@
 package com.Test.meetings;
 
+import com.Utils.WaitUtils;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.By;
+import java.util.List;
 import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
-import org.testng.SkipException;
 import org.testng.annotations.Test;
 import org.testng.asserts.SoftAssert;
 
 import com.Base.TwoUserBase;
+import com.Page.Meetings_Page;
 import com.Page.Module_Page;
 import com.Page.Networking_Page;
 
@@ -42,9 +46,19 @@ public class Test_017_TwoUserMeeting extends TwoUserBase {
             return;
         }
 
-        throw new SkipException("Meeting slots are available with " + toName
-                + ". Booking is not run automatically because it sends a real meeting request. Panel: "
-                + networking.getTopPanelText().replaceAll("\\s+", " "));
+        // Requesting, accepting, declining and cancelling are checked in Test_028 and Test_041
+        List<WebElement> slots = new Meetings_Page(from).getSlots();
+
+        Assert.assertFalse(slots.isEmpty(), "The panel shows neither slots nor 'No Slots Available'.");
+
+        // Confirm Meeting appears once a time is chosen. It is not pressed here.
+        new WaitUtils(from).safeClick(slots.get(0));
+        new WaitUtils(from).isVisible(By.xpath("//button[normalize-space()='Confirm Meeting']"), 10);
+
+        String panel = networking.getTopPanelText().replaceAll("\\s+", " ");
+
+        Assert.assertTrue(panel.contains(toName), "The panel does not name " + toName + ": " + panel);
+        Assert.assertTrue(panel.contains("Confirm Meeting"), "The panel has no Confirm Meeting button: " + panel);
     }
 
     // User 1 tries to schedule a meeting with user 2

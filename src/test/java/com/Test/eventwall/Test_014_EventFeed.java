@@ -3,7 +3,10 @@ package com.Test.eventwall;
 import java.util.List;
 
 import org.openqa.selenium.WebElement;
+import org.openqa.selenium.interactions.Actions;
+import org.openqa.selenium.Keys;
 import org.testng.Assert;
+import org.testng.SkipException;
 import org.testng.annotations.Test;
 
 import com.Base.Base;
@@ -51,7 +54,23 @@ public class Test_014_EventFeed extends Base {
             Assert.assertFalse(feedPage.getDate(post).isEmpty(), "A post has no date.");
         }
 
-        List<String> options = feedPage.getPostMenuOptions(posts.get(0));
+        // The user's own posts offer Delete instead of Report, so take somebody else's
+        List<String> options = List.of();
+
+        for (WebElement post : posts) {
+
+            options = feedPage.getPostMenuOptions(post);
+
+            if (!options.contains("Delete Post")) {
+                break;
+            }
+
+            new Actions(driver).sendKeys(Keys.ESCAPE).perform();
+        }
+
+        if (options.contains("Delete Post")) {
+            throw new SkipException("All posts shown are the user's own.");
+        }
 
         Assert.assertTrue(options.contains("Share Post"), "Post menu has no Share Post: " + options);
         Assert.assertTrue(options.contains("Report Post"), "Post menu has no Report Post: " + options);

@@ -59,10 +59,22 @@ public class Test_029_Downloads extends Base {
         for (String name : names) {
 
             docs.openResourceCenter();
+
+            String page = driver.getWindowHandle();
+            List<Path> earlier = DownloadUtils.files(folder);
+
             docs.openDocument(name);
 
-            if (!docs.isViewerOpen(15)) {
-                softAssert.fail(name + ": the document viewer did not open.");
+            // A link document opens in a new tab, a picture in the picture viewer
+            if (!docs.isViewerOpen(8)) {
+
+                // This Chrome saves a linked PDF instead of showing it in its tab
+                Path linked = DownloadUtils.waitForNewFile(folder, earlier, ".pdf", 5);
+
+                String opened = linked != null ? linked.getFileName().toString() : docs.openedInsteadOfViewer(page);
+
+                System.out.println(name + " -> " + opened);
+                softAssert.assertFalse(opened.isEmpty(), name + ": neither a document, a new tab nor a picture opened.");
                 continue;
             }
 

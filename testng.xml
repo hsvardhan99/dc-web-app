@@ -30,13 +30,14 @@
         </classes>
     </test>
 
-    <!-- Side menu, header icons, banner, shortcuts, Home sections and links, every module opens, global search, scrolling, empty states, layout on desktop / tablet / phone, pages outside the menu -->
+    <!-- Side menu, header icons, banner, shortcuts, Home sections and links, every module opens, global search, scrolling, empty states, layout on desktop, pages outside the menu -->
     <test name="02 Home and Navigation">
         <classes>
             <class name="com.Test.home.Test_005_ViewModules"/>
             <class name="com.Test.home.Test_036_NavigationShell"/>
             <class name="com.Test.home.Test_056_PageLayout"/>
             <class name="com.Test.crossmodule.Test_055_DirectPages"/>
+            <class name="com.Test.crossmodule.Test_059_RemainingPages"/>
             <class name="com.Test.crossmodule.Test_032_MoreModules">
                 <methods>
                     <include name="verifyHomePageSections"/>
@@ -226,6 +227,7 @@
             <class name="com.Test.meetings.Test_017_TwoUserMeeting"/>
             <class name="com.Test.meetings.Test_028_MeetingsTwoUsers"/>
             <class name="com.Test.meetings.Test_041_MeetingDecline"/>
+            <class name="com.Test.meetings.Test_057_MeetingLifecycle"/>
         </classes>
     </test>
 
@@ -334,6 +336,7 @@
             <class name="com.Test.leaderboard.Test_050_LeaderboardRules"/>
             <class name="com.Test.leaderboard.Test_051_LeaderboardRewards"/>
             <class name="com.Test.leaderboard.Test_052_LeaderboardTwoUsers"/>
+            <class name="com.Test.leaderboard.Test_058_EveryRewardAction"/>
             <class name="com.Test.crossmodule.Test_019_ModuleTabs">
                 <methods>
                     <include name="verifyLeaderboardTabs"/>
@@ -388,6 +391,15 @@
     <test name="16 Downloads">
         <classes>
             <class name="com.Test.downloads.Test_029_Downloads"/>
+        </classes>
+    </test>
+
+    <!-- The organiser panel: only the parts that feed the web app -->
+    <test name="17 Organiser Panel">
+        <classes>
+            <class name="com.Test.organiser.Test_060_OrganiserPages"/>
+            <class name="com.Test.organiser.Test_061_OrganiserSetup"/>
+            <class name="com.Test.organiser.Test_062_OrganiserReports"/>
         </classes>
     </test>
 

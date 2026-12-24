@@ -1,5 +1,13 @@
 package com.Page;
 
+import java.io.IOException;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
+import java.io.Serializable;
+import java.net.URI;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.attribute.PosixFilePermissions;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -36,12 +44,22 @@ public class Login_Page {
      */
     // A browser's login: its localStorage and cookies.
     // One is saved per email, so two users can each reuse their own.
-    public record Session(Map<String, String> storage, Set<Cookie> cookies) {}
+    public record Session(Map<String, String> storage, Set<Cookie> cookies) implements Serializable {}
 
     private static final String OTP_REFUSED = "The app refused the OTP in config.properties"
             + " (wrong OTP, or the user is not registered on this site): ";
 
     private static final Map<String, Session> savedLogins = new HashMap<>();
+
+    /*
+     * Every OTP login sends the user an email. So the logins are also kept in
+     * this folder, and the next run starts with them. It is never committed:
+     * a saved login gives access to the account.
+     */
+    private static final Path LOGIN_FOLDER = Path.of(System.getProperty("user.dir"), ".saved-logins");
+
+    // The browser that holds the newest login of each email
+    private static final Map<String, WebDriver> loginOwners = new HashMap<>();
 
     // Emails whose OTP the app refused in this run. They are not tried again,
     // so a wrong OTP in config.properties cannot lock the account.
@@ -246,6 +264,13 @@ public class Login_Page {
                 .anyMatch(toast -> toast.getText().contains("Invalid or expired OTP"));
     }
 
+    // After several wrong OTPs the app locks the email for 5 minutes
+    private boolean isLockedOut() {
+
+        return driver.findElements(TOAST).stream()
+                .anyMatch(toast -> toast.getText().contains("Too many failed attempts"));
+    }
+
     // ============================================================
     // LOGIN STATE
     // ============================================================
@@ -332,7 +357,14 @@ public class Login_Page {
 
         clickSignIn();
 
-        wait.until(d -> hasLoginToken() || isOtpRefused());
+        wait.until(d -> hasLoginToken() || isOtpRefused() || isLockedOut());
+
+        // Not tried again in this run: every new try can make the lock last longer
+        if (!hasLoginToken() && isLockedOut()) {
+            refusedLogins.add(email);
+            throw new IllegalStateException(
+                    "The app locked this email after too many failed logins. Wait 5 minutes, then run again: " + email);
+        }
 
         if (!hasLoginToken()) {
             refusedLogins.add(email);
@@ -341,17 +373,25 @@ public class Login_Page {
 
         waitForLoginCompletion();
 
+        loginOwners.put(email, driver);
+
         System.out.println("Logged in with OTP as: " + email);
     }
 
     /*
-     * Logs in, reusing the session from an earlier test in this run
+     * Logs in, reusing the session from an earlier test or run
      * when there is one. Use this when the test only needs a
      * logged-in user. The browser ends on the My Profile page.
      */
     public void login(String email, String otp) {
 
+        if (!savedLogins.containsKey(email)) {
+            readSavedLogin(email);
+        }
+
         if (savedLogins.containsKey(email) && restoreSession(email)) {
+
+            loginOwners.put(email, driver);
 
             System.out.println("Reused saved login for: " + email);
             return;
@@ -370,7 +410,44 @@ public class Login_Page {
 
     private void saveSession(String email) {
 
-        savedLogins.put(email, copySession());
+        Session session = copySession();
+
+        savedLogins.put(email, session);
+
+        try {
+            if (!Files.exists(LOGIN_FOLDER)) {
+                Files.createDirectory(LOGIN_FOLDER);
+                Files.setPosixFilePermissions(LOGIN_FOLDER, PosixFilePermissions.fromString("rwx------"));
+            }
+
+            try (ObjectOutputStream out = new ObjectOutputStream(Files.newOutputStream(loginFile(email)))) {
+                out.writeObject(session);
+            }
+        } catch (IOException | UnsupportedOperationException e) {
+            System.out.println("The login could not be kept for the next run: " + e);
+        }
+    }
+
+    // One file per site and user
+    private static Path loginFile(String email) {
+
+        String site = URI.create(ConfigReader.getProperty("url")).getHost();
+
+        return LOGIN_FOLDER.resolve((site + "_" + email.toLowerCase()).replaceAll("[^a-z0-9.@_-]", "_"));
+    }
+
+    // Takes over the login kept by an earlier run, when there is one
+    private static void readSavedLogin(String email) {
+
+        if (!Files.exists(loginFile(email))) {
+            return;
+        }
+
+        try (ObjectInputStream in = new ObjectInputStream(Files.newInputStream(loginFile(email)))) {
+            savedLogins.put(email, (Session) in.readObject());
+        } catch (IOException | ClassNotFoundException | ClassCastException e) {
+            System.out.println("The login kept by an earlier run could not be read: " + e);
+        }
     }
 
     /*
@@ -380,7 +457,36 @@ public class Login_Page {
      */
     public void rememberSession(String email) {
 
+        loginOwners.put(email, driver);
+
         saveSession(email);
+    }
+
+    /*
+     * The app renews a login every 60 minutes, and the renewed one replaces the
+     * saved copy. So every test ends by saving its login as it is now; otherwise
+     * a long run would ask for a new OTP (and send an email) every hour.
+     */
+    public static void keepRenewedLogins(WebDriver browser) {
+
+        for (Map.Entry<String, WebDriver> owner : loginOwners.entrySet()) {
+
+            if (owner.getValue() != browser) {
+                continue;
+            }
+
+            try {
+                Login_Page page = new Login_Page(browser);
+
+                if (page.hasLoginToken()) {
+                    page.saveSession(owner.getKey());
+                }
+            } catch (Exception e) {
+                System.out.println("The login could not be saved after the test: " + e.getMessage());
+            }
+        }
+
+        loginOwners.values().removeIf(owner -> owner == browser);
     }
 
     // This browser's login as it is now (localStorage and cookies)
@@ -440,7 +546,9 @@ public class Login_Page {
 
         pasteSession(savedLogins.get(email));
 
-        if (isLoggedIn()) {
+        // The app deletes the token of a dead login. If the token is still there,
+        // the page was only slow: look once more before asking for a new OTP.
+        if (isLoggedIn() || (hasLoginToken() && isLoggedIn())) {
             return true;
         }
 

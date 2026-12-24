@@ -51,6 +51,13 @@ public class Meetings_Page {
         driver.get(ConfigReader.getPageUrl("/my-meetings/" + tab));
 
         wait.waitForVisible(TOTAL);
+        waitForList();
+    }
+
+    // "Total 0 Found" is shown while the list is still loading: wait for a meeting or the empty message
+    private void waitForList() {
+
+        wait.isVisible(By.xpath(PAGE + "//h5[normalize-space()] | " + PAGE + "//h3[normalize-space()='No Data Found!']"), 10);
     }
 
     // The button gets its text a moment after the page appears
@@ -91,7 +98,8 @@ public class Meetings_Page {
 
         try {
             wait.until(d -> getFilter().equals(choice));
-            Thread.sleep(2000);
+            Thread.sleep(1500);
+            waitForList();
         } catch (Exception ignored) {
             // the test checks getFilter()
         }
@@ -118,49 +126,145 @@ public class Meetings_Page {
     // BOOKING (only possible when the organiser has set up slots)
     // ============================================================
 
-    // Time slots offered in the open Schedule 1-2-1 panel
+    private static final String SCHEDULE_PANEL =
+            Networking_Page.OPEN_PANEL + "[.//button[normalize-space()='Confirm Meeting'] or .//select]";
+
+    // Free time slots in the open Schedule 1-2-1 panel (taken ones say "Not available")
     public List<WebElement> getSlots() {
 
-        return driver.findElements(By.xpath(Networking_Page.OPEN_PANEL
-                + "//*[self::button or self::a or self::label][contains(normalize-space(),' AM') or contains(normalize-space(),' PM')]"))
-                .stream().filter(el -> el.isDisplayed()).toList();
+        By slots = By.xpath(SCHEDULE_PANEL + "//button[(contains(normalize-space(),' AM') or contains(normalize-space(),' PM'))"
+                + " and not(contains(normalize-space(),'Not available'))]");
+
+        wait.isVisible(slots, 15);
+
+        return driver.findElements(slots).stream().filter(el -> el.isDisplayed()).toList();
     }
 
-    // Picks the first slot and sends the request. Returns the message shown.
+    // True when this time, e.g. "9:05 AM", is shown as taken
+    public boolean isSlotTaken(String time) {
+
+        return wait.isVisible(By.xpath(SCHEDULE_PANEL + "//button[starts-with(normalize-space()," + Module_Page.text(time)
+                + ") and contains(normalize-space(),'Not available')]"), 10);
+    }
+
+    /*
+     * Picks the first free slot in the open Schedule 1-2-1 panel and sends the
+     * request (or the new time, after Reschedule). Returns the slot, e.g. "9:05 AM".
+     */
     public String requestFirstSlot(String message) {
 
-        wait.safeClick(getSlots().get(0));
+        WebElement slot = getSlots().get(0);
 
-        List<WebElement> note = driver.findElements(By.xpath(Networking_Page.OPEN_PANEL + "//textarea"));
+        String time = slot.getText().trim();
 
-        if (!note.isEmpty() && note.get(0).isDisplayed()) {
-            note.get(0).sendKeys(message);
-        }
+        wait.safeClick(slot);
 
-        wait.jsClick(By.xpath("(" + Networking_Page.OPEN_PANEL + "//button[contains(normalize-space(),'Send')"
-                + " or contains(normalize-space(),'Request') or contains(normalize-space(),'Book')"
-                + " or contains(normalize-space(),'Submit') or contains(normalize-space(),'Schedule')])[last()]"));
+        wait.waitForVisible(By.xpath(SCHEDULE_PANEL + "//input[@name='message']")).sendKeys(message);
 
-        return wait.getTextIfVisible(By.xpath("//div[contains(@class,'toast')][string-length(normalize-space()) > 0]"), 15);
+        wait.jsClick(By.xpath(SCHEDULE_PANEL + "//button[normalize-space()='Confirm Meeting']"));
+
+        // The panel closes and the app opens Invites > Invitation Sent
+        wait.until(d -> WaitUtils.currentUrl(d).contains("status=sent"));
+
+        pause(2000);
+
+        return time;
     }
 
-    // Clicks a button (Accept, Decline, Cancel, ...) on the meeting card that names this person
-    public void clickOnMeetingWith(String person, String button) {
+    // ============================================================
+    // ANSWERING, CANCELLING, RESCHEDULING
+    // ============================================================
 
-        wait.jsClick(By.xpath("(" + PAGE + "//*[normalize-space()=" + Module_Page.text(person)
+    private static String card(String person) {
+
+        return PAGE + "//h5[normalize-space()=" + Module_Page.text(person) + "]/ancestor::div[.//button or .//a][.//*[contains(text(),' - ')]][1]";
+    }
+
+    public boolean isMeetingShown(String person) {
+
+        return wait.isVisible(By.xpath(PAGE + "//h5[normalize-space()=" + Module_Page.text(person) + "]"), 8);
+    }
+
+    // Everything on the card of the meeting with this person: time, name, place and buttons
+    public String getMeetingCard(String person) {
+
+        return isMeetingShown(person)
+                ? driver.findElement(By.xpath(card(person))).getText().replaceAll("\\s+", " ").trim() : "";
+    }
+
+    // Clicks Accept, Reject, Cancel or Revoke Request, and leaves the "Are you sure?" dialog open
+    public String askFor(String person, String button) {
+
+        wait.jsClick(By.xpath("(" + PAGE + "//h5[normalize-space()=" + Module_Page.text(person)
                 + "]/ancestor::div[.//*[self::a or self::button][normalize-space()=" + Module_Page.text(button) + "]][1]"
                 + "//*[self::a or self::button][normalize-space()=" + Module_Page.text(button) + "])[1]"));
 
-        // Confirm if the app asks
-        if (wait.isVisible(By.xpath(OPEN_MODAL), 3)) {
-            wait.jsClick(By.xpath(OPEN_MODAL + "//button[normalize-space()='Confirm' or normalize-space()='Yes'"
-                    + " or normalize-space()='Submit' or normalize-space()=" + Module_Page.text(button) + "]"));
-        }
+        return wait.waitForVisible(By.xpath(OPEN_MODAL)).getText().replaceAll("\\s+", " ").trim();
+    }
 
-        try {
-            Thread.sleep(3000);
-        } catch (InterruptedException e) {
-            Thread.currentThread().interrupt();
+    // The dialog's "Yes, ..." button, or the other one. Returns the message the app shows.
+    public String answer(boolean yes) {
+
+        wait.jsClick(By.xpath(OPEN_MODAL + "//button[" + (yes ? "starts-with(normalize-space(),'Yes')"
+                : "normalize-space()='Go Back' or normalize-space()='Cancel'") + "]"));
+
+        String message = yes ? wait.getTextIfVisible(
+                By.xpath("//div[contains(@class,'toast')][string-length(normalize-space()) > 0]"), 8) : "";
+
+        pause(2500);
+
+        return message.replaceAll("\\s+", " ").trim();
+    }
+
+    // Clicks Accept, Reject, Cancel or Revoke Request on the meeting with this person and confirms
+    public String clickOnMeetingWith(String person, String button) {
+
+        askFor(person, button);
+
+        return answer(true);
+    }
+
+    // Opens the Schedule 1-2-1 panel of a confirmed meeting, to pick another time
+    public void openReschedule(String person) {
+
+        wait.jsClick(By.xpath("(" + PAGE + "//h5[normalize-space()=" + Module_Page.text(person)
+                + "]/ancestor::div[.//a[normalize-space()='Reschedule']][1]//a[normalize-space()='Reschedule'])[1]"));
+    }
+
+    // Opens the page of the meeting with the arrow on its card
+    public void openDetails(String person) {
+
+        wait.jsClick(By.xpath("(" + PAGE + "//h5[normalize-space()=" + Module_Page.text(person)
+                + "]/ancestor::div[./a][1]/a)[1]"));
+
+        wait.until(d -> WaitUtils.currentUrl(d).contains("/meeting/"));
+        pause(2500);
+    }
+
+    // Leaves nothing between this user and the person: cancels, revokes or rejects whatever is there
+    public void clearMeetingsWith(String person) {
+
+        String[][] lists = {{"confirmed", "All Meetings", "Cancel"}, {"invites", "Invitation Sent", "Revoke Request"},
+                {"invites", "Invitation Received", "Reject"}};
+
+        for (String[] list : lists) {
+
+            for (int i = 0; i < 6; i++) {
+
+                open(list[0]);
+                chooseFilter(list[1]);
+
+                if (getTotal() < 1 || !getMeetingCard(person).contains(list[2].split(" ")[0])) {
+                    break;
+                }
+
+                clickOnMeetingWith(person, list[2]);
+            }
         }
+    }
+
+    private static void pause(long ms) {
+
+        App_Page.sleep(ms);
     }
 }

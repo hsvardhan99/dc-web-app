@@ -44,8 +44,9 @@ public class Test_030_BriefcaseAndExhibitor extends Base {
         softAssert.assertEquals(page.getExhibitorName(), EXHIBITOR, "Exhibitor name.");
         softAssert.assertTrue(page.getExhibitorBooth().matches(".*Booth No\\. *\\S+.*Hall No\\. *\\S+.*"),
                 "Booth and hall are not shown: " + page.getExhibitorBooth());
-        softAssert.assertEquals(page.getExhibitorSections(), List.of("Videos", "Documents", "Ask A Question", "Feedback"),
-                "Sections of the exhibitor.");
+        // Staging also has a Quiz section, checked in Test_059
+        softAssert.assertTrue(page.getExhibitorSections().containsAll(List.of("Videos", "Documents", "Ask A Question", "Feedback")),
+                "Sections of the exhibitor: " + page.getExhibitorSections());
 
         softAssert.assertAll();
     }
@@ -199,7 +200,7 @@ public class Test_030_BriefcaseAndExhibitor extends Base {
         softAssert.assertTrue(module.isAnyTextShown(10, "No Question Found!", "?"),
                 "The question page shows neither questions nor 'No Question Found!'.");
 
-        new com.Utils.WaitUtils(driver).jsClick(org.openqa.selenium.By.xpath("//a[normalize-space()='Ask Question']"));
+        new com.Utils.WaitUtils(driver).jsClick(org.openqa.selenium.By.xpath("//*[self::a or self::button][normalize-space()='Ask Question' or normalize-space()='Add New']"));
 
         new com.Utils.WaitUtils(driver).isVisible(org.openqa.selenium.By.xpath(
                 com.Page.Networking_Page.OPEN_PANEL + "//*[normalize-space()='Submit Question']"), 15);

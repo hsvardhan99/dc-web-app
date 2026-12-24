@@ -5,6 +5,7 @@ import java.util.Map;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Rectangle;
 import org.openqa.selenium.WebDriver;
 import org.testng.Assert;
 import org.testng.annotations.Test;
@@ -30,20 +31,18 @@ import com.Utils.ConfigReader;
  * The "devices" are separate Chrome browsers, each with its own cookies:
  *
  *   desktop  a normal Chrome (the test's first browser)
- *   phone    Chrome acting as an iPhone 14 Pro Max (screen, touch, user agent)
- *   tablet   Chrome acting as a Pixel 7 (Android)
+ *   second   another normal Chrome
+ *   third    one more, for the test over three devices
  *
- * The tests use user 2 (username2 / otp2 in config.properties). Every
- * login here is a real OTP login; the server sends one OTP about every
- * 30 seconds per email, so each login may wait for its turn.
+ * The tests use user 2 (username2 / otp2 in config.properties). The first
+ * device reuses the saved login; only the newer logins the tests are about
+ * use an OTP, because each one emails the user. The server sends one OTP
+ * about every 30 seconds per email, so a login may wait for its turn.
  *
  * At the end of each test the browser that is still logged in is kept as
  * the saved login, so later tests can reuse it without a new OTP.
  */
 public class Test_053_MultiDeviceLogin extends Base {
-
-    private static final String PHONE = "iPhone 14 Pro Max";
-    private static final String TABLET = "Pixel 7";
 
     // How long an older device may take to notice it was signed out
     private static final int SIGN_OUT_SECONDS = 30;
@@ -58,16 +57,36 @@ public class Test_053_MultiDeviceLogin extends Base {
     // HELPERS
     // ============================================================
 
-    // A new browser acting as this device, showing the app
-    private WebDriver openDevice(String device) {
+    // The desktop is on the left half of the screen, next to the second device
+    @Override
+    protected Rectangle firstWindowArea() {
 
-        WebDriver browser = openBrowser(device);
+        return LEFT_HALF;
+    }
+
+    /*
+     * A new browser (another "device"), showing the app on the right
+     * half of the screen. A third device opens on top of the second.
+     */
+    private WebDriver openDevice() {
+
+        WebDriver browser = openBrowser(RIGHT_HALF);
 
         openApplication(browser);
 
         return browser;
     }
 
+    /*
+     * The device that is logged in before the test really starts. It reuses the
+     * saved login, because every OTP login sends the user an email.
+     */
+    private void useSavedLogin(WebDriver browser) {
+
+        new Login_Page(browser).login(email, otp);
+    }
+
+    // A new login on a device: this is what the tests are about
     private void logInWithOtp(WebDriver browser, String asEmail) {
 
         new Login_Page(browser).loginWithOtp(asEmail, otp);
@@ -164,37 +183,37 @@ public class Test_053_MultiDeviceLogin extends Base {
 
     /*
      * Positive: a user logged in on the desktop can log in with the same
-     * email on a phone. The phone opens the same account (same name and
+     * email on a second device. The second device opens the same account (same name and
      * email) and can use the app (the Leaderboard opens).
      */
     @Test
     public void verifySameEmailCanLogInOnASecondDevice() {
 
-        logInWithOtp(driver, email);
+        useSavedLogin(driver);
 
         String desktopAccount = whoIsLoggedIn(driver);
 
-        WebDriver phone = openDevice(PHONE);
+        WebDriver second = openDevice();
 
-        logInWithOtp(phone, email);
+        logInWithOtp(second, email);
 
         SoftAssert softAssert = new SoftAssert();
 
-        softAssert.assertTrue(new Login_Page(phone).isLoggedIn(), "The phone is not logged in with " + email + ".");
+        softAssert.assertTrue(new Login_Page(second).isLoggedIn(), "The second device is not logged in with " + email + ".");
 
-        String phoneAccount = whoIsLoggedIn(phone);
+        String secondAccount = whoIsLoggedIn(second);
 
-        System.out.println("Desktop: " + desktopAccount + "   Phone: " + phoneAccount);
+        System.out.println("Desktop: " + desktopAccount + "   Second device: " + secondAccount);
 
-        softAssert.assertEquals(phoneAccount, desktopAccount, "The phone opened a different account.");
-        softAssert.assertTrue(phoneAccount.endsWith(email.toLowerCase()), "The phone's profile shows another email: " + phoneAccount);
+        softAssert.assertEquals(secondAccount, desktopAccount, "The second device opened a different account.");
+        softAssert.assertTrue(secondAccount.endsWith(email.toLowerCase()), "The second device's profile shows another email: " + secondAccount);
 
-        Leaderboard_Page leaderboard = new Leaderboard_Page(phone);
+        Leaderboard_Page leaderboard = new Leaderboard_Page(second);
         leaderboard.open();
 
-        softAssert.assertNotNull(leaderboard.getMyRow(), "The phone cannot use the app (no 'You' row on the Leaderboard).");
+        softAssert.assertNotNull(leaderboard.getMyRow(), "The second device cannot use the app (no 'You' row on the Leaderboard).");
 
-        keepLogin(phone);
+        keepLogin(second);
 
         softAssert.assertAll();
     }
@@ -208,14 +227,14 @@ public class Test_053_MultiDeviceLogin extends Base {
 
         new Login_Page(driver).login(ConfigReader.getProperty("username"), ConfigReader.getProperty("otp"));
 
-        WebDriver phone = openDevice(PHONE);
+        WebDriver second = openDevice();
 
-        new Login_Page(phone).login(email, otp);
+        new Login_Page(second).login(email, otp);
 
         SoftAssert softAssert = new SoftAssert();
 
         softAssert.assertTrue(staysLoggedIn(driver, WATCH_SECONDS), "User 1 was signed out when user 2 logged in elsewhere.");
-        softAssert.assertTrue(staysLoggedIn(phone, 5), "User 2 is not logged in on the phone.");
+        softAssert.assertTrue(staysLoggedIn(second, 5), "User 2 is not logged in on the second device.");
 
         softAssert.assertAll();
     }
@@ -223,7 +242,7 @@ public class Test_053_MultiDeviceLogin extends Base {
     /*
      * Positive: after being signed out by a newer login, the first device
      * can log in again, and then it is the one that stays logged in.
-     * Back and forth over three devices: desktop -> phone -> tablet -> desktop.
+     * Back and forth over three devices: desktop -> second -> third -> desktop.
      *
      * Negative: logging in on several devices never pays the "Login Only
      * once" leaderboard reward more than once (stays 100).
@@ -231,28 +250,28 @@ public class Test_053_MultiDeviceLogin extends Base {
     @Test
     public void verifyLatestLoginWinsAcrossThreeDevices() {
 
-        WebDriver phone = openDevice(PHONE);
-        WebDriver tablet = openDevice(TABLET);
+        WebDriver second = openDevice();
+        WebDriver third = openDevice();
 
         SoftAssert softAssert = new SoftAssert();
 
-        logInWithOtp(driver, email);
-        logInWithOtp(phone, email);
+        useSavedLogin(driver);
+        logInWithOtp(second, email);
 
-        softAssert.assertTrue(isSignedOutWithin(driver, SIGN_OUT_SECONDS), "Desktop still logged in after the phone logged in.");
+        softAssert.assertTrue(isSignedOutWithin(driver, SIGN_OUT_SECONDS), "Desktop still logged in after the second device logged in.");
 
-        logInWithOtp(tablet, email);
+        logInWithOtp(third, email);
 
-        softAssert.assertTrue(isSignedOutWithin(phone, SIGN_OUT_SECONDS), "Phone still logged in after the tablet logged in.");
-        softAssert.assertTrue(new Login_Page(tablet).isLoggedIn(), "The tablet is not logged in.");
+        softAssert.assertTrue(isSignedOutWithin(second, SIGN_OUT_SECONDS), "Second device still logged in after the third device logged in.");
+        softAssert.assertTrue(new Login_Page(third).isLoggedIn(), "The third device is not logged in.");
 
         // The desktop takes over again
         driver.get(ConfigReader.getProperty("url"));
         logInWithOtp(driver, email);
 
         softAssert.assertTrue(new Login_Page(driver).isLoggedIn(), "The desktop could not log in again after being signed out.");
-        softAssert.assertTrue(isSignedOutWithin(tablet, SIGN_OUT_SECONDS), "Tablet still logged in after the desktop logged in again.");
-        softAssert.assertFalse(new Login_Page(phone).isLoggedIn(), "The phone came back to life.");
+        softAssert.assertTrue(isSignedOutWithin(third, SIGN_OUT_SECONDS), "Third device still logged in after the desktop logged in again.");
+        softAssert.assertFalse(new Login_Page(second).isLoggedIn(), "The second device came back to life.");
 
         // Four logins, one Login reward
         Map<String, Integer> myPoints = new Leaderboard_Page(driver).getMyPoints();
@@ -272,20 +291,20 @@ public class Test_053_MultiDeviceLogin extends Base {
     @Test
     public void verifyLogoutOnOneDeviceThenLoginOnAnother() {
 
-        WebDriver phone = openDevice(PHONE);
+        WebDriver second = openDevice();
 
-        logInWithOtp(phone, email);
+        useSavedLogin(second);
 
-        new Login_Page(phone).logout();
+        new Login_Page(second).logout();
 
         SoftAssert softAssert = new SoftAssert();
 
-        softAssert.assertFalse(new Login_Page(phone).hasLoginToken(), "The phone kept its login token after Logout.");
-        softAssert.assertFalse(new Login_Page(phone).isLoggedIn(), "The phone is still logged in after Logout.");
+        softAssert.assertFalse(new Login_Page(second).hasLoginToken(), "The second device kept its login token after Logout.");
+        softAssert.assertFalse(new Login_Page(second).isLoggedIn(), "The second device is still logged in after Logout.");
 
         logInWithOtp(driver, email);
 
-        softAssert.assertTrue(staysLoggedIn(driver, WATCH_SECONDS), "The desktop could not stay logged in after the phone logged out.");
+        softAssert.assertTrue(staysLoggedIn(driver, WATCH_SECONDS), "The desktop could not stay logged in after the second device logged out.");
 
         keepLogin(driver);
 
@@ -293,32 +312,32 @@ public class Test_053_MultiDeviceLogin extends Base {
     }
 
     /*
-     * Positive: the email is not case-sensitive. Logging in on the phone as
+     * Positive: the email is not case-sensitive. Logging in on the second device as
      * MUKESH@... opens the same account as mukesh@... on the desktop (and,
      * being the same user, signs the desktop out).
      */
     @Test
     public void verifyEmailInCapitalsOpensTheSameAccount() {
 
-        logInWithOtp(driver, email);
+        useSavedLogin(driver);
 
         String desktopAccount = whoIsLoggedIn(driver);
 
-        WebDriver phone = openDevice(PHONE);
+        WebDriver second = openDevice();
 
-        logInWithOtp(phone, email.toUpperCase());
+        logInWithOtp(second, email.toUpperCase());
 
-        String phoneAccount = whoIsLoggedIn(phone);
+        String secondAccount = whoIsLoggedIn(second);
 
-        System.out.println("Lower case: " + desktopAccount + "   Capitals: " + phoneAccount);
+        System.out.println("Lower case: " + desktopAccount + "   Capitals: " + secondAccount);
 
         SoftAssert softAssert = new SoftAssert();
 
-        softAssert.assertEquals(phoneAccount, desktopAccount, "The email in capitals opened a different account.");
+        softAssert.assertEquals(secondAccount, desktopAccount, "The email in capitals opened a different account.");
         softAssert.assertTrue(isSignedOutWithin(driver, SIGN_OUT_SECONDS),
                 "The desktop stayed logged in: the capitals email was treated as another user.");
 
-        keepLogin(phone);
+        keepLogin(second);
 
         softAssert.assertAll();
     }
@@ -328,7 +347,7 @@ public class Test_053_MultiDeviceLogin extends Base {
     // ============================================================
 
     /*
-     * Negative: once the same user logs in on a phone, the desktop is
+     * Negative: once the same user logs in on a second device, the desktop is
      * signed out by itself (one session per user). It loses its login,
      * My Profile asks to log in, and the Leaderboard shows "Login Required"
      * instead of the user's data.
@@ -336,11 +355,11 @@ public class Test_053_MultiDeviceLogin extends Base {
     @Test
     public void verifyOlderDeviceIsSignedOutAfterNewLogin() {
 
-        logInWithOtp(driver, email);
+        useSavedLogin(driver);
 
-        WebDriver phone = openDevice(PHONE);
+        WebDriver second = openDevice();
 
-        logInWithOtp(phone, email);
+        logInWithOtp(second, email);
 
         SoftAssert softAssert = new SoftAssert();
 
@@ -350,7 +369,7 @@ public class Test_053_MultiDeviceLogin extends Base {
 
         System.out.println("Desktop signed out: " + signedOut + " after " + (System.currentTimeMillis() - start) / 1000 + " s");
 
-        softAssert.assertTrue(signedOut, "The desktop is still logged in after the same user logged in on a phone.");
+        softAssert.assertTrue(signedOut, "The desktop is still logged in after the same user logged in on a second device.");
 
         String shown = whatTheDeviceShows(driver);
 
@@ -362,9 +381,9 @@ public class Test_053_MultiDeviceLogin extends Base {
 
         softAssert.assertEquals(((Number) Objects.requireNonNull(rows, "No row count")).intValue(), 0, "The signed-out desktop still shows the user's Leaderboard.");
 
-        softAssert.assertTrue(staysLoggedIn(phone, 5), "The phone, the newest login, is not logged in.");
+        softAssert.assertTrue(staysLoggedIn(second, 5), "The second device, the newest login, is not logged in.");
 
-        keepLogin(phone);
+        keepLogin(second);
 
         softAssert.assertAll();
     }
@@ -377,18 +396,18 @@ public class Test_053_MultiDeviceLogin extends Base {
     @Test
     public void verifySignedOutSessionCannotBeReused() {
 
-        logInWithOtp(driver, email);
+        useSavedLogin(driver);
 
         Session oldDesktopLogin = new Login_Page(driver).copySession();
 
-        WebDriver phone = openDevice(PHONE);
+        WebDriver second = openDevice();
 
-        logInWithOtp(phone, email);
+        logInWithOtp(second, email);
 
-        Assert.assertTrue(isSignedOutWithin(driver, SIGN_OUT_SECONDS), "The desktop was not signed out by the phone's login.");
+        Assert.assertTrue(isSignedOutWithin(driver, SIGN_OUT_SECONDS), "The desktop was not signed out by the second device's login.");
 
         // A fresh browser with the desktop's old login pasted in
-        WebDriver copy = openDevice(null);
+        WebDriver copy = openDevice();
 
         new Login_Page(copy).pasteSession(oldDesktopLogin);
 
@@ -398,9 +417,9 @@ public class Test_053_MultiDeviceLogin extends Base {
         SoftAssert softAssert = new SoftAssert();
 
         softAssert.assertFalse(new Login_Page(copy).isLoggedIn(), "The old desktop login still works when copied to another browser.");
-        softAssert.assertTrue(staysLoggedIn(phone, 5), "The phone was signed out by the copied old login.");
+        softAssert.assertTrue(staysLoggedIn(second, 5), "The second device was signed out by the copied old login.");
 
-        keepLogin(phone);
+        keepLogin(second);
 
         softAssert.assertAll();
     }
@@ -412,26 +431,26 @@ public class Test_053_MultiDeviceLogin extends Base {
     @Test
     public void verifyWrongOtpOnSecondDeviceKeepsFirstLoggedIn() {
 
-        logInWithOtp(driver, email);
+        useSavedLogin(driver);
 
-        WebDriver phone = openDevice(PHONE);
+        WebDriver second = openDevice();
 
-        Login_Page phoneLogin = new Login_Page(phone);
+        Login_Page secondLogin = new Login_Page(second);
 
-        phoneLogin.openLoginScreen();
-        phoneLogin.requestOtp(email);
-        phoneLogin.enterOTP(wrongOtp());
-        phoneLogin.clickSignIn();
+        secondLogin.openLoginScreen();
+        secondLogin.requestOtp(email);
+        secondLogin.enterOTP(wrongOtp());
+        secondLogin.clickSignIn();
 
-        String error = phoneLogin.getToastMessage();
+        String error = secondLogin.getToastMessage();
 
-        System.out.println("Wrong OTP on the phone: " + error);
+        System.out.println("Wrong OTP on the second device: " + error);
 
         SoftAssert softAssert = new SoftAssert();
 
-        softAssert.assertTrue(error.contains("Invalid or expired OTP"), "No error for the wrong OTP on the phone: " + error);
-        softAssert.assertFalse(phoneLogin.hasLoginToken(), "The phone was logged in with a wrong OTP.");
-        softAssert.assertTrue(staysLoggedIn(driver, WATCH_SECONDS), "A wrong OTP on the phone signed the desktop out.");
+        softAssert.assertTrue(error.contains("Invalid or expired OTP"), "No error for the wrong OTP on the second device: " + error);
+        softAssert.assertFalse(secondLogin.hasLoginToken(), "The second device was logged in with a wrong OTP.");
+        softAssert.assertTrue(staysLoggedIn(driver, WATCH_SECONDS), "A wrong OTP on the second device signed the desktop out.");
 
         keepLogin(driver);
 
@@ -445,20 +464,20 @@ public class Test_053_MultiDeviceLogin extends Base {
     @Test
     public void verifyUnfinishedLoginOnSecondDeviceKeepsFirstLoggedIn() {
 
-        logInWithOtp(driver, email);
+        useSavedLogin(driver);
 
-        WebDriver phone = openDevice(PHONE);
+        WebDriver second = openDevice();
 
-        Login_Page phoneLogin = new Login_Page(phone);
+        Login_Page secondLogin = new Login_Page(second);
 
-        phoneLogin.openLoginScreen();
-        phoneLogin.requestOtp(email);
+        secondLogin.openLoginScreen();
+        secondLogin.requestOtp(email);
 
         SoftAssert softAssert = new SoftAssert();
 
-        softAssert.assertTrue(phoneLogin.isOtpScreenShown(), "The phone did not get to the OTP screen.");
-        softAssert.assertTrue(staysLoggedIn(driver, WATCH_SECONDS), "Asking for an OTP on the phone signed the desktop out.");
-        softAssert.assertFalse(phoneLogin.hasLoginToken(), "The phone is logged in without entering the OTP.");
+        softAssert.assertTrue(secondLogin.isOtpScreenShown(), "The second device did not get to the OTP screen.");
+        softAssert.assertTrue(staysLoggedIn(driver, WATCH_SECONDS), "Asking for an OTP on the second device signed the desktop out.");
+        softAssert.assertFalse(secondLogin.hasLoginToken(), "The second device is logged in without entering the OTP.");
 
         keepLogin(driver);
 
@@ -473,41 +492,41 @@ public class Test_053_MultiDeviceLogin extends Base {
     @Test
     public void verifyEmailWithSpacesOnSecondDevice() {
 
-        logInWithOtp(driver, email);
+        useSavedLogin(driver);
 
         String desktopAccount = whoIsLoggedIn(driver);
 
-        WebDriver phone = openDevice(PHONE);
+        WebDriver second = openDevice();
 
-        Login_Page phoneLogin = new Login_Page(phone);
+        Login_Page secondLogin = new Login_Page(second);
 
-        phoneLogin.openLoginScreen();
-        phoneLogin.enterEmail("  " + email + "  ");
-        ((JavascriptExecutor) phone).executeScript(
+        secondLogin.openLoginScreen();
+        secondLogin.enterEmail("  " + email + "  ");
+        ((JavascriptExecutor) second).executeScript(
                 "[...document.querySelectorAll('button')].find(b => b.innerText.trim() === 'Next').click();");
         App_Page.sleep(4000);
 
         SoftAssert softAssert = new SoftAssert();
 
-        if (phoneLogin.isOtpScreenShown()) {
+        if (secondLogin.isOtpScreenShown()) {
 
             // Trimmed: it must be the same account
-            phoneLogin.enterOTP(otp);
-            phoneLogin.clickSignIn();
-            phoneLogin.waitForLoginCompletion();
+            secondLogin.enterOTP(otp);
+            secondLogin.clickSignIn();
+            secondLogin.waitForLoginCompletion();
 
-            softAssert.assertEquals(whoIsLoggedIn(phone), desktopAccount, "The email with spaces opened another account.");
+            softAssert.assertEquals(whoIsLoggedIn(second), desktopAccount, "The email with spaces opened another account.");
 
-            keepLogin(phone);
+            keepLogin(second);
 
         } else {
 
-            String error = phoneLogin.getEmailError() + " " + phoneLogin.getToastMessage();
+            String error = secondLogin.getEmailError() + " " + secondLogin.getToastMessage();
 
             System.out.println("Email with spaces refused: " + error.trim());
 
             softAssert.assertFalse(error.isBlank(), "The email with spaces was refused without any message.");
-            softAssert.assertFalse(phoneLogin.hasLoginToken(), "The phone is logged in.");
+            softAssert.assertFalse(secondLogin.hasLoginToken(), "The second device is logged in.");
             softAssert.assertTrue(staysLoggedIn(driver, 5), "The desktop was signed out.");
 
             keepLogin(driver);

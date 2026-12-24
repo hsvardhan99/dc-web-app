@@ -41,6 +41,7 @@ public class Test_031_Uploads extends Base {
         EditProfile_Page profile = new EditProfile_Page(driver);
 
         profile.openEditProfile();
+        profile.skipIfUserHasPhoto();
 
         String photoBefore = profile.getPhotoInEditProfile();
 

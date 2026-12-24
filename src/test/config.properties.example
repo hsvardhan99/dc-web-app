@@ -34,6 +34,11 @@ otp=<your-otp>
 username2=<your-username2>
 otp2=<your-otp2>
 
+# Organiser panel of the staging event (address of its login page). Each login sends an email.
+organiser_url=<organiser-login-url>
+organiser_username=<organiser-email>
+organiser_otp=<organiser-otp>
+
 # ==========================================
 # EDIT PROFILE
 # ==========================================

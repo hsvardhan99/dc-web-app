@@ -5,8 +5,10 @@ import java.util.List;
 import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
+import com.Utils.AppNames;
 
 import com.Utils.ConfigReader;
 import com.Utils.WaitUtils;
@@ -165,6 +167,30 @@ public class Documents_Page {
         return wait.isVisible(By.xpath(VIEWER), seconds);
     }
 
+    /*
+     * What a document that is no PDF opened: the address of the new tab (which is
+     * closed again) or of the content in the picture viewer. "" when nothing is shown.
+     */
+    public String openedInsteadOfViewer(String page) {
+
+        for (String handle : driver.getWindowHandles()) {
+
+            if (!handle.equals(page)) {
+
+                driver.switchTo().window(handle);
+                String address = WaitUtils.currentUrl(driver);
+                driver.close();
+                driver.switchTo().window(page);
+
+                return address.startsWith("http") ? address : "";
+            }
+        }
+
+        By content = By.cssSelector(".fancybox__container img, .fancybox__container iframe");
+
+        return wait.isVisible(content, 10) ? WaitUtils.attribute(driver.findElement(content), "src") : "";
+    }
+
     // Pages of the PDF drawn in the viewer
     public int getViewerPageCount() {
 
@@ -219,12 +245,25 @@ public class Documents_Page {
 
         driver.get(ConfigReader.getPageUrl("/directory/exhibitors"));
 
-        wait.jsClick(By.xpath("(" + PAGE + "//*[self::h4 or self::h5 or self::h3 or self::p or self::b]"
-                + "[normalize-space()=" + Module_Page.text(name) + "])[1]"));
+        // Compared without capitals: the page shows some names with other capitals than it stores
+        String anyCase = "translate(normalize-space(),'ABCDEFGHIJKLMNOPQRSTUVWXYZ','abcdefghijklmnopqrstuvwxyz')";
+        By card = By.xpath("(" + PAGE + "//*[self::h4 or self::h5 or self::h3 or self::p or self::b]"
+                + "[" + anyCase + "=" + Module_Page.text(name.toLowerCase()) + "])[1]");
+
+        // Load More repeats some exhibitors and never shows others, so the exhibitor is searched
+        if (!wait.isVisible(card, 3)) {
+
+            By search = By.xpath("//main//input[@name='text']");
+
+            wait.clearAndType(search, name);
+            driver.findElement(search).sendKeys(Keys.ENTER);
+        }
+
+        wait.jsClick(card);
 
         wait.until(d -> WaitUtils.currentUrl(d).contains("/directory/exhibitor/"));
 
-        wait.waitForVisible(By.xpath(PAGE + "//h1[normalize-space()='Exhibitor Details']"));
+        wait.waitForVisible(By.xpath(PAGE + "//h1[normalize-space()='" + AppNames.EXHIBITOR_DETAILS + "']"));
     }
 
     public String getExhibitorName() {

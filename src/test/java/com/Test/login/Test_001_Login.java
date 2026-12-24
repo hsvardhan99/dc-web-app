@@ -27,6 +27,9 @@ public class Test_001_Login extends Base {
                 "My Profile still asks to log in after signing in."
         );
 
+        // Later tests reuse this login instead of asking for a new OTP
+        loginPage.rememberSession(ConfigReader.getProperty("username"));
+
         System.out.println(
                 "Login completed successfully."
         );

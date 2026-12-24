@@ -8,6 +8,7 @@ import java.util.List;
 import org.jspecify.annotations.Nullable;
 import org.jspecify.annotations.NonNull;
 import org.openqa.selenium.JavascriptExecutor;
+import org.openqa.selenium.By;
 import org.testng.Assert;
 import org.testng.SkipException;
 import org.testng.annotations.Test;
@@ -20,6 +21,7 @@ import com.Page.Module_Page;
 import com.Page.Travel_Page;
 import com.Utils.AppNames;
 import com.Utils.ConfigReader;
+import com.Utils.WaitUtils;
 
 /*
  * Negative scenarios for the modules that had only positive checks:
@@ -154,15 +156,24 @@ public class Test_047_MoreNegatives extends Base {
 
         login();
 
-        app.open("profile/my-notes");
-
-        if (!app.pageText().contains("No Data Found!")) {
-            throw new SkipException("The user has notes, so 'With Notes' is expected to list people.");
-        }
-
         SoftAssert softAssert = new SoftAssert();
 
+        int checked = 0;
+
         for (String page : new String[]{"directory/speakers", "directory/exhibitors"}) {
+
+            // My Notes has one list for each kind: only an empty one can be checked
+            app.open("profile/my-notes");
+            new WaitUtils(driver).jsClick(By.xpath(App_Page.PAGE + "//div[normalize-space()='"
+                    + (page.endsWith("speakers") ? "Speakers" : "Exhibitors") + "' and not(*)]"));
+            App_Page.sleep(2500);
+
+            if (!app.pageText().contains("No Data Found!")) {
+                System.out.println(page + ": the user has notes here, not checked. " + app.pageText());
+                continue;
+            }
+
+            checked++;
 
             app.open(page);
 
@@ -174,6 +185,10 @@ public class Test_047_MoreNegatives extends Base {
 
             softAssert.assertTrue(names.isEmpty() || app.pageText().contains("No Data Found!"),
                     page + ": 'With Notes' lists people although there are no notes: " + names);
+        }
+
+        if (checked == 0) {
+            throw new SkipException("The user has notes on speakers and exhibitors, so 'With Notes' is expected to list them.");
         }
 
         softAssert.assertAll();

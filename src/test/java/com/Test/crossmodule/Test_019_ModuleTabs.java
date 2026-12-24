@@ -6,6 +6,7 @@ import org.testng.asserts.SoftAssert;
 import com.Base.Base;
 import com.Page.Login_Page;
 import com.Page.Module_Page;
+import com.Utils.AppNames;
 import com.Utils.ConfigReader;
 
 /*
@@ -147,6 +148,15 @@ public class Test_019_ModuleTabs extends Base {
 
     @Test
     public void verifySessionsTabs() {
+
+        if (!AppNames.SESSIONS_HAVE_MY_TABS) {
+
+            checkTabs("sessions", "Sessions", new String[][]{
+                    {"AI Recommended", "sessions/ai", "Upcoming", "Live"},
+                    {"All Sessions", "/sessions", "Day 1"}
+            });
+            return;
+        }
 
         checkTabs("sessions", "Sessions", new String[][]{
                 {"AI Recommended", "sessions/ai", "Upcoming", "Live"},
