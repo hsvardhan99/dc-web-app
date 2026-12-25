@@ -346,7 +346,10 @@ These parts depend on the state of the live event or on the suite's safety rules
 - **Load More on Partners repeats partners and leaves others out.** Every page comes in a new random order, so 30 cards show only 22 or 23 different names. `Test_061_OrganiserSetup.verifyLoadMoreShowsEveryExhibitorOnce` fails on this.
 - **Two of the three active FAQs are missing in the web app.** The panel lists three with status Active; the server sends the web app one. `Test_061.verifyFaqsMatch` fails on this.
 - **Points for an accepted meeting go to the wrong person and rule.** The one who accepts is paid under "Meeting Requests accepted" instead of "accepting", and the one who asked gets nothing. `Test_052.verifyMeetingAcceptRewards` fails on this.
-- **Mute Notifications always shows off after a reload**, although it is saved: the server stores 1, and the switch only shows on for `true`. A user who muted notifications cannot see it. `Test_013.verifyMuteNotificationIsSaved` fails on this.
+- **Mute Notifications always shows off after a reload**, although it is saved: `/users/get` returns 1, but after a reload the page uses the stored login data, which still says 0. A user who muted notifications cannot see it. `Test_013.verifyMuteNotificationIsSaved` fails on this.
+- **The menu covers the page in a desktop window narrower than about 700 px** (phones are fine). Found by hand on 24 December 2026, no test yet.
+- **Quiz shows “1 of 1 Answered” before anything is answered.** Found by hand, no test yet.
+- **Poll message has a spelling mistake:** “Youve already submitted your answer.” Found by hand, no test yet.
 - **My Profile shows the initials instead of a newly uploaded photo.** `Test_031.verifyProfilePhotoUploadAndRemove` fails on this.
 - **My Badge > Add Manually does nothing on Submit**, even with a valid code. `Test_032.verifyAddManuallyRejectsEmptyAndUnknownCodes` fails on this.
 - **A downloaded contact card can say "undefined undefined" as the name.** `Test_029.verifyContactCardHasTheName` fails on this.

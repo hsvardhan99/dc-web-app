@@ -41,6 +41,10 @@ public class Travel_Page {
     // File names of the tickets shown, e.g. "1796965421-6b1b842dcca68.pdf"
     public List<String> getTicketFiles() {
 
+        // The titles show first; the ticket, or "No Details Found!", comes a moment later
+        wait.isVisible(By.xpath(PAGE + "//p[contains(@class,'text-break')] | " + PAGE
+                + "//*[normalize-space()='No Details Found!']"), 15);
+
         return driver.findElements(By.xpath(PAGE + "//p[contains(@class,'text-break')]")).stream()
                 .filter(el -> el.isDisplayed())
                 .map(e -> e.getText().trim())

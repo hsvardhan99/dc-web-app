@@ -78,7 +78,21 @@ public class OrganiserLogin_Page {
 
         driver.get(address("user-hub/attendees"));
 
-        return wait.isVisible(MENU, 20);
+        if (!wait.isVisible(MENU, 20)) {
+            return false;
+        }
+
+        // With an expired login the menu still shows for a moment, but without
+        // the role of the user: "Dreamcast 2026 CMS ()" instead of "CMS (admin)"
+        for (int i = 0; i < 10; i++) {
+
+            if (driver.findElement(By.tagName("body")).getText().matches("(?s).*CMS \\(\\w+\\).*")) {
+                return true;
+            }
+            App_Page.sleep(1000);
+        }
+
+        return false;
     }
 
     private boolean restoreLogin() {
@@ -117,7 +131,14 @@ public class OrganiserLogin_Page {
             boxes.get(i).sendKeys(String.valueOf(otp.charAt(i)));
         }
 
-        // The panel signs in by itself after the last digit
+        // The panel does not always sign in by itself after the last digit
+        By verify = By.xpath("//button[contains(normalize-space(),'Verify & Sign In')]");
+        App_Page.sleep(1500);
+
+        if (WaitUtils.currentUrl(driver).contains("begin-adventure") && wait.isVisible(verify, 2)) {
+            wait.jsClick(verify);
+        }
+
         for (int i = 0; i < 40 && WaitUtils.currentUrl(driver).contains("begin-adventure"); i++) {
             App_Page.sleep(500);
         }
